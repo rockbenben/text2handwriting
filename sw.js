@@ -1,5 +1,5 @@
 // The production build injects its HTML and static JS/CSS dependency list.
-const BUILD = {"version":"edd095ff8f860eef","resources":["index.html","assets/index-D81qHsmt.js","assets/rolldown-runtime-BCiCTKAo.js","assets/index-C0Rrkq9-.css"]};
+const BUILD = {"version":"b2a9c35bced547fd","resources":["index.html","assets/index-CWkRD4Wr.js","assets/rolldown-runtime-BCiCTKAo.js","assets/index-Bv8YW5vw.css"]};
 const scope = new URL(self.registration.scope);
 const prefix = `text2handwriting:${encodeURIComponent(scope.pathname)}:`;
 const shellCache = `${prefix}${BUILD.version}:shell`;
