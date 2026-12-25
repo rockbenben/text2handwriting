@@ -42,6 +42,8 @@ function compressPaperPhoto(img: HTMLImageElement, originalUrl: string): string 
 
 interface InspectorDrawerProps {
   isOpen: boolean;
+  activeTab: InspectorTab;
+  setActiveTab: (tab: InspectorTab) => void;
   onClose: () => void;
   triggerRef: React.RefObject<HTMLButtonElement | null>;
   paper: PaperConfig;
@@ -61,11 +63,13 @@ interface InspectorDrawerProps {
   onMarginDragChange: (dragging: boolean) => void;
 }
 
-type InspectorTab = 'handwriting' | 'paper' | 'presets';
+export type InspectorTab = 'handwriting' | 'paper' | 'presets';
 const INSPECTOR_TABS: readonly InspectorTab[] = ['handwriting', 'paper', 'presets'];
 
 export const InspectorDrawer: React.FC<InspectorDrawerProps> = ({
   isOpen,
+  activeTab,
+  setActiveTab,
   onClose,
   triggerRef,
   paper,
@@ -86,7 +90,6 @@ export const InspectorDrawer: React.FC<InspectorDrawerProps> = ({
 }) => {
   const { t } = useTranslation();
   const idPrefix = useId();
-  const [activeTab, setActiveTab] = useState<InspectorTab>('handwriting');
   const [customFontName, setCustomFontName] = useState('');
   const [fontSearch, setFontSearch] = useState('');
   const [isScanningFonts, setIsScanningFonts] = useState(false);
@@ -364,6 +367,7 @@ export const InspectorDrawer: React.FC<InspectorDrawerProps> = ({
 
       <div
         id={`${idPrefix}-panel-${activeTab}`}
+        key={activeTab}
         role="tabpanel"
         aria-labelledby={`${idPrefix}-tab-${activeTab}`}
         className="inspector-body"

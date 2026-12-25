@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Header } from './components/Header';
 import { WritingPane } from './components/WritingPane';
 import { PreviewPanel } from './components/PreviewPanel';
-import { InspectorDrawer } from './components/InspectorDrawer';
+import { InspectorDrawer, type InspectorTab } from './components/InspectorDrawer';
 import { UndoToast } from './components/UndoToast';
 import { PRESET_TEMPLATES, type PresetTemplate } from './engine/presets';
 import { BUILTIN_FONTS, type FontOption, deduplicateFontList } from './engine/fontLoader';
@@ -39,7 +39,10 @@ const outputErrors = {
 export function App() {
   const { t } = useTranslation();
   const [mobilePreview, setMobilePreview] = useState(false);
-  const [isInspectorOpen, setIsInspectorOpen] = useState(false);
+  const [inspectorTab, setInspectorTab] = useState<InspectorTab | null>(null);
+  const isInspectorOpen = inspectorTab !== null;
+  const toggleInspector = () => setInspectorTab((tab) => tab && tab !== 'presets' ? null : 'handwriting');
+  const togglePresets = () => setInspectorTab((tab) => tab === 'presets' ? null : 'presets');
   const [showMarginGuides, setShowMarginGuides] = useState(false);
   const [isDraggingMargins, setIsDraggingMargins] = useState(false);
   const inspectorButtonRef = useRef<HTMLButtonElement>(null);
@@ -315,7 +318,7 @@ export function App() {
   };
 
   const handleCloseInspector = useCallback(() => {
-    setIsInspectorOpen(false);
+    setInspectorTab(null);
     setIsDraggingMargins(false);
   }, []);
 
@@ -436,7 +439,9 @@ export function App() {
           activePresetId={activePresetId}
           onSelectLook={handleSelectLook}
           isInspectorOpen={isInspectorOpen}
-          onToggleInspector={() => setIsInspectorOpen((open) => !open)}
+          onToggleInspector={toggleInspector}
+          onTogglePresets={togglePresets}
+          presetsOpen={inspectorTab === 'presets'}
           inspectorButtonRef={inspectorButtonRef}
           exportScale={exportScale}
           onSetExportScale={setExportScale}
@@ -491,12 +496,16 @@ export function App() {
             isDraggingMargins={isDraggingMargins}
             activePresetId={activePresetId}
             onSelectLook={handleSelectLook}
-            onToggleInspector={() => setIsInspectorOpen((open) => !open)}
+            onToggleInspector={toggleInspector}
+            onTogglePresets={togglePresets}
+            presetsOpen={inspectorTab === 'presets'}
             isInspectorOpen={isInspectorOpen}
           />
 
           <InspectorDrawer
             isOpen={isInspectorOpen}
+            activeTab={inspectorTab ?? 'handwriting'}
+            setActiveTab={setInspectorTab}
             onClose={handleCloseInspector}
             triggerRef={inspectorButtonRef}
             paper={paper}

@@ -12,6 +12,7 @@ import {
   Eraser,
   Trash2,
   Dice5,
+  LayoutGrid,
   SlidersHorizontal,
 } from 'lucide-react';
 import type { PaperConfig, HandwritingConfig, PageLayout, DoodleStroke, DoodlePoint } from '../engine/types';
@@ -40,6 +41,8 @@ interface PreviewPanelProps {
   activePresetId: string;
   onSelectLook: (presetId: string) => void;
   onToggleInspector: () => void;
+  onTogglePresets: () => void;
+  presetsOpen: boolean;
   isInspectorOpen: boolean;
 }
 
@@ -63,6 +66,8 @@ export const PreviewPanel: React.FC<PreviewPanelProps> = ({
   activePresetId,
   onSelectLook,
   onToggleInspector,
+  onTogglePresets,
+  presetsOpen,
   isInspectorOpen,
 }) => {
   const { t } = useTranslation();
@@ -230,8 +235,7 @@ export const PreviewPanel: React.FC<PreviewPanelProps> = ({
       const webgl = webglRendererRef.current;
       if (webgl && !webgl.isContextLost() && currentPage.chars.length > 0) {
         if (invalidateFonts) webgl.invalidateFonts();
-        webgl.renderToCanvas2D(canvas, currentPage, paper, handwriting, previewDpr, customImage, guidesVisible);
-        return;
+        if (webgl.renderToCanvas2D(canvas, currentPage, paper, handwriting, previewDpr, customImage, guidesVisible)) return;
       }
 
       // Fast cached-paper Canvas 2D path for blank/Arabic-only pages or software GPUs
@@ -381,8 +385,20 @@ export const PreviewPanel: React.FC<PreviewPanelProps> = ({
         </div>
         <button
           type="button"
-          className={`btn btn-secondary btn-sm mobile-customize-btn ${isInspectorOpen ? 'active' : ''}`}
-          aria-expanded={isInspectorOpen}
+          className="btn btn-secondary preset-trigger"
+          aria-controls="inspector-drawer"
+          aria-expanded={presetsOpen}
+          aria-label={t('header.presets')}
+          title={t('header.presetsTitle')}
+          onClick={onTogglePresets}
+        >
+          <LayoutGrid size={14} aria-hidden="true" />
+          <span>{t('header.presets')}</span>
+        </button>
+        <button
+          type="button"
+          className={`btn btn-secondary btn-sm mobile-customize-btn ${isInspectorOpen && !presetsOpen ? 'active' : ''}`}
+          aria-expanded={isInspectorOpen && !presetsOpen}
           aria-controls="inspector-drawer"
           onClick={onToggleInspector}
         >
@@ -465,11 +481,13 @@ export const PreviewPanel: React.FC<PreviewPanelProps> = ({
               type="button"
               className="dock-page-btn"
               aria-live="polite"
+              aria-label={t('preview.pageIndicator', { current: currentPageIndex + 1, total: totalPages })}
               aria-expanded={showPageStrip}
               onClick={() => setShowPageStrip((open) => !open)}
               title={t('preview.pageIndicator', { current: currentPageIndex + 1, total: totalPages })}
             >
-              {t('preview.pageIndicator', { current: currentPageIndex + 1, total: totalPages })}
+              <span className="page-full">{t('preview.pageIndicator', { current: currentPageIndex + 1, total: totalPages })}</span>
+              <bdi className="page-short" dir="ltr">{currentPageIndex + 1} / {totalPages}</bdi>
             </button>
             <button
               type="button"
@@ -486,7 +504,7 @@ export const PreviewPanel: React.FC<PreviewPanelProps> = ({
 
         {/* Eraser & Clear appear dynamically to the left of Shuffle/Pen so right-anchored dock controls never shift */}
         {showDoodleExtras && doodles.length > 0 && (
-          <>
+          <div className="dock-drawing">
             <button
               type="button"
               className={`dock-btn ${doodleMode === 'eraser' ? 'active' : ''}`}
@@ -509,7 +527,7 @@ export const PreviewPanel: React.FC<PreviewPanelProps> = ({
             >
               <Trash2 size={14} aria-hidden="true" />
             </button>
-          </>
+          </div>
         )}
 
         <button

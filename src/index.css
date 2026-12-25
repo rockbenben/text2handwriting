@@ -198,6 +198,26 @@ summary {
   box-shadow: 0 1px 2px rgba(27, 39, 46, 0.08);
 }
 
+.preset-trigger[aria-expanded="true"] {
+  color: var(--primary);
+  background: var(--selection);
+  border-color: var(--primary);
+}
+
+.realism-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.realism-presets .segment-chip {
+  flex: 1 1 auto;
+  height: auto;
+  min-height: 32px;
+  white-space: normal;
+  padding: 5px 8px;
+}
+
 .customize-trigger {
   height: 34px;
   min-height: 34px;
@@ -568,6 +588,7 @@ summary {
    ============================================================ */
 
 .preview-viewport {
+  container-type: inline-size;
   display: flex;
   flex-direction: column;
   min-width: 0;
@@ -643,6 +664,15 @@ summary {
   border-radius: var(--radius-pill);
   box-shadow: var(--shadow-float);
   z-index: 15;
+}
+
+.dock-drawing {
+  display: flex;
+  gap: 3px;
+}
+
+.page-short {
+  display: none;
 }
 
 .dock-group {
@@ -1384,6 +1414,11 @@ input[type="number"] {
   padding-top: 8px;
 }
 
+.inspector-section + .inspector-disclosure {
+  border-top: 0;
+  padding-top: 0;
+}
+
 .inspector-disclosure > summary {
   display: flex;
   align-items: center;
@@ -1688,6 +1723,18 @@ input[type="number"] {
     flex-shrink: 0;
   }
 
+  .mobile-looks-bar .btn {
+    padding-inline: 7px;
+    max-width: 32%;
+    min-width: 0;
+  }
+
+  .mobile-looks-bar .btn span {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
   .mobile-looks-scroll {
     flex: 1;
     display: flex;
@@ -1750,6 +1797,63 @@ input[type="number"] {
   }
 }
 
+/* The inspector can narrow the desk even on a wide screen. */
+@container (max-width: 560px) {
+  .desk-dock {
+    gap: 2px;
+    inset-inline-end: 8px;
+    max-width: calc(100% - 16px);
+  }
+
+  .dock-btn, .dock-page-btn {
+    height: 36px;
+    min-width: 36px;
+    padding: 0 5px;
+    flex: none;
+  }
+
+  .dock-btn svg { flex: none; }
+  .dock-btn-label span { overflow: hidden; text-overflow: ellipsis; max-width: 26cqi; }
+  .dock-group { gap: 0; padding-inline-end: 2px; margin: 0; }
+  .dock-zoom-trigger { min-width: 46px; }
+  .page-full, .desk-dock:has(.dock-pagination) .dock-btn-label span,
+  .desk-dock:has(.dock-drawing) .dock-btn-label span { display: none; }
+  .page-short { display: inline; }
+  .floating-page-strip { inset-block-end: 62px; }
+}
+
+@container (max-width: 379px) {
+  .dock-btn-label span { display: none; }
+  .desk-dock:has(.dock-pagination) .dock-drawing {
+    position: absolute;
+    inset-inline-start: 0;
+    inset-block-end: calc(100% + 6px);
+    background: var(--bg-card);
+    border-radius: var(--radius-pill);
+    box-shadow: var(--shadow-float);
+  }
+
+  .preview-viewport:has(.dock-drawing) .floating-page-strip { inset-block-end: 102px; }
+}
+
+@container (max-width: 300px) {
+  .desk-dock {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    border-radius: 18px;
+  }
+
+  .desk-dock:has(.dock-pagination) .dock-drawing { position: static; }
+  .dock-pagination { width: 100%; justify-content: center; border: 0; }
+  .floating-page-strip { inset-block-end: 106px; }
+}
+
+@media (min-width: 901px) and (max-width: 1120px) {
+  .brand-title { display: none; }
+  .look-pill { padding-inline: 6px; }
+  .header-looks { gap: 4px; }
+}
+
 @media (max-width: 520px) {
   .app-header {
     padding: 0 8px;
@@ -1777,6 +1881,14 @@ input[type="number"] {
   .btn-icon {
     width: 30px;
   }
+}
+
+@media (max-width: 370px) {
+  .header-brand { display: none; }
+  .app-header { grid-template-columns: minmax(0, 1fr) auto; }
+  .mobile-view-switch { min-width: 0; max-width: 100%; }
+  .segment-btn { min-width: 0; padding-inline: 5px; }
+  .segment-btn span { overflow: hidden; text-overflow: ellipsis; }
 }
 
 /* ============================================================

@@ -10,6 +10,7 @@ import {
   Printer,
   Image as ImageIcon,
   Languages,
+  LayoutGrid,
   SlidersHorizontal,
   RotateCcw,
   PenLine,
@@ -71,6 +72,8 @@ interface HeaderProps {
   onSelectLook: (presetId: string) => void;
   isInspectorOpen: boolean;
   onToggleInspector: () => void;
+  onTogglePresets: () => void;
+  presetsOpen: boolean;
   inspectorButtonRef: React.RefObject<HTMLButtonElement | null>;
   exportScale: number;
   onSetExportScale: (scale: number) => void;
@@ -90,6 +93,8 @@ export const Header: React.FC<HeaderProps> = ({
   onSelectLook,
   isInspectorOpen,
   onToggleInspector,
+  onTogglePresets,
+  presetsOpen,
   inspectorButtonRef,
   exportScale,
   onSetExportScale,
@@ -194,10 +199,22 @@ export const Header: React.FC<HeaderProps> = ({
           })}
         </div>
         <button
+          type="button"
+          className="btn btn-secondary preset-trigger"
+          aria-controls="inspector-drawer"
+          aria-expanded={presetsOpen}
+          aria-label={t('header.presets')}
+          title={t('header.presetsTitle')}
+          onClick={onTogglePresets}
+        >
+          <LayoutGrid size={14} aria-hidden="true" />
+          <span>{t('header.presets')}</span>
+        </button>
+        <button
           ref={inspectorButtonRef}
           type="button"
-          className={`btn btn-secondary customize-trigger ${isInspectorOpen ? 'active' : ''}`}
-          aria-expanded={isInspectorOpen}
+          className={`btn btn-secondary customize-trigger ${isInspectorOpen && !presetsOpen ? 'active' : ''}`}
+          aria-expanded={isInspectorOpen && !presetsOpen}
           aria-controls="inspector-drawer"
           onClick={onToggleInspector}
         >

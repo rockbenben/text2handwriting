@@ -376,10 +376,10 @@ export class WebGLPageRenderer {
     scale: number,
     customImage?: HTMLImageElement | null,
     showMarginGuides = false,
-  ): void {
-    if (this.isContextLost()) return;
+  ): boolean {
+    if (this.isContextLost()) return false;
     const targetCtx = targetCanvas.getContext('2d');
-    if (!targetCtx) return;
+    if (!targetCtx) return false;
 
     const targetW = Math.round(paper.width * scale);
     const targetH = Math.round(paper.height * scale);
@@ -393,6 +393,8 @@ export class WebGLPageRenderer {
 
     // Skip GPU work completely when pageLayout and all visual/paper params are unchanged
     if (this.lastFramePage !== pageLayout || this.lastFrameKey !== frameKey) {
+      this.atlas.configure(config.fontFamily, config.fontSize, scale);
+      if (!this.atlas.ensureChars(pageLayout.chars)) return false;
       this.renderOffscreenGL(pageLayout, paper, config, scale, targetW, targetH, pKey, customImage, showMarginGuides);
       this.lastFramePage = pageLayout;
       this.lastFrameKey = frameKey;
@@ -409,6 +411,7 @@ export class WebGLPageRenderer {
       drawShapedLinesToContext(targetCtx, pageLayout, config);
       targetCtx.restore();
     }
+    return true;
   }
 
   private renderOffscreenGL(
@@ -452,8 +455,6 @@ export class WebGLPageRenderer {
 
     // 2. Ensure glyph atlas contains all unique characters and upload only dirty rows
     const chars = pageLayout.chars;
-    this.atlas.configure(config.fontFamily, config.fontSize, scale);
-    this.atlas.ensureChars(chars);
     if (this.atlas.version !== this.lastAtlasVersion) {
       gl.activeTexture(gl.TEXTURE0);
       gl.bindTexture(gl.TEXTURE_2D, this.texAtlas);

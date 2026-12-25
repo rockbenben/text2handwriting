@@ -152,76 +152,78 @@ export async function renderPagesToEncodedBuffers(
 
   let workerUrl: string | null = null;
   const workers: Worker[] = [];
+  const timers = new Map<Worker, ReturnType<typeof setTimeout>>();
+  let completed = 0;
+  let nextPage = 0;
+  let stopped = false;
 
   try {
     workerUrl = URL.createObjectURL(new Blob([ENCODE_WORKER_SOURCE], { type: 'application/javascript' }));
-    for (let i = 0; i < workerCount; i++) {
-      workers.push(new Worker(workerUrl));
-    }
-
     const paperCache = buildPaperCache(composition);
     const workCanvas = document.createElement('canvas');
     const results = new Array<Uint8Array>(pages.length);
-    let completed = 0;
-    const inflight: Promise<void>[] = [];
-    const idleWorkers: Worker[] = [...workers];
-    const waiters: Array<(w: Worker) => void> = [];
 
-    const acquireWorker = (): Promise<Worker> => {
-      const free = idleWorkers.pop();
-      if (free) return Promise.resolve(free);
-      return new Promise<Worker>((resolve) => waiters.push(resolve));
-    };
+    // Install error handlers at construction, including during bitmap creation.
+    // A failed worker must never return to an idle queue.
+    const run = (worker: Worker) => new Promise<void>((resolve, reject) => {
+      const fail = (error: unknown) => {
+        stopped = true;
+        reject(error);
+      };
+      worker.onerror = (event) => fail(new Error(event.message || 'Encoder worker error'));
+      worker.onmessageerror = () => fail(new Error('Unreadable encoder response'));
 
-    const releaseWorker = (w: Worker) => {
-      const next = waiters.shift();
-      if (next) next(w);
-      else idleWorkers.push(w);
-    };
-
-    for (let i = 0; i < pages.length; i++) {
-      const worker = await acquireWorker();
-      renderOnePage(workCanvas, pages[i], composition, paperCache);
-      const bitmap = await createImageBitmap(workCanvas);
-
-      const job = new Promise<void>((resolve, reject) => {
-        const onMsg = (ev: MessageEvent) => {
-          worker.removeEventListener('message', onMsg);
-          worker.removeEventListener('error', onErr);
-          releaseWorker(worker);
-          const msg = ev.data;
-          if (msg?.type === 'done') {
-            results[msg.pageIndex] = new Uint8Array(msg.buffer as ArrayBuffer);
-            completed++;
-            onProgress?.(completed, pages.length);
-            resolve();
-          } else {
-            reject(new Error(msg?.message || `Worker encode failed for page ${i + 1}`));
+      const dispatch = async () => {
+        if (stopped || nextPage >= pages.length) {
+          resolve();
+          return;
+        }
+        const pageIndex = nextPage++;
+        renderOnePage(workCanvas, pages[pageIndex], composition, paperCache);
+        const bitmap = await createImageBitmap(workCanvas);
+        if (stopped) {
+          bitmap.close();
+          return;
+        }
+        // Some browsers drop worker startup errors. Bound the wait for an encoder reply.
+        timers.set(worker, setTimeout(() => fail(new Error('Encoder timed out')), 30_000));
+        worker.onmessage = ({ data }) => {
+          clearTimeout(timers.get(worker));
+          timers.delete(worker);
+          if (stopped) return;
+          if (data?.type !== 'done' || data.pageIndex !== pageIndex || !(data.buffer instanceof ArrayBuffer)) {
+            fail(new Error(data?.message || 'Invalid encoder response'));
+            return;
           }
+          results[pageIndex] = new Uint8Array(data.buffer);
+          completed++;
+          onProgress?.(completed, pages.length);
+          void yieldForProgressPaint().then(dispatch).catch(fail);
         };
-        const onErr = (err: ErrorEvent) => {
-          worker.removeEventListener('message', onMsg);
-          worker.removeEventListener('error', onErr);
-          releaseWorker(worker);
-          reject(new Error(err.message || 'Encoder worker error'));
-        };
-        worker.addEventListener('message', onMsg);
-        worker.addEventListener('error', onErr);
-        worker.postMessage({ pageIndex: i, bitmap, mimeType, quality }, [bitmap]);
-      });
+        try {
+          worker.postMessage({ pageIndex, bitmap, mimeType, quality }, [bitmap]);
+        } catch (error) {
+          bitmap.close();
+          throw error;
+        }
+      };
+      void dispatch().catch(fail);
+    });
 
-      inflight.push(job);
-    }
-
-    await Promise.all(inflight);
+    for (let i = 0; i < workerCount; i++) workers.push(new Worker(workerUrl));
+    await Promise.all(workers.map(run));
     return results;
   } catch (err) {
     console.warn('Parallel worker encoding unavailable, falling back to serial 2D export:', err);
-    return renderPagesSerialFallback(pages, composition, mimeType, quality, onProgress);
   } finally {
-    for (const w of workers) {
-      w.terminate();
-    }
+    stopped = true;
+    for (const timer of timers.values()) clearTimeout(timer);
+    for (const w of workers) w.terminate();
     if (workerUrl) URL.revokeObjectURL(workerUrl);
   }
+
+  // Restart in page order without reporting the already displayed progress twice.
+  return renderPagesSerialFallback(pages, composition, mimeType, quality, (current, total) => {
+    if (current > completed) onProgress?.(current, total);
+  });
 }

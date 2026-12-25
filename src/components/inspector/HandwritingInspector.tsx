@@ -25,6 +25,50 @@ import type { RefObject } from 'react';
 import { AnnotationSection, FinePhysicsSections, ScratchSection } from './AdvancedHandwritingSections';
 import { RangeField, ToggleField } from './ControlFields';
 
+const REALISM_PRESETS = [
+  { label: 'editor.presetNeat', config: {
+    positionDisarray: 0,
+    strokeRoughness: 0,
+    edgeCrowding: false,
+    glyphVariance: 0.15,
+    inkBleed: 0.2,
+    wristArc: 0.08,
+    fatigueEffect: false,
+    inkSplatterProbability: 0,
+    scratchOutProbability: 0,
+    annotationProbability: 0,
+  } },
+  { label: 'editor.presetNatural', config: {
+    positionDisarray: 0.6,
+    strokeRoughness: 0.35,
+    edgeCrowding: true,
+    glyphVariance: 0.45,
+    inkBleed: 0.35,
+    wristArc: 0.35,
+    fatigueEffect: true,
+    inkSplatterProbability: 0.006,
+    scratchOutProbability: 0.008,
+    scratchOutStyle: 'all',
+    annotationProbability: 0.015,
+    annotationStyle: 'underline_wavy',
+  } },
+  { label: 'editor.presetDraft', config: {
+    positionDisarray: 1.3,
+    strokeRoughness: 0.65,
+    edgeCrowding: true,
+    glyphVariance: 0.7,
+    inkBleed: 0.5,
+    wristArc: 0.55,
+    fatigueEffect: true,
+    inkSplatterProbability: 0.012,
+    scratchOutProbability: 0.018,
+    scratchOutStyle: 'all',
+    annotationProbability: 0.035,
+    annotationStyle: 'all',
+    annotationColor: '#dc2626',
+  } },
+] as const;
+
 const INK_PRESETS = [
   { key: 'gelBlack', color: '#1e293b' },
   { key: 'pureBlack', color: '#09090b' },
@@ -101,7 +145,7 @@ export const HandwritingInspector: React.FC<HandwritingInspectorProps> = ({
 
   return (
     <div className="inspector-sections">
-      {/* 1. Unified Style Intensity (merges Personas + Roughness presets) */}
+      {/* 1. Writing personas */}
       <section className="inspector-section">
         <div className="section-label">{t('studio.personaShort')}</div>
         <div className="segmented-grid cols-4">
@@ -122,6 +166,43 @@ export const HandwritingInspector: React.FC<HandwritingInspectorProps> = ({
           })}
         </div>
       </section>
+
+      <details className="inspector-disclosure">
+        <summary>
+          <SlidersHorizontal size={13} aria-hidden="true" />
+          <span>{t('editor.advancedHandwriting')}</span>
+        </summary>
+        <div className="inspector-disclosure-body">
+          <div className="realism-presets" role="group" aria-label={t('studio.masterRealism')}>
+            {REALISM_PRESETS.map(({ label, config }) => (
+              <button
+                key={label}
+                type="button"
+                className="segment-chip"
+                onClick={() => onHandwritingChange({ ...handwriting, ...config })}
+              >
+                {t(label)}
+              </button>
+            ))}
+          </div>
+          <RangeField
+            label={t('studio.masterRealism')}
+            valueText={`${realismPct}%`}
+            min={0}
+            max={100}
+            value={realismPct}
+            onChange={(pct) => onHandwritingChange(applyMasterRealism(handwriting, pct))}
+          />
+
+          <ScratchSection handwriting={handwriting} onHandwritingChange={onHandwritingChange} />
+          <AnnotationSection handwriting={handwriting} onHandwritingChange={onHandwritingChange} />
+
+          <div className="section-label">{t('studio.finePhysics')}</div>
+          <div className="advanced-settings">
+            <FinePhysicsSections handwriting={handwriting} onHandwritingChange={onHandwritingChange} />
+          </div>
+        </div>
+      </details>
 
       {/* 2. Font Picker + Progressive Font Manager */}
       <section className="inspector-section">
@@ -349,7 +430,15 @@ export const HandwritingInspector: React.FC<HandwritingInspectorProps> = ({
           onChange={(letterSpacing) => onHandwritingChange({ ...handwriting, letterSpacing })}
         />
 
-        {(!handwriting.alignToLines || paper.type === 'blank') && (
+        {paper.type !== 'grid' && (
+          <ToggleField
+            label={t('editor.snapLines')}
+            checked={handwriting.alignToLines}
+            onChange={(alignToLines) => onHandwritingChange({ ...handwriting, alignToLines })}
+          />
+        )}
+
+        {paper.type !== 'grid' && (!handwriting.alignToLines || paper.type === 'blank') && (
           <RangeField
             label={t('editor.lineHeightLabel')}
             valueText={`${handwriting.alignToLines && paper.type === 'blank' ? paper.lineSpacing : handwriting.lineHeight} px`}
@@ -390,34 +479,6 @@ export const HandwritingInspector: React.FC<HandwritingInspectorProps> = ({
           onChange={(smartSignatureAlign) => onHandwritingChange({ ...handwriting, smartSignatureAlign })}
         />
       </section>
-
-      {/* 5. Progressive Disclosure: Realism, Corrections & Fine Physics */}
-      <details className="inspector-disclosure">
-        <summary>
-          <SlidersHorizontal size={13} aria-hidden="true" />
-          <span>{t('editor.advancedHandwriting')}</span>
-        </summary>
-        <div className="inspector-disclosure-body">
-          <RangeField
-            label={t('studio.masterRealism')}
-            valueText={`${realismPct}%`}
-            min={0}
-            max={100}
-            value={realismPct}
-            onChange={(pct) => onHandwritingChange(applyMasterRealism(handwriting, pct))}
-          />
-
-          <ScratchSection handwriting={handwriting} onHandwritingChange={onHandwritingChange} />
-          <AnnotationSection handwriting={handwriting} onHandwritingChange={onHandwritingChange} />
-
-          <details className="mini-disclosure">
-            <summary>{t('studio.finePhysics')}</summary>
-            <div className="advanced-settings">
-              <FinePhysicsSections handwriting={handwriting} onHandwritingChange={onHandwritingChange} />
-            </div>
-          </details>
-        </div>
-      </details>
     </div>
   );
 };

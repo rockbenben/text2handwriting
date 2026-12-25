@@ -120,7 +120,7 @@ export const SECTION_DEFAULTS = {
   typography: pick(DEFAULT_HANDWRITING_CONFIG, ['fontSize', 'lineHeight', 'letterSpacing']),
   disarray: pick(DEFAULT_HANDWRITING_CONFIG, [
     'xVariance', 'yVariance', 'rotationVariance', 'fontSizeVariance',
-    'lineHeightVariance', 'letterSpacingVariance', 'lineTiltVariance', 'strokeWidthVariance',
+    'lineHeightVariance', 'opacityVariance', 'letterSpacingVariance', 'lineTiltVariance', 'strokeWidthVariance',
   ]),
   realism: {
     glyphVariance: DEFAULT_HANDWRITING_CONFIG.glyphVariance!,

@@ -33,6 +33,9 @@ interface SliderSpec {
 const PERTURBATION_SLIDERS: readonly SliderSpec[] = [
   { key: 'fontSizeVariance', labelKey: 'editor.fontSizeVariance', min: 0, max: 2.5, step: 0.1, fallback: 1.0, format: (v) => `±${v} px` },
   { key: 'rotationVariance', labelKey: 'editor.rotationVariance', min: 0, max: 3.5, step: 0.1, fallback: 1.2, format: (v) => `±${v}°` },
+  { key: 'xVariance', labelKey: 'editor.xVariance', min: 0, max: 2, step: 0.05, fallback: 0.8, format: (v) => `±${v} px` },
+  { key: 'lineHeightVariance', labelKey: 'editor.lineHeightVariance', min: 0, max: 2, step: 0.1, fallback: 0.3, format: (v) => `±${v} px` },
+  { key: 'opacityVariance', labelKey: 'editor.opacityVariance', min: 0, max: 0.28, step: 0.01, fallback: 0.05, format: (v) => `${Math.round(v * 100)}%` },
   { key: 'yVariance', labelKey: 'editor.baselineVariance', min: 0, max: 1.8, step: 0.1, fallback: 0.5, format: (v) => `±${v} px` },
   { key: 'letterSpacingVariance', labelKey: 'editor.spacingVariance', min: 0, max: 2.0, step: 0.1, fallback: 0.5, format: (v) => `±${v} px` },
   { key: 'lineTiltVariance', labelKey: 'editor.lineTiltVariance', min: 0, max: 0.4, step: 0.02, fallback: 0.1, format: (v) => `±${v}°` },

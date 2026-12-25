@@ -261,6 +261,64 @@ def studio_layout_stability(context, origin):
     )
 
 
+def preset_controls(context, origin):
+    page = context.new_page()
+    page.goto(origin)
+    draft = page.locator("textarea")
+    draft.fill("Keep this text")
+    page.locator(".header-looks .preset-trigger").click()
+    cards = page.locator(".preset-card-btn")
+    expect(cards).to_have_count(6)
+    for card in cards.all():
+        card.click()
+        expect(card).to_have_attribute("aria-pressed", "true")
+        expect(draft).to_have_value("Keep this text")
+    page.get_by_role("button", name="Customize", exact=True).click()
+    page.locator("summary", has_text="Advanced handwriting settings").click()
+    for name, value in [("Natural casual notes", 0.6), ("Official markup / draft", 1.3), ("Neat layout", 0)]:
+        page.get_by_role("button", name=name, exact=True).click()
+        page.wait_for_function("""v => JSON.parse(localStorage.getItem(
+            'text2handwriting_handwriting_v1'))?.positionDisarray === v""", arg=value)
+    for label in ["Horizontal jitter", "Vertical line jitter", "Ink opacity variation"]:
+        slider = page.get_by_role("slider", name=label, exact=True)
+        slider.press("End")
+    page.wait_for_function("""() => {
+        const h = JSON.parse(localStorage.getItem('text2handwriting_handwriting_v1'));
+        return h.xVariance === 2 && h.lineHeightVariance === 2 && h.opacityVariance === 0.28;
+    }""")
+    page.reload()
+    expect(draft).to_have_value("Keep this text")
+    page.get_by_role("button", name="Customize", exact=True).click()
+    page.locator("summary", has_text="Advanced handwriting settings").click()
+    expect(page.get_by_role("slider", name="Ink opacity variation")).to_have_value("0.28")
+
+
+def mobile_drawing_dock(context, origin):
+    page = context.new_page()
+    page.set_viewport_size({"width": 390, "height": 844})
+    page.goto(origin)
+    page.locator("textarea").fill("Test line\n" * 100)
+    page.get_by_role("button", name="Preview", exact=True).click()
+    page.locator(".mobile-looks-bar .preset-trigger").click()
+    expect(page.locator(".preset-card-btn")).to_have_count(6)
+    page.get_by_role("button", name="Close", exact=True).click()
+    page.locator(".dock-btn-label").last.click()
+    page.locator(".doodle-canvas").click()
+    expect(page.locator(".dock-drawing")).to_be_visible()
+    for width in [390, 360, 320]:
+        page.set_viewport_size({"width": width, "height": 844})
+        buttons = page.locator(".desk-dock button")
+        expect(buttons).to_have_count(8)
+        assert buttons.evaluate_all("""buttons => buttons.every(el => {
+          const r = el.getBoundingClientRect();
+          return r.left >= 0 && r.right <= innerWidth && r.height >= 36 &&
+            el.scrollWidth <= el.clientWidth &&
+            el.contains(document.elementFromPoint(r.x + r.width/2, r.y + r.height/2));
+        })"""), f"Dock overflow at {width}px"
+    page.locator(".dock-zoom-trigger").click()
+    page.get_by_role("button", name="Zoom in", exact=True).click()
+
+
 def mobile_workspace(context, origin):
     page = context.new_page()
     page.set_viewport_size({"width": 390, "height": 844})
@@ -518,7 +576,9 @@ def document_outputs(context, origin):
     page.locator("textarea").fill("\n".join(f"Printed line {i}" for i in range(20)))
     open_paper_inspector(page)
     upload_background(page, "#ff0000")
-    expect(page.get_by_text("Page 1 / 2", exact=True)).to_be_visible()
+    pagination = page.get_by_role("button", name="Page 1 / 2", exact=True)
+    expect(pagination).to_be_visible()
+    expect(pagination).to_have_text(re.compile(r"^(Page )?1 / 2$"), use_inner_text=True)
     page.wait_for_function("""() => {
       const pixels = document.querySelector('.preview-canvas').getContext('2d')
         .getImageData(10, 10, 1, 1).data;
@@ -993,6 +1053,8 @@ def main():
     cases = {
         "studio minimal first-screen, look isolation and undo clear": studio_first_screen_and_flows,
         "studio layout stability and manual zoom preservation": studio_layout_stability,
+        "studio preset controls and persistence": preset_controls,
+        "mobile multipage drawing dock": mobile_drawing_dock,
         "mobile workspace and PNG download": mobile_workspace,
         "multi-tab draft and legacy migration": multi_tab,
         "concurrent edits": concurrent_text,

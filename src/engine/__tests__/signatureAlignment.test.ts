@@ -35,6 +35,18 @@ describe('Smart Signature & Date Alignment (落款与日期智能右对齐)', ()
     seed: 9999,
   };
 
+  it('matches cold layout when a distant signature loses and regains alignment', () => {
+    const signed = '正文。\n张三' + '\n'.repeat(35) + '2026年12月25日';
+    const extended = signed + '\n后续内容。';
+    const layout = (text: string) => typesetText(text, paper, baseConfig);
+    layout(signed);
+    for (const text of [extended, signed]) {
+      const incremental = layout(text);
+      layout('');
+      expect(incremental).toEqual(layout(text));
+    }
+  });
+
   const sampleDoc = `尊敬的老师：
 您好！因身体不适需要请假一天，望批准。
 申请人：李华

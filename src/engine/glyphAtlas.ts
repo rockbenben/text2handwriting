@@ -93,7 +93,7 @@ export class GlyphAtlas {
 
     const targetWidth = Math.min(this.maxTextureSize, Math.max(512, this.cellSize * 16));
     this.cols = Math.max(1, Math.floor(targetWidth / this.cellSize));
-    this.rows = Math.max(4, Math.min(Math.floor(this.maxTextureSize / this.cellSize), 8));
+    this.rows = Math.max(1, Math.min(Math.floor(this.maxTextureSize / this.cellSize), 8));
 
     this.canvas.width = this.cols * this.cellSize;
     this.canvas.height = this.rows * this.cellSize;
@@ -106,18 +106,24 @@ export class GlyphAtlas {
     this.version++;
   }
 
-  /** Ensures every unique character in `chars` has a rasterized slot in the atlas. */
-  ensureChars(chars: readonly { char: string }[]): void {
-    let ctxPrepared = false;
-    for (let i = 0; i < chars.length; i++) {
-      const ch = chars[i].char;
-      if (this.slots.has(ch)) continue;
-      if (!ctxPrepared) {
-        this.preparePaintContext();
-        ctxPrepared = true;
-      }
-      this.rasterizeGlyph(ch);
+  // Never evict a glyph halfway through a page. Oversized pages use Canvas 2D.
+  ensureChars(chars: readonly { char: string }[]): boolean {
+    const capacity = this.cols * Math.floor(this.maxTextureSize / this.cellSize);
+    const page = new Set<string>();
+    let missing = 0;
+    for (const { char } of chars) {
+      if (page.has(char)) continue;
+      page.add(char);
+      if (page.size > capacity) return false;
+      if (!this.slots.has(char)) missing++;
     }
+    if (!missing) return true;
+    if (this.slots.size + missing > capacity) this.resetLayout();
+    this.preparePaintContext();
+    for (const char of page) {
+      if (!this.slots.has(char)) this.rasterizeGlyph(char);
+    }
+    return true;
   }
 
   get(char: string): GlyphSlot | undefined {
@@ -139,13 +145,6 @@ export class GlyphAtlas {
     if (this.nextIndex < capacity) return;
 
     const maxRows = Math.floor(this.maxTextureSize / this.cellSize);
-    if (this.rows >= maxRows) {
-      // Texture hit hardware limit (thousands of unique glyphs): reset cleanly and repopulate.
-      this.resetLayout();
-      this.preparePaintContext();
-      return;
-    }
-
     const nextRows = Math.min(maxRows, this.rows * 2);
     const snapshot = document.createElement('canvas');
     snapshot.width = this.canvas.width;

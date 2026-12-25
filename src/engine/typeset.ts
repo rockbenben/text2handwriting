@@ -248,6 +248,7 @@ interface ParagraphSnapshot {
 }
 
 interface TypesetCache {
+  signatureLineIndices: Set<number>;
   configKey: string;
   measureRef: MeasureShapedText | undefined;
   snapshots: ParagraphSnapshot[];
@@ -397,15 +398,13 @@ export function typesetText(
   };
 
   // Determine longest reusable prefix of cached paragraphs.
-  // For unchanged paragraphs strictly before the last 2 non-empty paragraphs,
-  // shouldRightAlign is invariant (signatureLineIndices only affects the penultimate non-empty line).
+  // A date can add or remove alignment across any number of blank paragraphs.
   let reusableCount = 0;
   if (cacheValid && lastTypesetCache) {
     const prevSnaps = lastTypesetCache.snapshots;
     const limit = Math.min(paragraphs.length, prevSnaps.length);
-    const tailGuard = Math.max(0, limit - 4);
     while (reusableCount < limit && prevSnaps[reusableCount].rawText === paragraphs[reusableCount]) {
-      if (reusableCount >= tailGuard || signatureLineIndices.has(reusableCount)) {
+      if (lastTypesetCache.signatureLineIndices.has(reusableCount) || signatureLineIndices.has(reusableCount)) {
         if (prevSnaps[reusableCount].shouldRightAlign !== computeShouldRightAlign(reusableCount, paragraphs[reusableCount])) {
           break;
         }
@@ -1106,6 +1105,7 @@ export function typesetText(
   }
 
   lastTypesetCache = {
+    signatureLineIndices,
     configKey,
     measureRef: measureShapedText,
     snapshots,
