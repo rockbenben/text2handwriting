@@ -222,7 +222,10 @@ export const PreviewPanel: React.FC<PreviewPanelProps> = ({
     };
   }, [currentPage, paper, handwriting, customImage, guidesVisible, previewDpr]);
 
+  const autoFitRef = useRef(true);
+
   const handleAutoFit = useCallback(() => {
+    autoFitRef.current = true;
     const container = containerRef.current;
     if (!container?.clientWidth || !container.clientHeight) return;
     const styles = getComputedStyle(container);
@@ -235,8 +238,14 @@ export const PreviewPanel: React.FC<PreviewPanelProps> = ({
   useEffect(() => {
     const container = containerRef.current;
     if (!container) return;
-    handleAutoFit();
-    const observer = new ResizeObserver(handleAutoFit);
+    if (autoFitRef.current) {
+      handleAutoFit();
+    }
+    const observer = new ResizeObserver(() => {
+      if (autoFitRef.current) {
+        handleAutoFit();
+      }
+    });
     observer.observe(container, { box: 'border-box' });
     return () => observer.disconnect();
   }, [handleAutoFit]);
@@ -256,8 +265,14 @@ export const PreviewPanel: React.FC<PreviewPanelProps> = ({
     strip.scrollTo({ left: centered, behavior: reduceMotion ? 'auto' : 'smooth' });
   }, [currentPageIndex, totalPages, showPageStrip]);
 
-  const handleZoomIn = () => setZoom((prev) => Math.min(1.5, Math.round((prev + 0.1) * 100) / 100));
-  const handleZoomOut = () => setZoom((prev) => Math.max(0.15, Math.round((prev - 0.1) * 100) / 100));
+  const handleZoomIn = () => {
+    autoFitRef.current = false;
+    setZoom((prev) => Math.min(1.5, Math.round((prev + 0.1) * 100) / 100));
+  };
+  const handleZoomOut = () => {
+    autoFitRef.current = false;
+    setZoom((prev) => Math.max(0.15, Math.round((prev - 0.1) * 100) / 100));
+  };
 
   const showDoodleExtras = doodleMode !== 'off' || doodles.length > 0;
 
@@ -395,30 +410,7 @@ export const PreviewPanel: React.FC<PreviewPanelProps> = ({
           </div>
         )}
 
-        <button
-          type="button"
-          className="dock-btn dock-btn-label"
-          onClick={onShuffleSeed}
-          title={t('header.shuffleTitle')}
-          aria-label={t('header.shuffle')}
-        >
-          <Dice5 size={14} aria-hidden="true" />
-          <span>{t('studio.shuffleShort')}</span>
-        </button>
-
-        <button
-          type="button"
-          className={`dock-btn dock-btn-label ${doodleMode === 'pen' ? 'active' : ''}`}
-          aria-label={t('preview.doodlePen')}
-          aria-pressed={doodleMode === 'pen'}
-          onClick={() => setDoodleMode((m) => (m === 'pen' ? 'off' : 'pen'))}
-          title={t('preview.doodlePen')}
-        >
-          <PenLine size={14} aria-hidden="true" />
-          <span>{t('preview.pen')}</span>
-        </button>
-
-        {/* Eraser & Clear appear dynamically ONLY when pen is active or strokes exist */}
+        {/* Eraser & Clear appear dynamically to the left of Shuffle/Pen so right-anchored dock controls never shift */}
         {showDoodleExtras && doodles.length > 0 && (
           <>
             <button
@@ -445,6 +437,29 @@ export const PreviewPanel: React.FC<PreviewPanelProps> = ({
             </button>
           </>
         )}
+
+        <button
+          type="button"
+          className="dock-btn dock-btn-label"
+          onClick={onShuffleSeed}
+          title={t('header.shuffleTitle')}
+          aria-label={t('header.shuffle')}
+        >
+          <Dice5 size={14} aria-hidden="true" />
+          <span>{t('studio.shuffleShort')}</span>
+        </button>
+
+        <button
+          type="button"
+          className={`dock-btn dock-btn-label ${doodleMode === 'pen' ? 'active' : ''}`}
+          aria-label={t('preview.doodlePen')}
+          aria-pressed={doodleMode === 'pen'}
+          onClick={() => setDoodleMode((m) => (m === 'pen' ? 'off' : 'pen'))}
+          title={t('preview.doodlePen')}
+        >
+          <PenLine size={14} aria-hidden="true" />
+          <span>{t('preview.pen')}</span>
+        </button>
 
         <div
           className="dock-zoom-wrap"

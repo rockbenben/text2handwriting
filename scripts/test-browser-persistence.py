@@ -146,6 +146,90 @@ def studio_first_screen_and_flows(context, origin):
     assert output.value.suggested_filename.endswith(".png")
 
 
+def studio_layout_stability(context, origin):
+    page = context.new_page()
+    page.set_viewport_size({"width": 1280, "height": 720})
+    page.goto(origin)
+    expect(page.locator("textarea")).to_be_visible()
+    page.evaluate("async () => { await document.fonts.ready; }")
+
+    # a) Manual zoom stays intact on Pen toggle, hint overlay causes 0px canvas shift,
+    # and drawing the first stroke does not shift the right-anchored Pen button.
+    zoom_trigger = page.locator(".dock-zoom-trigger")
+    zoom_trigger.click()
+    page.get_by_role("button", name="Zoom in", exact=True).click()
+    zoom_trigger.press("Escape")
+    manual_zoom = zoom_trigger.inner_text()
+
+    container = page.locator(".preview-canvas-container")
+    container_before = container.bounding_box()
+    pen = page.get_by_role("button", name="Pen (draw arrows/diagrams on the paper)")
+    pen.click()
+    expect(page.locator(".doodle-session-hint")).to_be_visible()
+    container_after = container.bounding_box()
+    assert container_after["y"] == container_before["y"] and container_after["height"] == container_before["height"], (
+        f"Pen hint shifted preview container: {container_before} -> {container_after}"
+    )
+    assert zoom_trigger.inner_text() == manual_zoom, (
+        f"Pen toggle reset manual zoom: {manual_zoom} -> {zoom_trigger.inner_text()}"
+    )
+
+    pen_before = pen.bounding_box()
+    page.locator(".doodle-canvas").click(position={"x": 48, "y": 55})
+    expect(page.get_by_role("button", name="Clear drawings on this page")).to_be_visible()
+    pen_after = pen.bounding_box()
+    assert pen_after == pen_before, f"First stroke shifted Pen button: {pen_before} -> {pen_after}"
+
+    # b) Opening Customize does not shift or resize the left writing textarea or reset manual zoom.
+    textarea = page.locator("textarea")
+    textarea_before = textarea.bounding_box()
+    page.get_by_role("button", name="Customize", exact=True).click()
+    expect(page.locator("#inspector-drawer")).to_be_visible()
+    textarea_after = textarea.bounding_box()
+    assert textarea_after == textarea_before, (
+        f"Opening Customize shifted textarea: {textarea_before} -> {textarea_after}"
+    )
+    assert zoom_trigger.inner_text() == manual_zoom, (
+        f"Opening Customize reset manual zoom: {manual_zoom} -> {zoom_trigger.inner_text()}"
+    )
+
+    # c) Toggling between non-recommended and recommended font size does not shift the slider vertically.
+    font_slider = page.get_by_role("slider", name="Base font size", exact=True)
+    chip = page.locator(".inline-chip")
+    if not chip.is_visible():
+        font_slider.press("ArrowRight")
+        expect(chip).to_be_visible()
+    slider_with_chip = font_slider.bounding_box()
+    chip.click()
+    expect(chip).to_be_hidden()
+    slider_without_chip = font_slider.bounding_box()
+    assert slider_without_chip["y"] == slider_with_chip["y"], (
+        f"Recommended chip shifted font-size slider: {slider_with_chip} -> {slider_without_chip}"
+    )
+
+    # d) Clicking annotation color buttons does not shift neighboring buttons or change button dimensions.
+    page.locator("summary", has_text="Advanced handwriting settings").click()
+    anno_group = page.locator(".control-group", has_text="Realism: handwritten circles & annotations")
+    anno_group.locator('input[type="checkbox"]').check()
+    red_btn = anno_group.get_by_role("button", name="Grading red", exact=True)
+    same_ink_btn = anno_group.get_by_role("button", name="Same as body ink", exact=True)
+    expect(red_btn).to_be_visible()
+    expect(same_ink_btn).to_be_visible()
+    red_btn.scroll_into_view_if_needed()
+    neighbor_before = same_ink_btn.bounding_box()
+    red_btn.click()
+    neighbor_after = same_ink_btn.bounding_box()
+    assert neighbor_after == neighbor_before, (
+        f"Clicking annotation color shifted neighbor: {neighbor_before} -> {neighbor_after}"
+    )
+    red_before = red_btn.bounding_box()
+    same_ink_btn.click()
+    red_after = red_btn.bounding_box()
+    assert red_after == red_before, (
+        f"Switching annotation color shifted button: {red_before} -> {red_after}"
+    )
+
+
 def mobile_workspace(context, origin):
     page = context.new_page()
     page.set_viewport_size({"width": 390, "height": 844})
@@ -877,6 +961,7 @@ def main():
     origin = f"http://127.0.0.1:{server.server_port}/"
     cases = {
         "studio minimal first-screen, look isolation and undo clear": studio_first_screen_and_flows,
+        "studio layout stability and manual zoom preservation": studio_layout_stability,
         "mobile workspace and PNG download": mobile_workspace,
         "multi-tab draft and legacy migration": multi_tab,
         "concurrent edits": concurrent_text,

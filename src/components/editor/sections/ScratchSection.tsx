@@ -201,33 +201,38 @@ export const ScratchSection: React.FC<ScratchSectionProps> = ({
                   <div className="control-label-row">
                     <span>{t('editor.correctionColor')}</span>
                   </div>
-                  <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', alignItems: 'center' }}>
                     {[
                       { key: 'sameInk', color: handwriting.inkColor },
                       { key: 'redPen', color: '#dc2626' },
                       { key: 'deepBlue', color: '#1d4ed8' },
-                    ].map((c) => (
-                      <button
-                        key={c.key}
-                        type="button"
-                        onClick={() => onHandwritingChange({ ...handwriting, scratchOutCorrectionColor: c.color })}
-                        style={{
-                          padding: '4px 8px',
-                          borderRadius: '6px',
-                          fontSize: '11px',
-                          border: (handwriting.scratchOutCorrectionColor || handwriting.inkColor) === c.color ? '2px solid var(--primary)' : '1px solid var(--border-color)',
-                          background: 'var(--bg-input)',
-                          color: 'var(--text-main)',
-                          display: 'flex',
-                          alignItems: 'center',
-                          gap: '4px',
-                          cursor: 'pointer',
-                        }}
-                      >
-                        <span style={{ width: '10px', height: '10px', borderRadius: '50%', backgroundColor: c.color }} />
-                        {t(`editor.corrColor_${c.key}`)}
-                      </button>
-                    ))}
+                    ].map((c) => {
+                      const isActive = (handwriting.scratchOutCorrectionColor || handwriting.inkColor) === c.color;
+                      return (
+                        <button
+                          key={c.key}
+                          type="button"
+                          onClick={() => onHandwritingChange({ ...handwriting, scratchOutCorrectionColor: c.color })}
+                          style={{
+                            padding: '4px 8px',
+                            borderRadius: '6px',
+                            fontSize: '11px',
+                            border: `1px solid ${isActive ? 'var(--primary)' : 'var(--border-color)'}`,
+                            boxShadow: isActive ? 'inset 0 0 0 1px var(--primary)' : 'none',
+                            background: isActive ? 'var(--selection)' : 'var(--bg-input)',
+                            color: 'var(--text-main)',
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: '4px',
+                            whiteSpace: 'nowrap',
+                            cursor: 'pointer',
+                          }}
+                        >
+                          <span style={{ width: '10px', height: '10px', borderRadius: '50%', backgroundColor: c.color }} />
+                          {t(`editor.corrColor_${c.key}`)}
+                        </button>
+                      );
+                    })}
                   </div>
                 </div>
               </>

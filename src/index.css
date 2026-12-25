@@ -391,15 +391,16 @@ summary {
    ============================================================ */
 
 .app-main {
+  --writing-pane-width: clamp(320px, 34vw, 430px);
   flex: 1;
   min-height: 0;
   position: relative;
   display: grid;
-  grid-template-columns: clamp(320px, 34vw, 430px) minmax(0, 1fr);
+  grid-template-columns: var(--writing-pane-width) minmax(0, 1fr);
 }
 
 .app-main.has-inspector {
-  grid-template-columns: clamp(300px, 30vw, 390px) minmax(0, 1fr) 336px;
+  grid-template-columns: var(--writing-pane-width) minmax(0, 1fr) 336px;
 }
 
 /* ============================================================
@@ -580,13 +581,21 @@ summary {
 }
 
 .doodle-session-hint {
-  flex-shrink: 0;
+  position: absolute;
+  inset-block-start: 10px;
+  inset-inline: 16px;
+  max-width: min(560px, calc(100% - 32px));
+  margin-inline: auto;
   padding: 6px 18px;
   font-size: 12px;
   color: var(--warning);
   background: #fff3da;
-  border-bottom: 1px solid #ecd6a2;
+  border: 1px solid #ecd6a2;
+  border-radius: 8px;
+  box-shadow: var(--shadow-float);
   text-align: center;
+  pointer-events: none;
+  z-index: 14;
 }
 
 .preview-canvas-container {
@@ -1098,6 +1107,7 @@ summary {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
+  min-height: 20px;
   font-size: 12px;
   color: var(--text-main);
 }
@@ -1596,30 +1606,28 @@ input[type="number"] {
     color: var(--primary);
   }
 
+  .doodle-session-hint {
+    inset-block-start: 52px;
+  }
+
   .preview-canvas-container {
     padding: 12px 12px 62px;
   }
 
   .desk-dock {
     inset-block-end: 12px;
-    inset-inline-end: auto;
-    inset-inline-start: 50%;
-    transform: translateX(-50%);
-  }
-
-  [dir="rtl"] .desk-dock {
-    transform: translateX(50%);
+    inset-inline-end: 12px;
+    inset-inline-start: auto;
+    transform: none;
+    max-width: calc(100% - 24px);
   }
 
   .floating-page-strip {
     inset-block-end: 54px;
-    inset-inline-end: auto;
-    inset-inline-start: 50%;
-    transform: translateX(-50%);
-  }
-
-  [dir="rtl"] .floating-page-strip {
-    transform: translateX(50%);
+    inset-inline-end: 12px;
+    inset-inline-start: auto;
+    transform: none;
+    max-width: calc(100% - 24px);
   }
 
   /* Inspector becomes a bottom sheet over the mobile screen so the top half stays live */

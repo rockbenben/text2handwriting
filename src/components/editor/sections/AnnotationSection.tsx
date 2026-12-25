@@ -97,34 +97,39 @@ export const AnnotationSection: React.FC<AnnotationSectionProps> = ({
               <div className="control-label-row">
                 <span>{t('editor.annotationColor')}</span>
               </div>
-              <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', alignItems: 'center' }}>
                 {[
                   { key: 'redPen', color: '#dc2626' },
                   { key: 'sameInk', color: handwriting.inkColor },
                   { key: 'neutralBlue', color: '#2563eb' },
                   { key: 'neonOrange', color: '#ea580c' },
-                ].map((c) => (
-                  <button
-                    key={c.key}
-                    type="button"
-                    onClick={() => onHandwritingChange({ ...handwriting, annotationColor: c.color })}
-                    style={{
-                      padding: '4px 8px',
-                      borderRadius: '6px',
-                      fontSize: '11px',
-                      border: (handwriting.annotationColor || handwriting.inkColor) === c.color ? '2px solid var(--primary)' : '1px solid var(--border-color)',
-                      background: 'var(--bg-input)',
-                      color: 'var(--text-main)',
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '4px',
-                      cursor: 'pointer',
-                    }}
-                  >
-                    <span style={{ width: '10px', height: '10px', borderRadius: '50%', backgroundColor: c.color }} />
-                    {t(`editor.annoColor_${c.key}`)}
-                  </button>
-                ))}
+                ].map((c) => {
+                  const isActive = (handwriting.annotationColor || handwriting.inkColor) === c.color;
+                  return (
+                    <button
+                      key={c.key}
+                      type="button"
+                      onClick={() => onHandwritingChange({ ...handwriting, annotationColor: c.color })}
+                      style={{
+                        padding: '4px 8px',
+                        borderRadius: '6px',
+                        fontSize: '11px',
+                        border: `1px solid ${isActive ? 'var(--primary)' : 'var(--border-color)'}`,
+                        boxShadow: isActive ? 'inset 0 0 0 1px var(--primary)' : 'none',
+                        background: isActive ? 'var(--selection)' : 'var(--bg-input)',
+                        color: 'var(--text-main)',
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '4px',
+                        whiteSpace: 'nowrap',
+                        cursor: 'pointer',
+                      }}
+                    >
+                      <span style={{ width: '10px', height: '10px', borderRadius: '50%', backgroundColor: c.color }} />
+                      {t(`editor.annoColor_${c.key}`)}
+                    </button>
+                  );
+                })}
               </div>
             </div>
           </>
