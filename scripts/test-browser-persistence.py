@@ -277,6 +277,11 @@ def preset_controls(context, origin):
     page.locator("summary", has_text="Advanced handwriting settings").click()
     for name, value in [("Natural casual notes", 0.6), ("Official markup / draft", 1.3), ("Neat layout", 0)]:
         page.get_by_role("button", name=name, exact=True).click()
+        if name == "Official markup / draft":
+            groups = page.locator(".inspector-disclosure .control-group")
+            expect(groups.locator("select[id$='-scratchStyle'] option")).to_have_count(14)
+            expect(groups.locator("select[id$='-annotationStyle'] option")).to_have_count(5)
+            expect(groups.locator("select")).to_have_count(3)
         page.wait_for_function("""v => JSON.parse(localStorage.getItem(
             'text2handwriting_handwriting_v1'))?.positionDisarray === v""", arg=value)
     for label in ["Horizontal jitter", "Vertical line jitter", "Ink opacity variation"]:
@@ -291,6 +296,144 @@ def preset_controls(context, origin):
     page.get_by_role("button", name="Customize", exact=True).click()
     page.locator("summary", has_text="Advanced handwriting settings").click()
     expect(page.get_by_role("slider", name="Ink opacity variation")).to_have_value("0.28")
+
+
+def legacy_handwriting_controls(context, origin):
+    page = context.new_page()
+    page.goto(origin + "manifest.webmanifest")
+    # The pre-studio typography slider accepted odd indents; restore a saved draft.
+    page.evaluate("""() => {
+      localStorage.setItem('text2handwriting_text_v1', 'Original text');
+      localStorage.setItem('text2handwriting_handwriting_v1', JSON.stringify({
+        paragraphIndent: 3, lineHeight: 81, fontSize: 44, letterSpacing: 5,
+        alignToLines: false, smartSignatureAlign: false, fontFamily: 'serif',
+        penType: 'pencil', inkColor: '#1d4ed8'
+      }));
+    }""")
+    page.goto(origin)
+    page.get_by_role("button", name="Customize", exact=True).click()
+    drawer = page.locator("#inspector-drawer")
+    expect(drawer.locator(".persona-grid button")).to_have_count(4)
+    expect(drawer.locator(".pen-chip")).to_have_count(4)
+    expect(drawer.locator(".color-swatch")).to_have_count(6)
+    indent = drawer.get_by_role("slider", name="First-line indent cells")
+    height = drawer.get_by_role("slider", name="Line height", exact=True)
+    expect(indent).to_have_value("3")
+    indent.press("ArrowLeft")
+    indent.press("ArrowLeft")
+    expect(indent).to_have_value("1")
+    drawer.get_by_title("Reset font to default", exact=True).click()
+    expect(drawer.get_by_label("Handwriting & system fonts")).to_have_value("Ma Shan Zheng")
+    expect(drawer.get_by_role("button", name="Pencil", exact=True)).to_have_attribute("aria-pressed", "true")
+    drawer.get_by_title("Reset pen and ink").click()
+    expect(drawer.get_by_role("button", name="Gel pen", exact=True)).to_have_attribute("aria-pressed", "true")
+    expect(drawer.get_by_role("button", name="Gel black")).to_have_attribute("aria-pressed", "true")
+    expect(height).to_have_value("81")
+    drawer.get_by_title("Reset font size, line height").click()
+    expect(height).to_have_value("56")
+    expect(indent).to_have_value("1")
+    drawer.get_by_title("Reset freeform layout").click()
+    expect(indent).to_have_value("2")
+    snap = drawer.get_by_label("Snap to paper ruling")
+    expect(snap).to_be_checked()
+    height.press("End")
+    expect(snap).not_to_be_checked()
+    expect(height).to_have_value("100")
+    indent.press("ArrowRight")
+    page.wait_for_function("""() => {
+      const h = JSON.parse(localStorage.getItem('text2handwriting_handwriting_v1'));
+      return h.paragraphIndent === 3 && h.lineHeight === 100 && h.fontSize === 38 &&
+        h.letterSpacing === 3 && h.smartSignatureAlign && !h.alignToLines;
+    }""")
+    page.reload()
+    expect(page.locator("textarea")).to_have_value("Original text")
+    page.get_by_role("button", name="Customize", exact=True).click()
+    expect(indent).to_have_value("3")
+    expect(height).to_have_value("100")
+    for persona in drawer.locator(".persona-grid button").all():
+        persona.click()
+        expect(persona).to_have_attribute("aria-pressed", "true")
+        expect(page.locator("textarea")).to_have_value("Original text")
+
+
+def paper_controls(context, origin):
+    page = editor(context, origin)
+    page.locator("textarea").fill("Keep me")
+    open_paper_inspector(page)
+    drawer = page.locator("#inspector-drawer")
+    expect(drawer.locator(".paper-tile")).to_have_count(7)
+    expect(drawer.locator(".hd-paper-chip")).to_have_count(4)
+    expect(drawer.locator("[data-texture]")).to_have_count(4)
+    drawer.locator(".paper-tile-custom").click()
+    expect(drawer.locator(".paper-tile-custom")).to_have_attribute("aria-pressed", "true")
+    upload_background(page, "#ff0000")
+    expect(drawer.get_by_text("Fit to background image (custom)", exact=False)).to_be_visible()
+    drawer.locator(".paper-tile-grid").click()
+    columns = drawer.get_by_role("slider", name="Essay grid columns")
+    columns.press("End")
+    expect(columns).to_have_value("28")
+    drawer.get_by_label("Align baseline to ruling").uncheck()
+    drawer.get_by_title("Reset grid and line").click()
+    expect(columns).to_have_value("20")
+    expect(drawer.get_by_label("Align baseline to ruling")).to_be_checked()
+    drawer.get_by_role("button", name="Wide left margin", exact=True).click()
+    left = drawer.get_by_role("slider", name="Left writing margin")
+    expect(left).to_have_value("160")
+    drawer.get_by_title("Reset writing margins").click()
+    expect(left).to_have_value("110")
+    drawer.locator(".paper-tile-custom").click()
+    drawer.get_by_role("button", name="B5", exact=True).click()
+    drawer.get_by_title("Reset paper type and size").click()
+    expect(drawer.locator(".paper-tile-ruled")).to_have_attribute("aria-pressed", "true")
+    expect(drawer.get_by_role("button", name="A4", exact=True)).to_have_attribute("aria-pressed", "true")
+    page.wait_for_function("""() => {
+      const p = JSON.parse(localStorage.getItem('text2handwriting_paper_v1'));
+      return p?.type === 'ruled' && p.size === 'a4' && p.customImageUrl?.startsWith('data:image/');
+    }""")
+    page.reload()
+    open_paper_inspector(page)
+    expect(drawer.get_by_title("Clear the custom background")).to_be_visible()
+    drawer.get_by_title("Clear the custom background").click()
+    drawer.locator(".hd-paper-chip").first.click()
+    expect(drawer.locator('[data-texture="photo"]')).to_have_attribute("aria-pressed", "true")
+    drawer.get_by_role("tab", name="Handwriting", exact=True).click()
+    drawer.get_by_role("tab", name="Paper", exact=True).click()
+    expect(drawer.locator(".hd-paper-chip").first).to_have_attribute("aria-pressed", "true")
+    drawer.get_by_title("Reset camera lighting").click()
+    expect(drawer.locator('[data-texture="clean"]')).to_have_attribute("aria-pressed", "true")
+    expect(drawer.get_by_title("Clear the custom background")).to_be_visible()
+    drawer.get_by_title("Reset showcase paper").click()
+    expect(drawer.get_by_title("Clear the custom background")).to_have_count(0)
+    expect(drawer.locator(".paper-tile-ruled")).to_have_attribute("aria-pressed", "true")
+    expect(page.locator("textarea")).to_have_value("Keep me")
+
+
+def markup_and_zoom(context, origin):
+    page = editor(context, origin)
+    draft = page.locator("textarea")
+    draft.fill("ab")
+    draft.evaluate("el => el.setSelectionRange(1, 1)")
+    page.get_by_role("button", name="More", exact=True).click()
+    page.get_by_role("button", name="Insert mark:", exact=True).click()
+    examples = page.locator(".markup-example")
+    expect(examples).to_have_count(6)
+    examples.nth(2).click()
+    expect(draft).to_have_value("a[u]keyword[/u]b")
+    page.locator(".dock-zoom-trigger").click()
+    zoom_out = page.get_by_role("button", name="Zoom out", exact=True)
+    for _ in range(15):
+        if zoom_out.is_disabled():
+            break
+        zoom_out.click()
+    expect(page.locator(".dock-zoom-trigger")).to_have_text("1%")
+    page.get_by_role("button", name="Fit page", exact=True).click()
+    page.set_viewport_size({"width": 360, "height": 740})
+    page.get_by_role("button", name="Preview", exact=True).click()
+    page.get_by_role("button", name="More", exact=True).click()
+    page.get_by_role("button", name="Insert mark:", exact=True).click()
+    examples.last.click()
+    expect(draft).to_be_visible()
+    expect(draft).to_have_value("a[u]keyword[/u][right]Applicant: Li Hua[/right]b")
 
 
 def mobile_drawing_dock(context, origin):
@@ -1054,6 +1197,9 @@ def main():
         "studio minimal first-screen, look isolation and undo clear": studio_first_screen_and_flows,
         "studio layout stability and manual zoom preservation": studio_layout_stability,
         "studio preset controls and persistence": preset_controls,
+        "restored handwriting controls": legacy_handwriting_controls,
+        "restored paper controls": paper_controls,
+        "restored markup and zoom": markup_and_zoom,
         "mobile multipage drawing dock": mobile_drawing_dock,
         "mobile workspace and PNG download": mobile_workspace,
         "multi-tab draft and legacy migration": multi_tab,

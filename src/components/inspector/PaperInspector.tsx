@@ -1,4 +1,4 @@
-import { useId, useEffect, useState, useRef } from 'react';
+import { useId, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Upload, Maximize2, X } from 'lucide-react';
 import {
@@ -6,18 +6,19 @@ import {
   getPaperDimensions,
   HD_PAPER_PRESETS,
 } from '../../engine/paper';
-import { isCustomBackgroundTooLarge } from '../../engine/storage';
+import { isCustomBackgroundTooLarge, SECTION_DEFAULTS } from '../../engine/storage';
 import type { PaperConfig, HandwritingConfig, PaperType, PaperSize } from '../../engine/types';
 import type { RefObject } from 'react';
-import { RangeField, ToggleField } from './ControlFields';
+import { ControlGroupHeader, RangeField, SectionReset, ToggleField } from './ControlFields';
 
-const STANDARD_PAPERS: Array<{ type: Exclude<PaperType, 'custom'>; labelKey: string }> = [
+const PAPER_TYPES: Array<{ type: PaperType; labelKey: string }> = [
   { type: 'ruled', labelKey: 'paperType.ruled' },
   { type: 'grid', labelKey: 'paperType.grid' },
   { type: 'blank', labelKey: 'paperType.blank' },
   { type: 'english', labelKey: 'paperType.english' },
   { type: 'kraft', labelKey: 'paperType.kraft' },
   { type: 'dot', labelKey: 'paperType.dot' },
+  { type: 'custom', labelKey: 'paperType.custom' },
 ];
 
 const TEXTURE_MODES: Array<{ value: NonNullable<PaperConfig['paperTexture']>; labelKey: string }> = [
@@ -54,12 +55,7 @@ export const PaperInspector: React.FC<PaperInspectorProps> = ({
 }) => {
   const { t } = useTranslation();
   const sliderLabelId = useId();
-  const [selectedHdPreset, setSelectedHdPreset] = useState<{ id: string; url: string } | null>(null);
   const grid = paper.type === 'grid' ? getGridCells(paper) : null;
-  const activeHdPresetId =
-    selectedHdPreset && paper.type === 'custom' && paper.customImageUrl === selectedHdPreset.url
-      ? selectedHdPreset.id
-      : null;
 
   const dragCleanupRef = useRef<(() => void) | null>(null);
 
@@ -107,37 +103,48 @@ export const PaperInspector: React.FC<PaperInspectorProps> = ({
     <div className="inspector-sections">
       {/* 1. Unified Paper & Real-Paper Gallery */}
       <section className="inspector-section">
-        <div className="section-label">{t('editor.paperTypeLabel')}</div>
-        <div className="paper-swatch-grid">
-          {STANDARD_PAPERS.map(({ type, labelKey }) => {
-            const isActive = paper.type === type && !paper.customImageUrl;
+        <ControlGroupHeader
+          title={t('editor.paperStyleTitle')}
+          resetTitle={t('editor.paperStyleResetTitle')}
+          onReset={() => onPaperChange({ ...paper, ...SECTION_DEFAULTS.paperStyle })}
+        />
+        <div className="paper-swatch-grid" role="group" aria-label={t('editor.paperTypeLabel')}>
+          {PAPER_TYPES.map(({ type, labelKey }) => {
+            const isActive = paper.type === type;
             return (
               <button
                 key={type}
                 type="button"
-                className={`paper-tile ${isActive ? 'active' : ''}`}
+                className={`paper-tile paper-tile-${type} ${isActive ? 'active' : ''}`}
+                title={t(`editor.ptype_${type}`)}
                 aria-pressed={isActive}
-                onClick={() =>
-                  onPaperChange({
-                    ...paper,
-                    type,
-                    customImageUrl: undefined,
-                    customImageAspectRatio: undefined,
-                    ...(paper.size === 'custom' ? { size: 'a4', width: 1200, height: 1697 } : {}),
-                  })
-                }
+                onClick={() => onPaperChange({ ...paper, type })}
               >
-                <span className={`paper-thumb paper-thumb-${type}`} aria-hidden="true" />
+                {type === 'custom'
+                  ? <Upload size={14} aria-hidden="true" />
+                  : <span className={`paper-thumb paper-thumb-${type}`} aria-hidden="true" />}
                 <span className="paper-tile-label">{t(labelKey)}</span>
               </button>
             );
           })}
         </div>
 
-        <div className="section-label section-sublabel">{t('editor.hdShowcaseTitle')}</div>
+        <ControlGroupHeader
+          title={t('editor.hdShowcaseTitle')}
+          resetTitle={t('editor.hdShowcaseResetTitle')}
+          onReset={() => {
+            onPaperChange({
+              ...paper,
+              ...SECTION_DEFAULTS.customBg,
+              type: 'ruled',
+              paperTexture: 'clean',
+              ...(paper.size === 'custom' ? SECTION_DEFAULTS.paperStyle : {}),
+            });
+          }}
+        />
         <div className="hd-paper-grid">
           {HD_PAPER_PRESETS.map((preset) => {
-            const isActive = activeHdPresetId === preset.id;
+            const isActive = !!paper.customImageUrl && paper.hdPresetId === preset.id;
             return (
               <button
                 key={preset.id}
@@ -145,18 +152,14 @@ export const PaperInspector: React.FC<PaperInspectorProps> = ({
                 className={`hd-paper-chip ${isActive ? 'active' : ''}`}
                 aria-pressed={isActive}
                 onClick={() => {
-                  const targetSize = paper.size === 'custom' ? 'a4' : paper.size;
-                  const dims = paper.size === 'custom' ? getPaperDimensions('a4') : { width: paper.width || 1200, height: paper.height || 1697 };
-                  const dataUrl = preset.createBackground(dims.width, dims.height);
-                  setSelectedHdPreset({ id: preset.id, url: dataUrl });
+                  // Keep the fitted aspect ratio when changing just the paper stock.
+                  const dataUrl = preset.createBackground(paper.width, paper.height);
                   onPaperChange({
                     ...paper,
                     type: 'custom',
-                    size: targetSize,
-                    width: dims.width,
-                    height: dims.height,
+                    hdPresetId: preset.id,
                     customImageUrl: dataUrl,
-                    customImageAspectRatio: undefined,
+                    customImageAspectRatio: paper.width / paper.height,
                     paperTexture: 'photo',
                     shadowIntensity: 0.2,
                   });
@@ -171,10 +174,11 @@ export const PaperInspector: React.FC<PaperInspectorProps> = ({
         </div>
 
         {/* Upload own paper photo */}
-        <div className="photo-upload-row">
+        <div className="photo-upload-row" role="group" aria-label={t('editor.customBgTitle')}>
           <button
             type="button"
             className="btn btn-secondary btn-sm photo-upload-btn"
+            title={t('editor.customBgUpload')}
             onClick={() => bgImageInputRef.current?.click()}
           >
             <Upload size={13} aria-hidden="true" />
@@ -187,10 +191,9 @@ export const PaperInspector: React.FC<PaperInspectorProps> = ({
               onClick={() =>
                 onPaperChange({
                   ...paper,
-                  customImageUrl: undefined,
-                  customImageAspectRatio: undefined,
+                  ...SECTION_DEFAULTS.customBg,
                   type: paper.type === 'custom' ? 'ruled' : paper.type,
-                  ...(paper.size === 'custom' ? { size: 'a4', width: 1200, height: 1697 } : {}),
+                  ...(paper.size === 'custom' ? { size: 'a4', ...getPaperDimensions('a4') } : {}),
                 })
               }
               aria-label={t('editor.customBgResetTitle')}
@@ -290,6 +293,18 @@ export const PaperInspector: React.FC<PaperInspectorProps> = ({
           </div>
         </div>
 
+        {paper.size === 'custom' && (
+          <div className="section-label">{t('editor.size_custom')} · {paper.width} × {paper.height}</div>
+        )}
+
+        <ControlGroupHeader
+          title={t('editor.gridLinesTitle')}
+          resetTitle={t('editor.gridLinesResetTitle')}
+          onReset={() => {
+            onPaperChange({ ...paper, ...SECTION_DEFAULTS.paperLines, gridCols: undefined, gridRows: undefined });
+            onHandwritingChange({ ...handwriting, alignToLines: true });
+          }}
+        />
         {grid ? (
           <>
             <div className="control-item">
@@ -332,6 +347,7 @@ export const PaperInspector: React.FC<PaperInspectorProps> = ({
 
         {paper.type === 'ruled' && (
           <ToggleField
+            title={t('editor.marginLineHint')}
             label={t('editor.showMarginLine')}
             checked={paper.showMarginLine !== false}
             onChange={(showMarginLine) => onPaperChange({ ...paper, showMarginLine })}
@@ -341,7 +357,11 @@ export const PaperInspector: React.FC<PaperInspectorProps> = ({
 
       {/* 3. Camera Lighting & Texture (merged from PhotoTab) */}
       <section className="inspector-section">
-        <div className="section-label">{t('editor.photoLightingTitle')}</div>
+        <ControlGroupHeader
+          title={t('editor.photoLightingTitle')}
+          resetTitle={t('editor.photoLightingResetTitle')}
+          onReset={() => onPaperChange({ ...paper, ...SECTION_DEFAULTS.photoEffects })}
+        />
         <div className="segmented-grid cols-4" role="group" aria-label={t('editor.textureMode')}>
           {TEXTURE_MODES.map(({ value, labelKey }) => {
             const isActive = (paper.paperTexture || 'clean') === value;
@@ -381,7 +401,11 @@ export const PaperInspector: React.FC<PaperInspectorProps> = ({
       <details className="inspector-disclosure" open>
         <summary>{t('studio.marginsShort')}</summary>
         <div className="inspector-disclosure-body">
-          <div className="segmented-grid cols-3">
+          <SectionReset
+            resetTitle={t('editor.marginsResetTitle')}
+            onReset={() => onPaperChange({ ...paper, ...SECTION_DEFAULTS.paperMargins })}
+          />
+          <div className="segmented-grid cols-3" role="group" aria-label={t('editor.marginsTitle')}>
             {(
               [
                 { labelKey: 'editor.marginStandard', marginLeft: 110, marginRight: 90, marginTop: 140, marginBottom: 130 },
@@ -393,6 +417,7 @@ export const PaperInspector: React.FC<PaperInspectorProps> = ({
                 key={labelKey}
                 type="button"
                 className="segment-chip"
+                title={t(`${labelKey}Title`)}
                 onClick={() => onPaperChange({ ...paper, ...margins })}
               >
                 {t(labelKey)}
@@ -425,6 +450,7 @@ export const PaperInspector: React.FC<PaperInspectorProps> = ({
           ))}
 
           <ToggleField
+            title={t('preview.marginGuidesTitle')}
             label={t('preview.marginGuides')}
             checked={showMarginGuides}
             onChange={onShowMarginGuidesChange}

@@ -45,6 +45,7 @@ export function App() {
   const togglePresets = () => setInspectorTab((tab) => tab === 'presets' ? null : 'presets');
   const [showMarginGuides, setShowMarginGuides] = useState(false);
   const [isDraggingMargins, setIsDraggingMargins] = useState(false);
+  const markupDialogRef = useRef<HTMLDialogElement>(null);
   const inspectorButtonRef = useRef<HTMLButtonElement>(null);
 
   const defaultPreset = PRESET_TEMPLATES[0];
@@ -449,6 +450,13 @@ export function App() {
           onExportAllZip={() => runOutput('zip')}
           onExportAllPdf={() => runOutput('pdf')}
           onPrint={() => runOutput('print')}
+          onShowMarkup={() => {
+            if (window.matchMedia('(max-width: 900px)').matches) {
+              setMobilePreview(false);
+              handleCloseInspector();
+            }
+            markupDialogRef.current?.showModal();
+          }}
           onLoadSample={handleLoadSample}
           isExporting={isExporting}
           totalPages={typesetResult.totalPages}
@@ -467,6 +475,7 @@ export function App() {
           data-mobile-view={mobilePreview ? 'preview' : 'editor'}
         >
           <WritingPane
+            markupDialogRef={markupDialogRef}
             text={text}
             onTextChange={handleTextChange}
             onClearWithUndo={handleClearWithUndo}

@@ -244,6 +244,7 @@ export const InspectorDrawer: React.FC<InspectorDrawerProps> = ({
           ...currentPaper,
           type: 'custom',
           size: 'custom',
+          hdPresetId: undefined,
           customImageUrl: compressPaperPhoto(img, url),
           customImageAspectRatio: dims.aspectRatio,
           width: dims.width,

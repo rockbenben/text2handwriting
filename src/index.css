@@ -552,6 +552,39 @@ summary {
   background: #f3f6f8;
 }
 
+.markup-guide {
+  margin: auto;
+  width: min(460px, 94vw);
+  max-height: 85dvh;
+  padding: 16px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  color: var(--text-main);
+  background: var(--bg-surface);
+  font-size: 14px;
+  box-shadow: var(--shadow-float);
+}
+
+.markup-guide::backdrop { background: rgb(20 32 42 / 35%); }
+
+.markup-example {
+  display: grid;
+  gap: 4px;
+  width: 100%;
+  padding: 10px;
+  text-align: start;
+  border: 0;
+  border-top: 1px solid var(--border-color);
+  background: transparent;
+  color: var(--text-main);
+  font-size: 13px;
+}
+
+.markup-example:hover, .markup-example:focus-visible { background: var(--selection); }
+.markup-example code { color: var(--primary); overflow-wrap: anywhere; }
+.selection-chip:first-child { text-decoration: line-through; }
+.selection-chip:nth-child(3) { text-decoration: underline; }
+
 .writing-footer-actions {
   display: flex;
   align-items: center;
@@ -950,6 +983,28 @@ summary {
   grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 
+.section-reset {
+  flex: none;
+  min-height: 28px;
+  align-self: flex-end;
+}
+
+.persona-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.persona-grid .segment-chip {
+  flex-direction: column;
+  gap: 2px;
+}
+
+.persona-grid small {
+  font-weight: 400;
+  color: var(--text-muted);
+}
+
 .segmented-inline {
   display: inline-flex;
   gap: 4px;
@@ -957,8 +1012,9 @@ summary {
 
 .segment-chip,
 .pen-chip {
-  height: 30px;
-  padding: 0 7px;
+  min-height: 30px;
+  overflow-wrap: anywhere;
+  padding: 5px 7px;
   border: 1px solid var(--border-color);
   border-radius: 6px;
   background: var(--bg-card);
@@ -1010,6 +1066,13 @@ summary {
   border-radius: 8px;
   background: var(--bg-card);
   color: var(--text-muted);
+}
+
+.paper-tile-custom {
+  grid-column: 1 / -1;
+  flex-direction: row;
+  justify-content: center;
+  min-height: 32px;
 }
 
 .paper-tile:hover {

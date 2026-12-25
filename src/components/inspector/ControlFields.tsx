@@ -142,9 +142,9 @@ export const SectionToggleRow: React.FC<SectionToggleRowProps> = ({
 };
 
 interface ControlGroupHeaderProps {
-  icon: ReactNode;
+  icon?: ReactNode;
   title: string;
-  color: string;
+  color?: string;
   resetTitle: string;
   onReset: () => void;
 }
@@ -152,30 +152,31 @@ interface ControlGroupHeaderProps {
 export const ControlGroupHeader: React.FC<ControlGroupHeaderProps> = ({
   icon,
   title,
-  color,
+  color = 'var(--text-muted)',
   resetTitle,
   onReset,
 }) => {
-  const { t } = useTranslation();
   return (
     <div className="group-title">
       <span style={{ color, display: 'flex', alignItems: 'center', gap: '4px' }}>
         {icon}
         {title}
       </span>
-      <button
-        type="button"
-        className="btn btn-secondary btn-sm"
-        style={{ fontSize: '11px', padding: '2px 7px', height: '22px' }}
-        onClick={onReset}
-        title={resetTitle}
-      >
-        <RotateCcw size={11} />
-        <span>{t('common.reset')}</span>
-      </button>
+      <SectionReset resetTitle={resetTitle} onReset={onReset} />
     </div>
   );
 };
+
+export function SectionReset({ resetTitle, onReset }: Pick<ControlGroupHeaderProps, 'resetTitle' | 'onReset'>) {
+  const { t } = useTranslation();
+  return (
+    <button type="button" className="inline-link-btn section-reset" onClick={onReset}
+      title={resetTitle} aria-label={resetTitle}>
+      <RotateCcw size={12} aria-hidden="true" />
+      <span>{t('common.reset')}</span>
+    </button>
+  );
+}
 
 interface ColorChipRowProps {
   label: string;

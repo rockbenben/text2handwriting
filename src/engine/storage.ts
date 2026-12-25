@@ -163,6 +163,7 @@ export const SECTION_DEFAULTS = {
   },
   paperMargins: pick(DEFAULT_PAPER_CONFIG, ['marginTop', 'marginBottom', 'marginLeft', 'marginRight']),
   customBg: {
+    hdPresetId: undefined,
     customImageUrl: undefined,
     customImageAspectRatio: undefined,
   },
@@ -373,7 +374,7 @@ export function saveStoredSettings(
     // 底图是 base64 data URL，一张手机照片就能把 5MB 配额吃光。
     // 预先兜底：超过阈值就不持久化底图（当前会话仍然可用）。
     if (isCustomBackgroundTooLarge(paperToSave)) {
-      paperToSave = { ...paperToSave, customImageUrl: undefined };
+      paperToSave = { ...paperToSave, customImageUrl: undefined, hdPresetId: undefined };
     }
 
     if (
@@ -382,7 +383,7 @@ export function saveStoredSettings(
       (paperToSave.customImageUrl !== undefined && safeSetItem(
         storage,
         STORAGE_KEYS.PAPER,
-        JSON.stringify({ ...settings.paper, customImageUrl: undefined })
+        JSON.stringify({ ...settings.paper, customImageUrl: undefined, hdPresetId: undefined })
       ))
     ) {
       saved.paper = settings.paper;

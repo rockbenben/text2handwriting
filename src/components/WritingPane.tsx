@@ -4,6 +4,7 @@ import { FileUp, X } from 'lucide-react';
 import { parseDocumentFile, isSupportedDocFile } from '../engine/docParser';
 
 interface WritingPaneProps {
+  markupDialogRef: React.RefObject<HTMLDialogElement | null>;
   text: string;
   onTextChange: (text: string) => void;
   onClearWithUndo: () => void;
@@ -15,6 +16,7 @@ interface WritingPaneProps {
 }
 
 export const WritingPane: React.FC<WritingPaneProps> = ({
+  markupDialogRef,
   text,
   onTextChange,
   onClearWithUndo,
@@ -150,6 +152,15 @@ export const WritingPane: React.FC<WritingPaneProps> = ({
     setHasSelection(false);
   };
 
+  const marks = [
+    { name: 'Scratch', open: '~~', close: '~~', word: 'typo', demo: 'scratch' },
+    { name: 'Correct', open: t('editor.token.delCorrect'), close: '[/del]', word: 'typo', demo: 'correct' },
+    { name: 'Underline', open: '[u]', close: '[/u]', word: 'keyword', demo: 'underline' },
+    { name: 'Circle', open: '[circle]', close: '[/circle]', word: 'keyword', demo: 'circle' },
+    { name: 'Box', open: '[box]', close: '[/box]', word: 'boxed', demo: 'box' },
+    { name: 'Right', open: '[right]', close: '[/right]', word: 'signature', demo: null },
+  ];
+
   const handleDocFileUpload = async (file: File) => {
     if (!isSupportedDocFile(file)) {
       alert(t('editor.unsupportedDoc', { name: file.name }));
@@ -255,54 +266,17 @@ export const WritingPane: React.FC<WritingPaneProps> = ({
               }
             }}
           >
-            <button
-              type="button"
-              className="selection-chip"
-              onClick={() => handleInsertTag('~~', '~~', t('editor.insertWord.typo'))}
-              title={t('editor.tagScratchTitle')}
-            >
-              <s>{t('editor.tagScratch')}</s>
-            </button>
-            <button
-              type="button"
-              className="selection-chip"
-              onClick={() => handleInsertTag(t('editor.token.delCorrect'), '[/del]', t('editor.insertWord.typo'))}
-              title={t('editor.tagCorrectTitle')}
-            >
-              {t('editor.tagCorrect')}
-            </button>
-            <button
-              type="button"
-              className="selection-chip"
-              onClick={() => handleInsertTag('[u]', '[/u]', t('editor.insertWord.keyword'))}
-              title={t('editor.tagUnderlineTitle')}
-            >
-              <u>{t('editor.tagUnderline')}</u>
-            </button>
-            <button
-              type="button"
-              className="selection-chip"
-              onClick={() => handleInsertTag('[circle]', '[/circle]', t('editor.insertWord.keyword'))}
-              title={t('editor.tagCircleTitle')}
-            >
-              {t('editor.tagCircle')}
-            </button>
-            <button
-              type="button"
-              className="selection-chip"
-              onClick={() => handleInsertTag('[box]', '[/box]', t('editor.insertWord.boxed'))}
-              title={t('editor.tagBoxTitle')}
-            >
-              {t('editor.tagBox')}
-            </button>
-            <button
-              type="button"
-              className="selection-chip"
-              onClick={() => handleInsertTag('[right]', '[/right]', t('editor.insertWord.signature'))}
-              title={t('editor.tagRightTitle')}
-            >
-              {t('editor.tagRight')}
-            </button>
+            {marks.map(({ name, open, close, word }) => (
+              <button
+                key={name}
+                type="button"
+                className="selection-chip"
+                onClick={() => handleInsertTag(open, close, t(`editor.insertWord.${word}`))}
+                title={t(`editor.tag${name}Title`)}
+              >
+                {t(`editor.tag${name}`)}
+              </button>
+            ))}
           </div>
         ) : (
           <>
@@ -351,6 +325,32 @@ export const WritingPane: React.FC<WritingPaneProps> = ({
           }}
         />
       </div>
+      <dialog className="markup-guide" ref={markupDialogRef} aria-labelledby="markup-title">
+        <div className="section-row">
+          <strong id="markup-title">{t('editor.tagHintSummary')}</strong>
+          <button type="button" className="btn btn-icon" aria-label={t('preset.close')}
+            onClick={() => markupDialogRef.current?.close()}>
+            <X size={16} aria-hidden="true" />
+          </button>
+        </div>
+        {marks.map(({ name, open, close, word, demo }) => (
+          <button
+            key={name}
+            type="button"
+            className="markup-example"
+            onClick={() => {
+              markupDialogRef.current?.close();
+              handleInsertTag(open, close, t(`editor.insertWord.${word}`));
+            }}
+          >
+            <span>{demo ? t(`editor.tagDesc${name}`) : t('editor.tagRight')}</span>
+            <code dir="auto">
+              {demo ? t(`editor.tagDemo.${demo}`) : t('editor.supportsRightTag')}
+              {name === 'Scratch' && ` · ${t('editor.tagDemo.del')}`}
+            </code>
+          </button>
+        ))}
+      </dialog>
     </aside>
   );
 };

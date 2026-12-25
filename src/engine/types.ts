@@ -15,6 +15,7 @@ export interface PaperConfig {
   gridCols?: number;
   gridRows?: number;
   customImageUrl?: string;
+  hdPresetId?: string;
   customImageAspectRatio?: number;
   bgOpacity?: number; // 0.1 - 1.0, default 1.0
   bgBrightness?: number; // 0.6 - 1.4, default 1.0

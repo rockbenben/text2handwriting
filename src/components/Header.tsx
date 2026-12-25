@@ -12,6 +12,7 @@ import {
   Languages,
   LayoutGrid,
   SlidersHorizontal,
+  CodeXml,
   RotateCcw,
   PenLine,
   Eye,
@@ -81,6 +82,7 @@ interface HeaderProps {
   onExportAllZip: () => void;
   onExportAllPdf: () => void;
   onPrint: () => void;
+  onShowMarkup: () => void;
   onLoadSample: () => void;
   isExporting: boolean;
   totalPages: number;
@@ -102,6 +104,7 @@ export const Header: React.FC<HeaderProps> = ({
   onExportAllZip,
   onExportAllPdf,
   onPrint,
+  onShowMarkup,
   onLoadSample,
   isExporting,
   totalPages,
@@ -378,6 +381,17 @@ export const Header: React.FC<HeaderProps> = ({
               </select>
             </label>
             <hr className="dropdown-divider" />
+            <button
+              type="button"
+              className="dropdown-item"
+              onClick={() => {
+                setOpenPanel(null);
+                onShowMarkup();
+              }}
+            >
+              <CodeXml size={14} aria-hidden="true" />
+              <span>{t('editor.tagInsert')}</span>
+            </button>
             <button
               type="button"
               className="dropdown-item"

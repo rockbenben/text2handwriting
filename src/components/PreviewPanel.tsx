@@ -343,7 +343,7 @@ export const PreviewPanel: React.FC<PreviewPanelProps> = ({
   }, []);
   const handleZoomOut = useCallback(() => {
     autoFitRef.current = false;
-    setZoom((prev) => Math.max(0.15, Math.round((prev - 0.1) * 100) / 100));
+    setZoom((prev) => Math.max(0.01, Math.round((prev - 0.1) * 100) / 100));
   }, []);
 
   // React attaches JSX onWheel passively in Chromium/WebKit, which ignores preventDefault();
@@ -579,7 +579,7 @@ export const PreviewPanel: React.FC<PreviewPanelProps> = ({
                 type="button"
                 className="dock-btn"
                 onClick={handleZoomOut}
-                disabled={zoom <= 0.15}
+                disabled={zoom <= 0.01}
                 aria-label={t('preview.zoomOut')}
                 title={t('preview.zoomOut')}
               >

@@ -23,7 +23,8 @@ import type { HandwritingConfig, PaperConfig, PenType } from '../../engine/types
 import type { FontOption } from '../../engine/fontLoader';
 import type { RefObject } from 'react';
 import { AnnotationSection, FinePhysicsSections, ScratchSection } from './AdvancedHandwritingSections';
-import { RangeField, ToggleField } from './ControlFields';
+import { SECTION_DEFAULTS } from '../../engine/storage';
+import { ControlGroupHeader, RangeField, SectionReset, ToggleField } from './ControlFields';
 
 const REALISM_PRESETS = [
   { label: 'editor.presetNeat', config: {
@@ -137,20 +138,18 @@ export const HandwritingInspector: React.FC<HandwritingInspectorProps> = ({
   const bundledOffline = filteredFonts.filter((f) => f.category === 'bundled' && f.offline);
   const bundledOnline = filteredFonts.filter((f) => f.category === 'bundled' && !f.offline);
   const systemFonts = filteredFonts.filter((f) => f.category === 'system');
-  const activePersonaId = HANDWRITING_PERSONAS.find(
-    (p) =>
-      p.config.rotationVariance === handwriting.rotationVariance &&
-      p.config.positionDisarray === (handwriting.positionDisarray ?? 0)
-  )?.id;
+  const activePersona = HANDWRITING_PERSONAS.find(({ config }) =>
+    Object.entries(config).every(([key, value]) => handwriting[key as keyof HandwritingConfig] === value)
+  );
 
   return (
     <div className="inspector-sections">
       {/* 1. Writing personas */}
       <section className="inspector-section">
         <div className="section-label">{t('studio.personaShort')}</div>
-        <div className="segmented-grid cols-4">
+        <div className="persona-grid" role="group" aria-label={t('editor.personaTitle')}>
           {HANDWRITING_PERSONAS.map((persona) => {
-            const isActive = activePersonaId === persona.id;
+            const isActive = activePersona?.id === persona.id;
             return (
               <button
                 key={persona.id}
@@ -160,11 +159,17 @@ export const HandwritingInspector: React.FC<HandwritingInspectorProps> = ({
                 onClick={() => onHandwritingChange(applyPersonaToHandwriting(handwriting, persona))}
                 title={t(`personaData.${persona.id}.description`, { defaultValue: persona.description })}
               >
-                {t(`studio.persona_${persona.id}`)}
+                <span>{t(`personaData.${persona.id}.name`, { defaultValue: persona.name })}</span>
+                <small>{t(`personaData.${persona.id}.badge`, { defaultValue: persona.badge })}</small>
               </button>
             );
           })}
         </div>
+        {activePersona && (
+          <p className="font-guide">
+            {t(`personaData.${activePersona.id}.description`, { defaultValue: activePersona.description })}
+          </p>
+        )}
       </section>
 
       <details className="inspector-disclosure">
@@ -210,6 +215,15 @@ export const HandwritingInspector: React.FC<HandwritingInspectorProps> = ({
           <label className="section-label" htmlFor={`${idPrefix}-font`}>
             {t('editor.fontTitle')}
           </label>
+          <SectionReset
+            resetTitle={t('editor.resetFontTitle')}
+            onReset={() => {
+              setFontSearch('');
+              onHandwritingChange({ ...handwriting, ...SECTION_DEFAULTS.font });
+            }}
+          />
+        </div>
+        <div className="section-row">
           <button
             type="button"
             className="inline-link-btn"
@@ -265,6 +279,7 @@ export const HandwritingInspector: React.FC<HandwritingInspectorProps> = ({
               <button
                 type="button"
                 className="btn btn-secondary btn-sm"
+                title={t('editor.scanFontsTitle')}
                 onClick={handleScanFonts}
                 disabled={isScanningFonts}
               >
@@ -274,6 +289,7 @@ export const HandwritingInspector: React.FC<HandwritingInspectorProps> = ({
               <button
                 type="button"
                 className="btn btn-secondary btn-sm"
+                title={t('editor.importFontTitle')}
                 onClick={() => fontInputRef.current?.click()}
               >
                 <Upload size={12} aria-hidden="true" />
@@ -316,6 +332,7 @@ export const HandwritingInspector: React.FC<HandwritingInspectorProps> = ({
               <button
                 type="button"
                 className="btn btn-secondary btn-sm"
+                title={t('editor.applyFontTitle')}
                 onClick={handleAddCustomFontName}
                 disabled={!customFontName.trim()}
               >
@@ -323,6 +340,7 @@ export const HandwritingInspector: React.FC<HandwritingInspectorProps> = ({
               </button>
             </div>
 
+            <p className="font-guide">{t('editor.customFontHint')}</p>
             <details className="mini-disclosure">
               <summary>{t('editor.fontGuideTitle')}</summary>
               <p className="font-guide">
@@ -351,8 +369,12 @@ export const HandwritingInspector: React.FC<HandwritingInspectorProps> = ({
 
       {/* 3. Pen & Ink */}
       <section className="inspector-section">
-        <div className="section-label">{t('editor.penTitle')}</div>
-        <div className="segmented-grid cols-4">
+        <ControlGroupHeader
+          title={t('editor.penTitle')}
+          resetTitle={t('editor.penResetTitle')}
+          onReset={() => onHandwritingChange({ ...handwriting, ...SECTION_DEFAULTS.ink })}
+        />
+        <div className="segmented-grid cols-4" role="group" aria-label={t('editor.penSimLabel')}>
           {PEN_OPTIONS.map(({ id, Icon }) => {
             const isActive = (handwriting.penType ?? 'gel') === id;
             return (
@@ -371,7 +393,7 @@ export const HandwritingInspector: React.FC<HandwritingInspectorProps> = ({
           })}
         </div>
 
-        <div className="color-palette">
+        <div className="color-palette" role="group" aria-label={t('editor.inkColorLabel')}>
           {INK_PRESETS.map((p) => (
             <button
               key={p.color}
@@ -397,6 +419,11 @@ export const HandwritingInspector: React.FC<HandwritingInspectorProps> = ({
 
       {/* 4. Size, Spacing & Layout */}
       <section className="inspector-section">
+        <ControlGroupHeader
+          title={t('editor.typographyTitle')}
+          resetTitle={t('editor.typographyResetTitle')}
+          onReset={() => onHandwritingChange({ ...handwriting, ...SECTION_DEFAULTS.typography })}
+        />
         <RangeField
           label={t('editor.fontSizeLabel')}
           valueText={`${handwriting.fontSize} px`}
@@ -431,47 +458,50 @@ export const HandwritingInspector: React.FC<HandwritingInspectorProps> = ({
         />
 
         {paper.type !== 'grid' && (
-          <ToggleField
-            label={t('editor.snapLines')}
-            checked={handwriting.alignToLines}
-            onChange={(alignToLines) => onHandwritingChange({ ...handwriting, alignToLines })}
-          />
-        )}
-
-        {paper.type !== 'grid' && (!handwriting.alignToLines || paper.type === 'blank') && (
           <RangeField
             label={t('editor.lineHeightLabel')}
-            valueText={`${handwriting.alignToLines && paper.type === 'blank' ? paper.lineSpacing : handwriting.lineHeight} px`}
+            valueText={`${handwriting.alignToLines ? paper.lineSpacing : handwriting.lineHeight} px`}
             min={35}
             max={100}
-            value={handwriting.alignToLines && paper.type === 'blank' ? paper.lineSpacing : handwriting.lineHeight}
-            onChange={(lineHeight) =>
-              onHandwritingChange({
-                ...handwriting,
-                lineHeight,
-                ...(paper.type === 'blank' && handwriting.alignToLines ? { alignToLines: false } : {}),
-              })
-            }
+            value={handwriting.alignToLines ? paper.lineSpacing : handwriting.lineHeight}
+            onChange={(lineHeight) => onHandwritingChange({ ...handwriting, lineHeight, alignToLines: false })}
           />
         )}
+      </section>
 
-        <div className="section-row">
-          <span className="control-label-inline">{t('editor.indentSpacesLabel')}</span>
-          <div className="segmented-inline">
-            {[0, 2, 4].map((indent) => (
-              <button
-                key={indent}
-                type="button"
-                className={`segment-chip ${handwriting.paragraphIndent === indent ? 'active' : ''}`}
-                aria-pressed={handwriting.paragraphIndent === indent}
-                onClick={() => onHandwritingChange({ ...handwriting, paragraphIndent: indent })}
-              >
-                {t('editor.cellsUnit', { n: indent })}
-              </button>
-            ))}
-          </div>
+      <section className="inspector-section">
+        <ControlGroupHeader
+          title={t('editor.freeformTitle')}
+          resetTitle={t('editor.freeformResetTitle')}
+          onReset={() => onHandwritingChange({ ...handwriting, ...SECTION_DEFAULTS.freeform })}
+        />
+        <RangeField
+          label={t('editor.indentSpacesLabel')}
+          valueText={t('editor.cellsUnit', { n: handwriting.paragraphIndent })}
+          min={0}
+          max={4}
+          value={handwriting.paragraphIndent}
+          onChange={(paragraphIndent) => onHandwritingChange({ ...handwriting, paragraphIndent })}
+        />
+        <div className="segmented-grid cols-3">
+          {([[0, 'freeInput'], [2, 'indent2'], [4, 'indent4']] as const).map(([indent, label]) => (
+            <button
+              key={indent}
+              type="button"
+              className={`segment-chip ${handwriting.paragraphIndent === indent ? 'active' : ''}`}
+              aria-pressed={handwriting.paragraphIndent === indent}
+              title={t(`editor.${label}Title`)}
+              onClick={() => onHandwritingChange({ ...handwriting, paragraphIndent: indent })}
+            >
+              {t(`editor.${label}`)}
+            </button>
+          ))}
         </div>
-
+        <ToggleField
+          label={t('editor.snapLines')}
+          checked={handwriting.alignToLines}
+          onChange={(alignToLines) => onHandwritingChange({ ...handwriting, alignToLines })}
+        />
         <ToggleField
           label={t('editor.smartSignature')}
           title={t('editor.smartSignatureTitle')}
