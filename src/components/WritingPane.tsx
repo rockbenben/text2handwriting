@@ -29,8 +29,10 @@ export const WritingPane: React.FC<WritingPaneProps> = ({
   const [hasSelection, setHasSelection] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const toolbarRef = useRef<HTMLDivElement>(null);
   const replaceDocumentRef = useRef(onReplaceDocument);
   const docImportSeqRef = useRef(0);
+  const pendingSelectionRef = useRef<{ pos: number; scrollTop: number } | null>(null);
 
   useLayoutEffect(() => {
     replaceDocumentRef.current = onReplaceDocument;
@@ -39,6 +41,18 @@ export const WritingPane: React.FC<WritingPaneProps> = ({
   useLayoutEffect(() => {
     docImportSeqRef.current++;
   }, [documentRevision]);
+
+  // Restore caret and scroll position before paint after inserting markup so long drafts never jump.
+  useLayoutEffect(() => {
+    const pending = pendingSelectionRef.current;
+    if (!pending) return;
+    pendingSelectionRef.current = null;
+    const el = textareaRef.current;
+    if (!el) return;
+    el.focus({ preventScroll: true });
+    el.setSelectionRange(pending.pos, pending.pos);
+    el.scrollTop = pending.scrollTop;
+  }, [text]);
 
   const syncSelectionState = () => {
     const el = textareaRef.current;
@@ -54,8 +68,14 @@ export const WritingPane: React.FC<WritingPaneProps> = ({
   useEffect(() => {
     const onSelectionChange = () => {
       const el = textareaRef.current;
-      if (!el || document.activeElement !== el) {
+      if (!el) {
         setHasSelection(false);
+        return;
+      }
+      if (document.activeElement !== el) {
+        if (!toolbarRef.current?.contains(document.activeElement)) {
+          setHasSelection(false);
+        }
         return;
       }
       const start = el.selectionStart ?? 0;
@@ -65,6 +85,51 @@ export const WritingPane: React.FC<WritingPaneProps> = ({
     document.addEventListener('selectionchange', onSelectionChange);
     return () => document.removeEventListener('selectionchange', onSelectionChange);
   }, []);
+
+  // Roving tabindex fallback for browsers without native focusgroup support.
+  useEffect(() => {
+    if (!hasSelection) return;
+    const bar = toolbarRef.current;
+    if (!bar || 'focusGroup' in HTMLElement.prototype) return;
+    const items = Array.from(bar.querySelectorAll<HTMLButtonElement>('button'));
+    if (items.length === 0) return;
+
+    items.forEach((btn, idx) => {
+      btn.tabIndex = idx === 0 ? 0 : -1;
+    });
+
+    const onFocusIn = (e: FocusEvent) => {
+      const target = e.target as HTMLButtonElement | null;
+      if (target && items.includes(target)) {
+        items.forEach((btn) => {
+          btn.tabIndex = btn === target ? 0 : -1;
+        });
+      }
+    };
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      const currentIdx = items.indexOf(document.activeElement as HTMLButtonElement);
+      if (currentIdx === -1) return;
+      const rtl = getComputedStyle(bar).direction === 'rtl';
+      let nextIdx: number | null = null;
+      if (e.key === 'ArrowRight') nextIdx = (currentIdx + (rtl ? -1 : 1) + items.length) % items.length;
+      else if (e.key === 'ArrowLeft') nextIdx = (currentIdx + (rtl ? 1 : -1) + items.length) % items.length;
+      else if (e.key === 'Home') nextIdx = 0;
+      else if (e.key === 'End') nextIdx = items.length - 1;
+
+      if (nextIdx !== null) {
+        e.preventDefault();
+        items[nextIdx].focus();
+      }
+    };
+
+    bar.addEventListener('focusin', onFocusIn);
+    bar.addEventListener('keydown', onKeyDown);
+    return () => {
+      bar.removeEventListener('focusin', onFocusIn);
+      bar.removeEventListener('keydown', onKeyDown);
+    };
+  }, [hasSelection]);
 
   const handleInsertTag = (prefix: string, suffix: string, defaultText = '') => {
     const el = textareaRef.current;
@@ -77,13 +142,12 @@ export const WritingPane: React.FC<WritingPaneProps> = ({
     const selected = text.slice(start, end) || defaultText;
     const replacement = `${prefix}${selected}${suffix}`;
     const nextText = text.slice(0, start) + replacement + text.slice(end);
+    pendingSelectionRef.current = {
+      pos: start + prefix.length + selected.length + suffix.length,
+      scrollTop: el.scrollTop,
+    };
     onTextChange(nextText);
     setHasSelection(false);
-    setTimeout(() => {
-      el.focus();
-      const newCursor = start + prefix.length + selected.length + suffix.length;
-      el.setSelectionRange(newCursor, newCursor);
-    }, 0);
   };
 
   const handleDocFileUpload = async (file: File) => {
@@ -114,6 +178,11 @@ export const WritingPane: React.FC<WritingPaneProps> = ({
   return (
     <aside
       className={`writing-pane ${isDraggingFile ? 'is-dragover' : ''}`}
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+          setHasSelection(false);
+        }
+      }}
       onDragOver={(e) => {
         if (e.dataTransfer.types.includes('Files')) {
           e.preventDefault();
@@ -135,82 +204,6 @@ export const WritingPane: React.FC<WritingPaneProps> = ({
         }
       }}
     >
-      {/* Subtle non-blocking cue for first-visit untouched sample */}
-      {isUntouchedSample && hasText && (
-        <div className="sample-cue">
-          <span>{t('studio.sampleCue')}</span>
-          <button
-            type="button"
-            className="sample-cue-clear"
-            onClick={() => {
-              onClearWithUndo();
-              textareaRef.current?.focus();
-            }}
-          >
-            {t('common.clear')}
-          </button>
-        </div>
-      )}
-
-      {/* Contextual markup popover: only revealed when the user selects text */}
-      {hasSelection && (
-        <div
-          className="selection-popover"
-          role="toolbar"
-          aria-label={t('editor.tagInsert')}
-          onMouseDown={(e) => e.preventDefault()}
-        >
-          <button
-            type="button"
-            className="selection-chip"
-            onClick={() => handleInsertTag('~~', '~~', t('editor.insertWord.typo'))}
-            title={t('editor.tagScratchTitle')}
-          >
-            <s>{t('editor.tagScratch')}</s>
-          </button>
-          <button
-            type="button"
-            className="selection-chip"
-            onClick={() => handleInsertTag(t('editor.token.delCorrect'), '[/del]', t('editor.insertWord.typo'))}
-            title={t('editor.tagCorrectTitle')}
-          >
-            {t('editor.tagCorrect')}
-          </button>
-          <button
-            type="button"
-            className="selection-chip"
-            onClick={() => handleInsertTag('[u]', '[/u]', t('editor.insertWord.keyword'))}
-            title={t('editor.tagUnderlineTitle')}
-          >
-            <u>{t('editor.tagUnderline')}</u>
-          </button>
-          <button
-            type="button"
-            className="selection-chip"
-            onClick={() => handleInsertTag('[circle]', '[/circle]', t('editor.insertWord.keyword'))}
-            title={t('editor.tagCircleTitle')}
-          >
-            {t('editor.tagCircle')}
-          </button>
-          <button
-            type="button"
-            className="selection-chip"
-            onClick={() => handleInsertTag('[box]', '[/box]', t('editor.insertWord.boxed'))}
-            title={t('editor.tagBoxTitle')}
-          >
-            {t('editor.tagBox')}
-          </button>
-          <button
-            type="button"
-            className="selection-chip"
-            onClick={() => handleInsertTag('[right]', '[/right]', t('editor.insertWord.signature'))}
-            title={t('editor.tagRightTitle')}
-          >
-            {t('editor.tagRight')}
-          </button>
-        </div>
-      )}
-
       <div className="writing-body">
         <textarea
           ref={textareaRef}
@@ -242,37 +235,107 @@ export const WritingPane: React.FC<WritingPaneProps> = ({
         )}
       </div>
 
-      {/* Single quiet footer bar */}
-      <div className="writing-footer">
-        <div className="writing-footer-actions">
-          <button
-            type="button"
-            className="ghost-action"
-            onClick={() => fileInputRef.current?.click()}
-            title={`${t('editor.importFile')} (.docx, .txt, .md)`}
+      {/* Fixed-height footer: swaps in-place to contextual markup actions on selection so textarea never shifts */}
+      <div className={`writing-footer ${hasSelection ? 'has-selection' : ''}`}>
+        {hasSelection ? (
+          <div
+            ref={toolbarRef}
+            className="selection-popover"
+            role="toolbar"
+            aria-label={t('editor.tagInsert')}
+            aria-controls="document-text"
+            {...({ focusgroup: 'toolbar wrap' } as Record<string, string>)}
+            onMouseDown={(e) => e.preventDefault()}
+            onKeyDown={(e) => {
+              if (e.key === 'Escape') {
+                e.preventDefault();
+                setHasSelection(false);
+                textareaRef.current?.focus({ preventScroll: true });
+              }
+            }}
           >
-            <FileUp size={14} aria-hidden="true" />
-            <span>{t('studio.importShort')}</span>
-          </button>
-          {hasText && !isUntouchedSample && (
             <button
               type="button"
-              className="ghost-action"
-              onClick={() => {
-                onClearWithUndo();
-                textareaRef.current?.focus();
-              }}
-              title={t('editor.clearTitle')}
+              className="selection-chip"
+              onClick={() => handleInsertTag('~~', '~~', t('editor.insertWord.typo'))}
+              title={t('editor.tagScratchTitle')}
             >
-              <X size={14} aria-hidden="true" />
-              <span>{t('common.clear')}</span>
+              <s>{t('editor.tagScratch')}</s>
             </button>
-          )}
-        </div>
+            <button
+              type="button"
+              className="selection-chip"
+              onClick={() => handleInsertTag(t('editor.token.delCorrect'), '[/del]', t('editor.insertWord.typo'))}
+              title={t('editor.tagCorrectTitle')}
+            >
+              {t('editor.tagCorrect')}
+            </button>
+            <button
+              type="button"
+              className="selection-chip"
+              onClick={() => handleInsertTag('[u]', '[/u]', t('editor.insertWord.keyword'))}
+              title={t('editor.tagUnderlineTitle')}
+            >
+              <u>{t('editor.tagUnderline')}</u>
+            </button>
+            <button
+              type="button"
+              className="selection-chip"
+              onClick={() => handleInsertTag('[circle]', '[/circle]', t('editor.insertWord.keyword'))}
+              title={t('editor.tagCircleTitle')}
+            >
+              {t('editor.tagCircle')}
+            </button>
+            <button
+              type="button"
+              className="selection-chip"
+              onClick={() => handleInsertTag('[box]', '[/box]', t('editor.insertWord.boxed'))}
+              title={t('editor.tagBoxTitle')}
+            >
+              {t('editor.tagBox')}
+            </button>
+            <button
+              type="button"
+              className="selection-chip"
+              onClick={() => handleInsertTag('[right]', '[/right]', t('editor.insertWord.signature'))}
+              title={t('editor.tagRightTitle')}
+            >
+              {t('editor.tagRight')}
+            </button>
+          </div>
+        ) : (
+          <>
+            <div className="writing-footer-actions">
+              <button
+                type="button"
+                className="ghost-action"
+                onClick={() => fileInputRef.current?.click()}
+                title={`${t('editor.importFile')} (.docx, .txt, .md)`}
+              >
+                <FileUp size={14} aria-hidden="true" />
+                <span>{t('studio.importShort')}</span>
+              </button>
+              {hasText && (
+                <button
+                  type="button"
+                  className="ghost-action"
+                  onClick={() => {
+                    onClearWithUndo();
+                    textareaRef.current?.focus();
+                  }}
+                  title={isUntouchedSample ? t('studio.sampleCue') : t('editor.clearTitle')}
+                >
+                  <X size={14} aria-hidden="true" />
+                  <span>{t('common.clear')}</span>
+                </button>
+              )}
+            </div>
 
-        <span className="writing-stats">
-          {t('app.stats', { chars: totalChars, pages: totalPages })}
-        </span>
+            <span className="writing-stats" title={isUntouchedSample ? t('studio.sampleCue') : undefined}>
+              {t('app.stats', { chars: totalChars, pages: totalPages })}
+            </span>
+          </>
+        )}
 
         <input
           type="file"

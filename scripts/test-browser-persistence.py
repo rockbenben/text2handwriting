@@ -121,12 +121,24 @@ def studio_first_screen_and_flows(context, origin):
         page.get_by_role("button", name=look, exact=True).click()
         expect(textarea).to_have_value("Hello handwritten world")
 
-    # Contextual selection popover appears only on text selection
+    # Contextual selection actions swap in-place inside the fixed footer (0px textarea layout shift)
     expect(page.locator(".selection-popover")).to_be_hidden()
+    rect_before = textarea.bounding_box()
     textarea.evaluate("""el => { el.focus(); el.setSelectionRange(6, 17); el.dispatchEvent(new Event('select', { bubbles: true })); }""")
     expect(page.locator(".selection-popover")).to_be_visible()
+    rect_after = textarea.bounding_box()
+    assert rect_before == rect_after, (
+        f"Selection bar shifted textarea: {rect_before} -> {rect_after}"
+    )
     page.get_by_role("button", name="Strike", exact=True).click()
     expect(textarea).to_have_value("Hello ~~handwritten~~ world")
+    expect(page.locator(".selection-popover")).to_be_hidden()
+
+    # Clicking outside the writing pane dismisses the selection toolbar cleanly
+    textarea.evaluate("""el => { el.focus(); el.setSelectionRange(0, 5); el.dispatchEvent(new Event('select', { bubbles: true })); }""")
+    expect(page.locator(".selection-popover")).to_be_visible()
+    page.get_by_role("button", name="Notes", exact=True).click()
+    expect(page.locator(".selection-popover")).to_be_hidden()
 
     # 1-click primary PNG export without dropdown
     with page.expect_download() as output:

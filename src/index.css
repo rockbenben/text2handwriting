@@ -420,60 +420,50 @@ summary {
   background: var(--selection);
 }
 
-.sample-cue {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 7px 18px;
-  font-size: 12px;
-  color: var(--text-muted);
-  background: #f5f3ed;
-  border-bottom: 1px solid var(--border-color);
-  flex-shrink: 0;
-}
-
-.sample-cue-clear {
-  border: 0;
-  background: transparent;
-  color: var(--primary);
-  font-size: 12px;
-  font-weight: 600;
-  padding: 2px 6px;
-  border-radius: 4px;
-}
-
-.sample-cue-clear:hover {
-  background: var(--selection);
-}
-
 .selection-popover {
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
-  gap: 3px;
-  padding: 6px 14px;
-  background: var(--bg-card);
-  border-bottom: 1px solid var(--border-color);
-  box-shadow: 0 4px 14px rgba(27, 39, 46, 0.06);
-  flex-shrink: 0;
+  flex-wrap: nowrap;
+  gap: 4px;
+  width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+  scroll-snap-type: x proximity;
+}
+
+.selection-popover::-webkit-scrollbar {
+  display: none;
 }
 
 .selection-chip {
-  height: 26px;
-  padding: 0 8px;
+  min-inline-size: 24px;
+  min-block-size: 26px;
+  padding: 0 7px;
+  flex-shrink: 0;
+  scroll-snap-align: start;
   border: 1px solid var(--border-color);
   border-radius: 5px;
-  background: var(--bg-surface);
+  background: var(--bg-card);
   color: var(--text-main);
   font-size: 11px;
   font-weight: 600;
+  white-space: nowrap;
 }
 
-.selection-chip:hover {
-  background: var(--selection);
-  border-color: var(--primary);
-  color: var(--primary);
+@media (hover: hover) {
+  .selection-chip:hover {
+    background: var(--selection);
+    border-color: var(--primary);
+    color: var(--primary);
+  }
+}
+
+@media (pointer: coarse) {
+  .selection-chip {
+    min-block-size: 30px;
+    padding: 0 9px;
+  }
 }
 
 .writing-body {
@@ -520,13 +510,25 @@ summary {
 
 .writing-footer {
   height: 40px;
-  padding: 0 16px;
+  min-width: 0;
+  padding: 0 14px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
   border-top: 1px solid var(--border-color);
   flex-shrink: 0;
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .writing-footer {
+    transition: background-color 0.14s ease;
+  }
+}
+
+.writing-footer.has-selection {
+  background: #f3f6f8;
 }
 
 .writing-footer-actions {
