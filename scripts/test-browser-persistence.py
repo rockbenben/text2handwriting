@@ -121,6 +121,37 @@ def studio_first_screen_and_flows(context, origin):
         page.get_by_role("button", name=look, exact=True).click()
         expect(textarea).to_have_value("Hello handwritten world")
 
+    # All 6 presets (including Reflection and English Four-line Book) are available in Inspector -> Presets
+    page.get_by_role("button", name="Customize", exact=True).click()
+    expect(page.locator("#inspector-drawer")).to_be_visible()
+    page.get_by_role("tab", name="Presets", exact=True).click()
+    expect(page.locator(".preset-card-btn")).to_have_count(6)
+    page.get_by_role("button", name="Apply preset: English Four-line Book").click()
+    expect(textarea).to_have_value("Hello handwritten world")
+    page.get_by_role("button", name="Apply preset: Self-criticism / Reflection").click()
+    expect(textarea).to_have_value("Hello handwritten world")
+
+    # Pressing Escape inside Export menu closes only the menu, NOT the open Inspector drawer
+    export_toggle = page.get_by_role("button", name="Export", exact=True)
+    export_toggle.click()
+    expect(page.locator("#export-options")).to_be_visible()
+    export_toggle.press("Escape")
+    expect(page.locator("#export-options")).to_be_hidden()
+    expect(page.locator("#inspector-drawer")).to_be_visible()
+
+    # Closing the drawer while a margin slider is focused clears temporary margin guides
+    page.get_by_role("tab", name="Paper", exact=True).click()
+    page.get_by_role("button", name="Notes", exact=True).click()
+    baseline_canvas = page.locator(".preview-canvas").evaluate("el => el.toDataURL()")
+    left_margin = page.get_by_role("slider", name="Left writing margin", exact=True)
+    left_margin.focus()
+    with_guides_canvas = page.locator(".preview-canvas").evaluate("el => el.toDataURL()")
+    assert with_guides_canvas != baseline_canvas, "Focusing margin slider did not show temporary margin guides"
+    left_margin.press("Escape")
+    expect(page.locator("#inspector-drawer")).to_be_hidden()
+    after_close_canvas = page.locator(".preview-canvas").evaluate("el => el.toDataURL()")
+    assert after_close_canvas == baseline_canvas, "Temporary margin guides remained stuck after closing drawer"
+
     # Contextual selection actions swap in-place inside the fixed footer (0px textarea layout shift)
     expect(page.locator(".selection-popover")).to_be_hidden()
     rect_before = textarea.bounding_box()

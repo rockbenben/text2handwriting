@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect, useRef } from 'react';
+import { useState, useMemo, useEffect, useRef, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Header } from './components/Header';
 import { WritingPane } from './components/WritingPane';
@@ -213,6 +213,15 @@ export function App() {
     setIsUntouchedSample(false);
   };
 
+  const handleCloseInspector = useCallback(() => {
+    setIsInspectorOpen(false);
+    setIsDraggingMargins(false);
+  }, []);
+
+  const handleDismissUndo = useCallback(() => {
+    setUndoSnapshot(null);
+  }, []);
+
   const handleUndoClear = () => {
     if (!undoSnapshot) return;
     setText(undoSnapshot.text);
@@ -386,7 +395,7 @@ export function App() {
 
           <InspectorDrawer
             isOpen={isInspectorOpen}
-            onClose={() => setIsInspectorOpen(false)}
+            onClose={handleCloseInspector}
             triggerRef={inspectorButtonRef}
             paper={paper}
             onPaperChange={setPaper}
@@ -395,7 +404,11 @@ export function App() {
             fontList={fontList}
             onAddCustomFont={handleAddCustomFont}
             onAddMultipleFonts={handleAddMultipleFonts}
+            activePresetId={activePresetId}
+            onSelectLook={handleSelectLook}
+            onLoadSample={handleLoadSample}
             onResetLook={handleResetActiveLook}
+            customImage={customImage}
             showMarginGuides={showMarginGuides}
             onShowMarginGuidesChange={setShowMarginGuides}
             onMarginDragChange={setIsDraggingMargins}
@@ -406,7 +419,7 @@ export function App() {
       <UndoToast
         visible={undoSnapshot !== null}
         onUndo={handleUndoClear}
-        onDismiss={() => setUndoSnapshot(null)}
+        onDismiss={handleDismissUndo}
       />
     </div>
   );

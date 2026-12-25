@@ -799,8 +799,9 @@ summary {
 
 .inspector-tabs {
   flex: 1;
+  min-width: 0;
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 3px;
   padding: 3px;
   background: var(--bg-input);
@@ -809,12 +810,16 @@ summary {
 
 .inspector-tab {
   height: 28px;
+  padding: 0 6px;
   border: 0;
   border-radius: 6px;
   background: transparent;
   color: var(--text-muted);
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .inspector-tab.active {
@@ -1074,6 +1079,101 @@ summary {
 .hd-paper-chip:hover {
   border-color: var(--primary);
   background: var(--selection);
+}
+
+.hd-paper-chip.active {
+  border-color: var(--primary);
+  background: var(--selection);
+  color: var(--primary);
+  font-weight: 600;
+}
+
+.inspector-lead {
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--text-muted);
+}
+
+.preset-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.preset-card-btn {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 10px 11px;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  background: var(--bg-card);
+  color: var(--text-main);
+  text-align: start;
+  transition: border-color 0.14s ease, background-color 0.14s ease;
+}
+
+.preset-card-btn:hover {
+  border-color: var(--border-strong);
+  background: var(--selection);
+}
+
+.preset-card-btn.active {
+  border-color: var(--primary);
+  background: var(--selection);
+  box-shadow: inset 0 0 0 1px var(--primary);
+}
+
+.preset-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.preset-card-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+.preset-card-btn.active .preset-card-name {
+  color: var(--primary);
+}
+
+.preset-card-badge {
+  flex-shrink: 0;
+  padding: 1px 6px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-input);
+  color: var(--text-muted);
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.preset-card-btn.active .preset-card-badge {
+  background: var(--bg-card);
+  color: var(--primary);
+}
+
+.preset-card-desc {
+  font-size: 11px;
+  line-height: 1.45;
+  color: var(--text-muted);
+}
+
+.preset-card-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 11px;
+  color: var(--text-subtle);
+  font-variant-numeric: tabular-nums;
+}
+
+.preset-sample-btn {
+  width: 100%;
 }
 
 .hd-dot {

@@ -90,7 +90,7 @@ export const WritingPane: React.FC<WritingPaneProps> = ({
   useEffect(() => {
     if (!hasSelection) return;
     const bar = toolbarRef.current;
-    if (!bar || 'focusGroup' in HTMLElement.prototype) return;
+    if (!bar || 'focusgroup' in HTMLElement.prototype || 'focusGroup' in HTMLElement.prototype) return;
     const items = Array.from(bar.querySelectorAll<HTMLButtonElement>('button'));
     if (items.length === 0) return;
 
@@ -222,6 +222,7 @@ export const WritingPane: React.FC<WritingPaneProps> = ({
           onMouseUp={syncSelectionState}
           onKeyDown={(e) => {
             if (e.key === 'Escape' && hasSelection) {
+              e.preventDefault();
               setHasSelection(false);
             }
           }}

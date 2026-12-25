@@ -26,16 +26,16 @@ Ideal für handschriftliche Hausaufgaben, Lese- und Besprechungsnotizen oder per
 
 ## Funktionen
 
-- **Realistische Handschrift**: Seed-gesteuerte Schwankungen bei Schriftgröße, Buchstabenabstand, Grundlinie, Tintenverlauf und Schreibermüdung. Jeder Durchlauf ist einzigartig und über den Seed exakt reproduzierbar.
+- **Realistische Handschrift**: Seed-gesteuerte Schwankungen bei Schriftgröße, Buchstabenabstand, Grundlinie, Tintenverlauf und Schreibermüdung. Mit „Neu mischen“ entsteht sofort eine neue Variante, während der aktuelle Seed lokal gespeichert bleibt und beim Neuladen exakt dasselbe Ergebnis liefert.
 - **Intelligenter Schriftsatz und BiDi-Text**: Zeilenumbruch-Regeln, Absatzeinzüge, automatische Paginierung und rechtsbündige Unterschriften. Volle Unterstützung für Arabisch mit nativer Buchstabenverbindung und Schutz von Klammern.
 - **Papiertexturen und Fotorealismus**: Zeilenabstand und Ränder frei wählbar; quadratische Karos mit Spaltenautomatik; automatische Fotoanpassung; realistische Lichtverläufe, Knickfalten und Randabdunkelung.
-- **Freie Schriftartenwahl**: 8 quelloffene Handschriften (4 offline im Paket + 4 aus Google Fonts geladen). Laden Sie Systemschriften, Google Fonts oder eigene `.ttf` / `.otf` / `.woff` / `.woff2`-Dateien (kompatibel mit Calligraphr für die eigene Handschrift).
-- **Authentische Korrekturen**: 13 Durchstreich-Stile (einfach, doppelt, wellig, durchgestrichen) mit wählbarer Wahrscheinlichkeit; Tippfehler streichen und Korrektur darüber schreiben; die Zeichenwerkzeugleiste auf der Leinwand bietet Freihandpfeile, Skizzen und Einkreisungen sowie Radierer, Löschen der Handzeichnungen dieser Seite und Randhilfslinien.
+- **Freie Schriftartenwahl**: 8 quelloffene Handschriften (4 offline im Paket + 4 aus Google Fonts geladen). Scannen Sie installierte Systemschriften, geben Sie einen Schriftnamen ein oder importieren Sie lokale `.ttf` / `.otf` / `.woff` / `.woff2`-Dateien (kompatibel mit Calligraphr für die eigene Handschrift).
+- **Authentische Korrekturen**: 13 Durchstreich-Stile (einfach, doppelt, wellig, durchgestrichen) mit wählbarer Wahrscheinlichkeit; Tippfehler streichen und Korrektur darüber schreiben; die schwebende Vorschau-Leiste bietet Freihandpfeile, Skizzen und Einkreisungen sowie Radierer und Löschen der Handzeichnungen dieser Seite (Randhilfslinien erscheinen automatisch beim Ziehen der Seitenränder im Bereich „Papier“).
 - **Schreibstil-Profile**: Die 4 Profile Ordentliche Reinschrift, Spontane Notizen, Eiliger Entwurf und Klassische Hausarbeit passen Störungsintensität, Schreibtextur und Korrekturwahrscheinlichkeit mit einem Klick an.
 
 ## Auszeichnungs-Syntax
 
-Mit Tags im Text können Durchstreichungen und Hervorhebungen gezielt gesteuert werden:
+Markieren Sie Text im Editor, um Tags über die Fußleiste einzufügen, oder nutzen Sie Tags direkt im Text für gezielte Durchstreichungen und Hervorhebungen:
 
 | Syntax | Visuelle Wirkung |
 |---|---|
@@ -49,8 +49,8 @@ Mit Tags im Text können Durchstreichungen und Hervorhebungen gezielt gesteuert 
 ## Schnellstart
 
 1. Öffnen Sie die [Online-Demo](https://shouxie.newzone.top) oder laden Sie eine Textdatei (`.txt` / `.docx` / `.md`) hoch.
-2. Wählen Sie links Papiermuster, Handschrift und Schreibstil aus und passen Sie Unregelmäßigkeit oder Fotolicht nach Wunsch an (auf dem Smartphone wechseln Sie oben über die Segmenttasten „Bearbeiten / Vorschau“ zwischen den beiden Spalten).
-3. Klicken Sie oben auf „Exportieren“, um hochauflösende Bilder (PNG / JPG), ein ZIP aller Seiten, ein mehrseitiges PDF herunterzuladen oder in echter Millimetergröße zu drucken.
+2. Wechseln Sie oben per Klick zwischen Schnellstilen oder öffnen Sie rechts den Bereich „Anpassen“, um alle Vorlagen, Papiermuster, Handschriften und Schreibstile auszuwählen und Unregelmäßigkeit oder Fotolicht anzupassen (auf dem Smartphone wechseln Sie oben über die Segmenttasten „Bearbeiten / Vorschau“ zwischen den beiden Spalten).
+3. Klicken Sie oben auf „PNG laden“ (bei mehreren Seiten „PDF exportieren“) oder öffnen Sie das Dropdown-Menü, um hochauflösende Bilder (PNG / JPG), ein ZIP aller Seiten, ein mehrseitiges PDF herunterzuladen oder in echter Millimetergröße zu drucken.
 
 ## Bekannte Einschränkungen
 

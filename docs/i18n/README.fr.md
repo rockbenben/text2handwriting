@@ -26,16 +26,16 @@ Idéal pour les devoirs manuscrits, les fiches de lecture, les comptes-rendus et
 
 ## Fonctionnalités
 
-- **Réalisme d'écriture** : Perturbations pseudo-aléatoires contrôlées par graine sur la taille des glyphes, la rotation, l'alignement, l'irrégularité des lignes et la fatigue d'écriture. Chaque rendu est unique et réutilisable à l'identique grâce à la graine.
+- **Réalisme d'écriture** : Perturbations pseudo-aléatoires contrôlées par graine sur la taille des glyphes, la rotation, l'alignement, l'irrégularité des lignes et la fatigue d'écriture. Cliquez sur « Varier » pour générer une nouvelle mise en page, tandis que la graine courante reste enregistrée localement pour reproduire la même page au rechargement.
 - **Composition avancée et bidirectionnelle** : Ponctuation de début et fin de ligne, retrait de paragraphe, pagination automatique et alignement des signatures à droite. Prise en charge native de l'arabe avec liaisons cursives fluides et préservation des parenthèses.
 - **Textures de papier et rendu photo** : Ajustement personnalisé de l'interligne et des marges ; quadrillage à carreaux carrés proportionnels ; redimensionnement automatique des photos ; ombrages d'éclairage ambiant, plis centraux et vignetage.
-- **Polices personnalisées** : 8 polices manuscrites libres (4 incluses hors-ligne + 4 chargées depuis Google Fonts). Chargez vos polices système, polices Google ou importez des fichiers `.ttf` / `.otf` / `.woff` / `.woff2` (compatible avec Calligraphr pour utiliser votre propre écriture).
-- **Ratures et annotations naturelles** : 13 styles de ratures (trait simple, double, vague, hachures) avec probabilité configurable ; biffage et réécriture au-dessus de la ligne ; la barre d'outils du canevas permet de dessiner à main levée des flèches, des croquis et des cercles, avec gomme, effacement des tracés de la page et repères de marge.
+- **Polices personnalisées** : 8 polices manuscrites libres (4 incluses hors-ligne + 4 chargées depuis Google Fonts). Analysez vos polices système, saisissez un nom de police locale ou importez des fichiers `.ttf` / `.otf` / `.woff` / `.woff2` locaux (compatible avec Calligraphr pour utiliser votre propre écriture).
+- **Ratures et annotations naturelles** : 13 styles de ratures (trait simple, double, vague, hachures) avec probabilité configurable ; biffage et réécriture au-dessus de la ligne ; la barre flottante d'aperçu permet de dessiner à main levée des flèches, des croquis et des cercles, avec gomme et effacement des tracés de la page (les repères de marge s'affichent automatiquement en ajustant les marges dans le panneau « Papier »).
 - **Personnalités d'écriture** : 4 profils (Élève appliqué, Prise de notes spontanée, Écriture précipitée, Devoir réglementaire) qui appliquent en un clic l'intensité des perturbations, la texture d'écriture et la probabilité de rature.
 
 ## Syntaxe de balisage
 
-Ajoutez des balises directement dans votre texte pour forcer des ratures ou des mises en valeur précises :
+Sélectionnez du texte dans l'éditeur pour insérer des balises depuis la barre inférieure, ou ajoutez des balises directement dans votre texte pour forcer des ratures ou mises en valeur précises :
 
 | Syntaxe | Effet visuel |
 |---|---|
@@ -49,8 +49,8 @@ Ajoutez des balises directement dans votre texte pour forcer des ratures ou des 
 ## Démarrage rapide
 
 1. Ouvrez la [démo en ligne](https://shouxie.newzone.top) ou chargez un fichier texte (`.txt` / `.docx` / `.md`).
-2. Choisissez le type de papier, la police et le style d'écriture dans le panneau latéral gauche, puis ajustez les perturbations ou l'éclairage photo (sur mobile, utilisez les boutons segmentés « Modifier / Aperçu » en haut pour basculer entre les deux colonnes).
-3. Cliquez sur « Exporter » dans la barre supérieure pour télécharger des images haute résolution (PNG / JPG), un ZIP de toutes les pages, un PDF multipage, ou imprimer directement en dimensions réelles millimétrées.
+2. Changez rapidement de style depuis la barre supérieure ou ouvrez le tiroir « Ajuster » à droite pour choisir tous les préréglages, le type de papier, la police et le style d'écriture, puis ajustez les perturbations ou l'éclairage photo (sur mobile, utilisez les boutons segmentés « Modifier / Aperçu » en haut pour basculer entre les deux colonnes).
+3. Cliquez sur « Télécharger PNG » (« Exporter PDF » pour plusieurs pages) dans la barre supérieure ou ouvrez son menu déroulant pour télécharger des images haute résolution (PNG / JPG), un ZIP de toutes les pages, un PDF multipage, ou imprimer directement en dimensions réelles millimétrées.
 
 ## Limites connues
 

@@ -265,14 +265,29 @@ export const PreviewPanel: React.FC<PreviewPanelProps> = ({
     strip.scrollTo({ left: centered, behavior: reduceMotion ? 'auto' : 'smooth' });
   }, [currentPageIndex, totalPages, showPageStrip]);
 
-  const handleZoomIn = () => {
+  const handleZoomIn = useCallback(() => {
     autoFitRef.current = false;
     setZoom((prev) => Math.min(1.5, Math.round((prev + 0.1) * 100) / 100));
-  };
-  const handleZoomOut = () => {
+  }, []);
+  const handleZoomOut = useCallback(() => {
     autoFitRef.current = false;
     setZoom((prev) => Math.max(0.15, Math.round((prev - 0.1) * 100) / 100));
-  };
+  }, []);
+
+  // React attaches JSX onWheel passively in Chromium/WebKit, which ignores preventDefault();
+  // bind a native non-passive listener so Ctrl/Cmd + wheel zooms the paper instead of the page.
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container) return;
+    const onWheel = (e: WheelEvent) => {
+      if (!e.ctrlKey && !e.metaKey) return;
+      e.preventDefault();
+      if (e.deltaY < 0) handleZoomIn();
+      else handleZoomOut();
+    };
+    container.addEventListener('wheel', onWheel, { passive: false });
+    return () => container.removeEventListener('wheel', onWheel);
+  }, [handleZoomIn, handleZoomOut]);
 
   const showDoodleExtras = doodleMode !== 'off' || doodles.length > 0;
 
@@ -316,16 +331,7 @@ export const PreviewPanel: React.FC<PreviewPanelProps> = ({
       )}
 
       {/* Full-height quiet desk canvas */}
-      <div
-        className="preview-canvas-container"
-        ref={containerRef}
-        onWheel={(e) => {
-          if (!e.ctrlKey && !e.metaKey) return;
-          e.preventDefault();
-          if (e.deltaY < 0) handleZoomIn();
-          else handleZoomOut();
-        }}
-      >
+      <div className="preview-canvas-container" ref={containerRef}>
         <div
           className="paper-canvas-wrapper"
           style={{
@@ -465,7 +471,9 @@ export const PreviewPanel: React.FC<PreviewPanelProps> = ({
           className="dock-zoom-wrap"
           ref={zoomWrapRef}
           onKeyDown={(e) => {
-            if (e.key === 'Escape') setShowZoomMenu(false);
+            if (e.key !== 'Escape' || !showZoomMenu) return;
+            e.preventDefault();
+            setShowZoomMenu(false);
           }}
         >
           <button

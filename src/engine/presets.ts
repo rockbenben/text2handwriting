@@ -471,3 +471,43 @@ export function applyPersonaToHandwriting(
     ...persona.config,
   };
 }
+
+const clamp01 = (v: number): number => Math.max(0, Math.min(1, v));
+
+const REALISM_ROT_MIN = 0.3;
+const REALISM_ROT_RANGE = 2.0;
+const REALISM_GLYPH_MIN = 0.15;
+const REALISM_GLYPH_RANGE = 0.5;
+const REALISM_DISARRAY_RANGE = 0.7;
+
+/**
+ * Inverse of applyMasterRealism across the three primary realism axes so
+ * dragging the 0-100% Naturalness slider never jumps or clips at the ends.
+ */
+export function estimateRealismLevel(hw: HandwritingConfig): number {
+  const rotNorm = clamp01((hw.rotationVariance - REALISM_ROT_MIN) / REALISM_ROT_RANGE);
+  const glyphNorm = clamp01(((hw.glyphVariance ?? 0.35) - REALISM_GLYPH_MIN) / REALISM_GLYPH_RANGE);
+  const disarrayNorm = clamp01((hw.positionDisarray ?? 0) / REALISM_DISARRAY_RANGE);
+  return Math.round(((rotNorm + glyphNorm + disarrayNorm) / 3) * 100);
+}
+
+export function applyMasterRealism(hw: HandwritingConfig, pct: number): HandwritingConfig {
+  const t = clamp01(pct / 100);
+  return {
+    ...hw,
+    fontSizeVariance: Number((0.2 + t * 1.3).toFixed(2)),
+    rotationVariance: Number((REALISM_ROT_MIN + t * REALISM_ROT_RANGE).toFixed(2)),
+    xVariance: Number((0.25 + t * 1.1).toFixed(2)),
+    yVariance: Number((0.2 + t * 0.7).toFixed(2)),
+    letterSpacingVariance: Number((0.15 + t * 0.85).toFixed(2)),
+    lineTiltVariance: Number((0.02 + t * 0.2).toFixed(2)),
+    strokeWidthVariance: Number((0.08 + t * 0.22).toFixed(2)),
+    glyphVariance: Number((REALISM_GLYPH_MIN + t * REALISM_GLYPH_RANGE).toFixed(3)),
+    inkBleed: Number((0.2 + t * 0.35).toFixed(2)),
+    wristArc: Number((0.05 + t * 0.35).toFixed(2)),
+    positionDisarray: Number((t * REALISM_DISARRAY_RANGE).toFixed(2)),
+    strokeRoughness: Number((t * 0.45).toFixed(2)),
+    fatigueEffect: t >= 0.45,
+    edgeCrowding: t >= 0.5,
+  };
+}

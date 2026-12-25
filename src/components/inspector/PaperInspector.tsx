@@ -1,11 +1,10 @@
-import { useId } from 'react';
+import { useId, useEffect, useState, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Upload, Maximize2, X } from 'lucide-react';
 import {
   getGridCells,
   getPaperDimensions,
   HD_PAPER_PRESETS,
-  calculatePaperDimensionsFromImage,
 } from '../../engine/paper';
 import { isCustomBackgroundTooLarge } from '../../engine/storage';
 import type { PaperConfig, HandwritingConfig, PaperType, PaperSize } from '../../engine/types';
@@ -34,6 +33,7 @@ interface PaperInspectorProps {
   onHandwritingChange: (handwriting: HandwritingConfig) => void;
   bgImageInputRef: RefObject<HTMLInputElement | null>;
   handleBgImageUpload: (file: File) => void;
+  onFitPaperToBackground: () => void;
   showMarginGuides: boolean;
   onShowMarginGuidesChange: (show: boolean) => void;
   onMarginDragChange: (dragging: boolean) => void;
@@ -46,13 +46,47 @@ export const PaperInspector: React.FC<PaperInspectorProps> = ({
   onHandwritingChange,
   bgImageInputRef,
   handleBgImageUpload,
+  onFitPaperToBackground,
   showMarginGuides,
   onShowMarginGuidesChange,
   onMarginDragChange,
 }) => {
   const { t } = useTranslation();
   const sliderLabelId = useId();
+  const [selectedHdPreset, setSelectedHdPreset] = useState<{ id: string; url: string } | null>(null);
   const grid = paper.type === 'grid' ? getGridCells(paper) : null;
+  const activeHdPresetId =
+    selectedHdPreset && paper.type === 'custom' && paper.customImageUrl === selectedHdPreset.url
+      ? selectedHdPreset.id
+      : null;
+
+  const dragCleanupRef = useRef<(() => void) | null>(null);
+
+  // Ensure margin guides never remain stuck when switching tabs or unmounting while focused/dragging.
+  useEffect(() => {
+    return () => {
+      dragCleanupRef.current?.();
+      onMarginDragChange(false);
+    };
+  }, [onMarginDragChange]);
+
+  const startMarginDrag = () => {
+    dragCleanupRef.current?.();
+    onMarginDragChange(true);
+    const stop = () => {
+      window.removeEventListener('pointerup', stop);
+      window.removeEventListener('pointercancel', stop);
+      dragCleanupRef.current = null;
+      onMarginDragChange(false);
+    };
+    window.addEventListener('pointerup', stop);
+    window.addEventListener('pointercancel', stop);
+    dragCleanupRef.current = () => {
+      window.removeEventListener('pointerup', stop);
+      window.removeEventListener('pointercancel', stop);
+      dragCleanupRef.current = null;
+    };
+  };
 
   const handleSizeSelect = (newSize: PaperSize) => {
     if (newSize === 'custom') {
@@ -101,27 +135,38 @@ export const PaperInspector: React.FC<PaperInspectorProps> = ({
 
         <div className="section-label section-sublabel">{t('editor.hdShowcaseTitle')}</div>
         <div className="hd-paper-grid">
-          {HD_PAPER_PRESETS.map((preset) => (
-            <button
-              key={preset.id}
-              type="button"
-              className="hd-paper-chip"
-              onClick={() => {
-                const dataUrl = preset.createBackground(paper.width || 1200, paper.height || 1697);
-                onPaperChange({
-                  ...paper,
-                  type: 'custom',
-                  customImageUrl: dataUrl,
-                  paperTexture: 'photo',
-                  shadowIntensity: 0.2,
-                });
-              }}
-              title={t(`paperPreset.${preset.id}.description`, { defaultValue: preset.description })}
-            >
-              <span className="hd-dot" style={{ background: preset.previewColor }} aria-hidden="true" />
-              <span>{t(`paperPreset.${preset.id}.name`, { defaultValue: preset.name })}</span>
-            </button>
-          ))}
+          {HD_PAPER_PRESETS.map((preset) => {
+            const isActive = activeHdPresetId === preset.id;
+            return (
+              <button
+                key={preset.id}
+                type="button"
+                className={`hd-paper-chip ${isActive ? 'active' : ''}`}
+                aria-pressed={isActive}
+                onClick={() => {
+                  const targetSize = paper.size === 'custom' ? 'a4' : paper.size;
+                  const dims = paper.size === 'custom' ? getPaperDimensions('a4') : { width: paper.width || 1200, height: paper.height || 1697 };
+                  const dataUrl = preset.createBackground(dims.width, dims.height);
+                  setSelectedHdPreset({ id: preset.id, url: dataUrl });
+                  onPaperChange({
+                    ...paper,
+                    type: 'custom',
+                    size: targetSize,
+                    width: dims.width,
+                    height: dims.height,
+                    customImageUrl: dataUrl,
+                    customImageAspectRatio: undefined,
+                    paperTexture: 'photo',
+                    shadowIntensity: 0.2,
+                  });
+                }}
+                title={t(`paperPreset.${preset.id}.description`, { defaultValue: preset.description })}
+              >
+                <span className="hd-dot" style={{ background: preset.previewColor }} aria-hidden="true" />
+                <span>{t(`paperPreset.${preset.id}.name`, { defaultValue: preset.name })}</span>
+              </button>
+            );
+          })}
         </div>
 
         {/* Upload own paper photo */}
@@ -176,20 +221,7 @@ export const PaperInspector: React.FC<PaperInspectorProps> = ({
             <button
               type="button"
               className="btn btn-secondary btn-sm"
-              onClick={() => {
-                const img = new Image();
-                img.onload = () => {
-                  const dims = calculatePaperDimensionsFromImage(img.naturalWidth, img.naturalHeight, paper.width);
-                  onPaperChange({
-                    ...paper,
-                    size: 'custom',
-                    width: dims.width,
-                    height: dims.height,
-                    customImageAspectRatio: dims.aspectRatio,
-                  });
-                };
-                img.src = paper.customImageUrl!;
-              }}
+              onClick={onFitPaperToBackground}
               title={t('editor.bgFitSizeTitle')}
             >
               <Maximize2 size={12} aria-hidden="true" />
@@ -465,7 +497,7 @@ export const PaperInspector: React.FC<PaperInspectorProps> = ({
                 min={min}
                 max={max}
                 value={paper[key]}
-                onPointerDown={() => onMarginDragChange(true)}
+                onPointerDown={startMarginDrag}
                 onPointerUp={() => onMarginDragChange(false)}
                 onPointerCancel={() => onMarginDragChange(false)}
                 onFocus={() => onMarginDragChange(true)}

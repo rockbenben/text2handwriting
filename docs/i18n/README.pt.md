@@ -26,16 +26,16 @@ Projetado para tarefas escolares manuscritas, anotações de leitura, atas e car
 
 ## Funcionalidades principais
 
-- **Escrita realista**: Perturbação pseudoaleatória controlada por semente para tamanho das letras, espaçamento, rotação, desvio de linha e fadiga ao escrever. Cada página é única e a semente permite reproduzir fielmente qualquer resultado.
+- **Escrita realista**: Perturbação pseudoaleatória controlada por semente para tamanho das letras, espaçamento, rotação, desvio de linha e fadiga ao escrever. Clique em "Variar" para gerar uma nova disposição; a semente atual fica salva localmente para reproduzir a mesma página ao recarregar.
 - **Tipografia inteligente e bidirecional**: Regras de início e fim de linha, recuo de parágrafo, paginação automática e assinatura alinhada à direita. Suporte nativo ao árabe com ligaduras cursivas naturais e proteção de parênteses.
 - **Texturas de papel e fotos**: Ajuste total de entrelinhas e margens; grade quadriculada com células quadradas proporcionais; ajuste automático de fotos para caber na folha A4; sombras de dobra e iluminação natural.
-- **Fontes personalizadas**: 8 fontes manuscritas de código aberto (4 incluídas offline + 4 carregadas do Google Fonts). Carregue fontes do seu sistema, Google Fonts ou arraste arquivos `.ttf` / `.otf` / `.woff` / `.woff2` (compatível com Calligraphr para criar sua própria letra).
-- **Rascunhos e correções naturais**: 13 estilos de rasura (linha simples, dupla, ondulada, rabisco) gerados com probabilidade realista; risque erros e escreva a correção em cima; a barra de ferramentas da tela permite desenhar setas, esboços e círculos à mão, com borracha, limpeza dos traços desta página e guias de margem.
+- **Fontes personalizadas**: 8 fontes manuscritas de código aberto (4 incluídas offline + 4 carregadas do Google Fonts). Escaneie fontes instaladas no sistema, digite o nome de uma fonte local ou importe arquivos `.ttf` / `.otf` / `.woff` / `.woff2` locais (compatível com Calligraphr para criar sua própria letra).
+- **Rascunhos e correções naturais**: 13 estilos de rasura (linha simples, dupla, ondulada, rabisco) gerados com probabilidade realista; risque erros e escreva a correção em cima; a barra flutuante da prévia permite desenhar setas, esboços e círculos à mão, com borracha e limpeza dos traços desta página (as guias de margem aparecem automaticamente ao ajustar as margens no painel "Papel").
 - **Estilos de escrita predefinidos**: 4 personas (Estudante exemplar, Anotações espontâneas, Escrita apressada, Lição escolar regulamentar) que aplicam em um clique a intensidade da perturbação, a textura da escrita e a probabilidade de rasura.
 
 ## Sintaxe de marcação
 
-Insira marcações diretamente no texto para indicar rasuras e destaques exatos:
+Selecione texto no editor para inserir marcações pela barra inferior, ou digite marcações diretamente no texto para indicar rasuras e destaques exatos:
 
 | Sintaxe | Efeito visual |
 |---|---|
@@ -49,8 +49,8 @@ Insira marcações diretamente no texto para indicar rasuras e destaques exatos:
 ## Início rápido
 
 1. Acesse a [demonstração online](https://shouxie.newzone.top) ou carregue um arquivo de texto (`.txt` / `.docx` / `.md`).
-2. Escolha o estilo de papel, a fonte e a persona de escrita no painel esquerdo, ajustando a perturbação ou a iluminação da foto conforme necessário (no celular, use os botões segmentados "Editar / Prévia" no topo para alternar entre as colunas).
-3. Clique em "Exportar" na barra superior para baixar imagens em alta resolução (PNG / JPG), um ZIP com todas as páginas, um PDF multipágina ou imprimir diretamente em milímetros reais.
+2. Troque de estilo rápido pela barra superior ou abra a gaveta "Ajustar" à direita para escolher todos os modelos, o estilo de papel, a fonte e a persona de escrita, ajustando a perturbação ou a iluminação da foto conforme necessário (no celular, use os botões segmentados "Editar / Prévia" no topo para alternar entre as colunas).
+3. Clique em "Baixar PNG" ("Exportar PDF" em documentos multipágina) na barra superior ou abra o menu suspenso ao lado para baixar imagens em alta resolução (PNG / JPG), um ZIP com todas as páginas, um PDF multipágina ou imprimir diretamente em milímetros reais.
 
 ## Limitações conhecidas
 

@@ -1,3 +1,4 @@
+import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import { RotateCcw, Edit3 } from 'lucide-react';
 import { SECTION_DEFAULTS } from '../../../engine/storage';
@@ -9,12 +10,13 @@ interface ScratchSectionProps {
   onHandwritingChange: (handwriting: HandwritingConfig) => void;
 }
 
-/** 笔迹 Tab 高级折叠区内的「划改」区块：错字涂改与上方订正字，参数由 typeset.ts 的排版流程消费。 */
+/** 微调抽屉「笔迹 -> 高级」内的划改区块：错字涂改与上方订正字，参数由 typeset.ts 的排版流程消费。 */
 export const ScratchSection: React.FC<ScratchSectionProps> = ({
   handwriting,
   onHandwritingChange,
 }) => {
   const { t } = useTranslation();
+  const idPrefix = useId();
 
   return (
     <>
@@ -47,14 +49,15 @@ export const ScratchSection: React.FC<ScratchSectionProps> = ({
 
         <div className="control-item" style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
           <div>
-            <span style={{ fontSize: '13px', fontWeight: 500 }}>{t('editor.scratchEnable')}</span>
+            <span id={`${idPrefix}-scratchEnable`} style={{ fontSize: '13px', fontWeight: 500 }}>{t('editor.scratchEnable')}</span>
             <div style={{ fontSize: '11px', color: 'var(--text-subtle)' }}>{t('editor.scratchEnableHint')}</div>
           </div>
-          <input 
-            type="checkbox" 
+          <input
+            type="checkbox"
+            aria-labelledby={`${idPrefix}-scratchEnable`}
             checked={(handwriting.scratchOutProbability ?? 0) > 0}
-            onChange={(e) => onHandwritingChange({ 
-              ...handwriting, 
+            onChange={(e) => onHandwritingChange({
+              ...handwriting,
               scratchOutProbability: e.target.checked ? 0.015 : 0,
               scratchOutStyle: handwriting.scratchOutStyle || 'all',
             })}
@@ -66,13 +69,14 @@ export const ScratchSection: React.FC<ScratchSectionProps> = ({
           <>
             <div className="control-item">
               <div className="control-label-row">
-                <span>{t('editor.scratchProbability')}</span>
+                <span id={`${idPrefix}-scratchProbability`}>{t('editor.scratchProbability')}</span>
                 <span className="control-value">{((handwriting.scratchOutProbability ?? 0.015) * 100).toFixed(1)}%</span>
               </div>
-              <input 
-                type="range" 
-                min="0.002" 
-                max="0.05" 
+              <input
+                type="range"
+                aria-labelledby={`${idPrefix}-scratchProbability`}
+                min="0.002"
+                max="0.05"
                 step="0.002"
                 value={handwriting.scratchOutProbability ?? 0.015}
                 onChange={(e) => onHandwritingChange({ ...handwriting, scratchOutProbability: Number(e.target.value) })}
@@ -80,14 +84,15 @@ export const ScratchSection: React.FC<ScratchSectionProps> = ({
             </div>
 
             <div className="control-item">
-              <div className="control-label-row">
+              <label className="control-label-row" htmlFor={`${idPrefix}-scratchStyle`}>
                 <span>{t('editor.scratchStyle')}</span>
-              </div>
-              <select 
-                value={handwriting.scratchOutStyle || 'all'} 
-                onChange={(e) => onHandwritingChange({ 
-                  ...handwriting, 
-                  scratchOutStyle: e.target.value as ScratchOutStyleOption 
+              </label>
+              <select
+                id={`${idPrefix}-scratchStyle`}
+                value={handwriting.scratchOutStyle || 'all'}
+                onChange={(e) => onHandwritingChange({
+                  ...handwriting,
+                  scratchOutStyle: e.target.value as ScratchOutStyleOption
                 })}
               >
                 <option value="all">{t('editor.scratch_all')}</option>
@@ -116,15 +121,16 @@ export const ScratchSection: React.FC<ScratchSectionProps> = ({
             {/* Correction character placement (错字改写订正：默认写在涂改右上方，可切正上方/随机) */}
             <div className="control-item" style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderTop: '1px dashed var(--border-color)', paddingTop: '10px' }}>
               <div>
-                <span style={{ fontSize: '13px', fontWeight: 500, color: 'var(--danger)' }}>{t('editor.correctionEnable')}</span>
+                <span id={`${idPrefix}-correctionEnable`} style={{ fontSize: '13px', fontWeight: 500, color: 'var(--danger)' }}>{t('editor.correctionEnable')}</span>
                 <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>{t('editor.correctionHint')}</div>
               </div>
-              <input 
-                type="checkbox" 
+              <input
+                type="checkbox"
+                aria-labelledby={`${idPrefix}-correctionEnable`}
                 checked={handwriting.scratchOutShowCorrection !== false}
-                onChange={(e) => onHandwritingChange({ 
-                  ...handwriting, 
-                  scratchOutShowCorrection: e.target.checked 
+                onChange={(e) => onHandwritingChange({
+                  ...handwriting,
+                  scratchOutShowCorrection: e.target.checked
                 })}
                 style={{ width: '18px', height: '18px', cursor: 'pointer' }}
               />
@@ -134,15 +140,16 @@ export const ScratchSection: React.FC<ScratchSectionProps> = ({
               <>
                 <div className="control-item" style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
                   <div>
-                    <span style={{ fontSize: '12px', fontWeight: 500 }}>{t('editor.caretLabel')}</span>
+                    <span id={`${idPrefix}-caretLabel`} style={{ fontSize: '12px', fontWeight: 500 }}>{t('editor.caretLabel')}</span>
                     <div style={{ fontSize: '11px', color: 'var(--text-subtle)' }}>{t('editor.caretHint')}</div>
                   </div>
-                  <input 
-                    type="checkbox" 
+                  <input
+                    type="checkbox"
+                    aria-labelledby={`${idPrefix}-caretLabel`}
                     checked={handwriting.scratchOutUseCaret !== false}
-                    onChange={(e) => onHandwritingChange({ 
-                      ...handwriting, 
-                      scratchOutUseCaret: e.target.checked 
+                    onChange={(e) => onHandwritingChange({
+                      ...handwriting,
+                      scratchOutUseCaret: e.target.checked
                     })}
                     style={{ width: '16px', height: '16px', cursor: 'pointer' }}
                   />
@@ -151,7 +158,7 @@ export const ScratchSection: React.FC<ScratchSectionProps> = ({
                 {/* Correction Placement Direction */}
                 <div className="control-item">
                   <div className="control-label-row">
-                    <span>{t('editor.correctionPosition')}</span>
+                    <label htmlFor={`${idPrefix}-correctionPosition`}>{t('editor.correctionPosition')}</label>
                     <span className="control-value" style={{ fontSize: '11px', color: 'var(--primary)' }}>
                       {handwriting.scratchOutCorrectionPosition === 'top'
                         ? t('editor.posTop')
@@ -161,6 +168,7 @@ export const ScratchSection: React.FC<ScratchSectionProps> = ({
                     </span>
                   </div>
                   <select
+                    id={`${idPrefix}-correctionPosition`}
                     value={handwriting.scratchOutCorrectionPosition || 'top_right'}
                     onChange={(e) => onHandwritingChange({
                       ...handwriting,
@@ -183,15 +191,16 @@ export const ScratchSection: React.FC<ScratchSectionProps> = ({
                 {/* Smart Avoidance for First Line and Margin Edges */}
                 <div className="control-item" style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
                   <div>
-                    <span style={{ fontSize: '12px', fontWeight: 500 }}>{t('editor.avoidanceLabel')}</span>
+                    <span id={`${idPrefix}-avoidanceLabel`} style={{ fontSize: '12px', fontWeight: 500 }}>{t('editor.avoidanceLabel')}</span>
                     <div style={{ fontSize: '11px', color: 'var(--text-subtle)' }}>{t('editor.avoidanceHint')}</div>
                   </div>
-                  <input 
-                    type="checkbox" 
+                  <input
+                    type="checkbox"
+                    aria-labelledby={`${idPrefix}-avoidanceLabel`}
                     checked={handwriting.scratchOutSmartAvoidance !== false}
-                    onChange={(e) => onHandwritingChange({ 
-                      ...handwriting, 
-                      scratchOutSmartAvoidance: e.target.checked 
+                    onChange={(e) => onHandwritingChange({
+                      ...handwriting,
+                      scratchOutSmartAvoidance: e.target.checked
                     })}
                     style={{ width: '16px', height: '16px', cursor: 'pointer' }}
                   />

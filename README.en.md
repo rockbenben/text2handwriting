@@ -26,16 +26,16 @@ Designed for handwriting homework, reading journals, meeting transcripts, and fo
 
 ## What It Does
 
-- **Realistic handwriting**: Seed-controlled pseudo-random perturbation across glyph size, letter spacing, baseline drift, stroke width, ink bleed, and writing fatigue. Every render is unique, and saving the seed lets you 100% reproduce identical output.
+- **Realistic handwriting**: Seed-controlled pseudo-random perturbation across glyph size, letter spacing, baseline drift, stroke width, ink bleed, and writing fatigue. Click "Shuffle" for a fresh layout, while the current seed stays saved locally so reloads reproduce the exact same page.
 - **Smart typesetting & bidirectional text**: 18 languages fully localized out of the box; strict CJK line-start / line-end rules, first-line indent, pagination, and right-aligned signatures; word break prevention for Latin scripts; native cursive joining and paired punctuation protection for Arabic and RTL scripts.
 - **Paper & photo textures**: Customizable line spacing and margins, square grid columns linkage; auto-fit photo uploads into page borders; realistic ambient lighting gradients, center creases, corner vignettes, and aged yellowing.
-- **Any font**: 8 bundled open-source handwriting fonts (4 packaged offline + 4 loaded from Google Fonts); enumerate installed system fonts or drop in `.ttf` / `.otf` / `.woff` / `.woff2` files (compatible with Calligraphr to use your own handwriting).
-- **Realistic corrections**: 13 strikethrough styles (single-line, double-line, wavy, scribbled blocks) triggered by configurable probability; strike out wrong characters and write corrections above the line; the canvas toolbar draws freehand arrows, sketches, and circles, with an eraser, per-page clearing, and margin guides.
+- **Any font**: 8 bundled open-source handwriting fonts (4 packaged offline + 4 loaded from Google Fonts); scan installed system fonts, type a local font name, or import local `.ttf` / `.otf` / `.woff` / `.woff2` font files (compatible with Calligraphr to use your own handwriting).
+- **Realistic corrections**: 13 strikethrough styles (single-line, double-line, wavy, scribbled blocks) triggered by configurable probability; strike out wrong characters and write corrections above the line; the floating preview dock supports freehand pen arrows, sketches, and circles with an eraser and per-page clearing (margin guides appear automatically while dragging margins in the Paper panel).
 - **Writing personas**: 4 one-click presets (neat top student, casual notes, rushed deadline, standard homework) that instantly adjust perturbation intensity, writing texture, and correction probability.
 
 ## Markup Syntax
 
-Use inline markup tags directly in your text to specify exact strikethroughs and highlights (markup takes precedence over random probability):
+Select text in the editor to insert tags from the bottom bar, or type inline markup directly to specify exact strikethroughs and highlights (markup takes precedence over random probability):
 
 | Syntax | Rendered Effect |
 |---|---|
@@ -49,8 +49,8 @@ Use inline markup tags directly in your text to specify exact strikethroughs and
 ## Quick Start
 
 1. Open the [online demo](https://shouxie.newzone.top) or import a text file (`.txt` / `.docx` / `.md`).
-2. Pick a paper style, handwriting font, and writing persona from the left panel, and adjust perturbation or photo lighting (on phones, use the "Edit / Preview" segmented buttons at the top to switch columns).
-3. Click "Export" in the top header to download high-resolution images (PNG / JPG), an all-pages ZIP, a multi-page PDF, or send directly to the printer.
+2. Switch quick style looks from the top header, or open the "Customize" drawer on the right to pick full presets, paper styles, handwriting fonts, and writing personas, and adjust perturbation or photo lighting (on phones, use the "Edit / Preview" segmented buttons at the top to switch columns).
+3. Click "Download PNG" ("Export PDF" for multi-page documents) in the top header, or open its dropdown to download high-resolution images (PNG / JPG), an all-pages ZIP, a multi-page PDF, or send directly to the printer.
 
 ## Limitations
 

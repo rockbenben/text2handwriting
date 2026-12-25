@@ -26,16 +26,16 @@
 
 ## Tính năng nổi bật
 
-- **Chữ viết tay chân thực**: Nhiễu loạn giả ngẫu nhiên do hạt giống điều khiển giúp tinh chỉnh kích thước chữ, khoảng cách, độ nghiêng, độ lệch đường cơ sở, độ đậm nhạt và cảm giác mỏi tay khi viết. Mỗi lần kết xuất đều độc nhất và lưu lại hạt giống cho phép tái tạo chính xác 100% cùng một kết quả.
+- **Chữ viết tay chân thực**: Nhiễu loạn giả ngẫu nhiên do hạt giống điều khiển giúp tinh chỉnh kích thước chữ, khoảng cách, độ nghiêng, độ lệch đường cơ sở, độ đậm nhạt và cảm giác mỏi tay khi viết. Nhấp "Đổi nét" để tạo bố cục mới; hạt giống hiện tại được lưu cục bộ để giữ nguyên trang khi tải lại.
 - **Dàn trang thông minh & văn bản hai chiều**: Bản địa hóa hoàn chỉnh cho 18 ngôn ngữ; quy tắc đầu/cuối dòng CJK, thụt đầu dòng đoạn văn, tự động phân trang và căn phải chữ ký; bảo vệ ngắt từ cho chữ cái Latinh; hỗ trợ chữ viết Ả Rập liền nét tự nhiên cùng bảo vệ dấu ngoặc.
 - **Kết cấu giấy & ảnh chụp**: Tùy chỉnh chi tiết khoảng cách dòng và lề trang; lưới ô vuông tỉ lệ chuẩn; tự động căn ảnh chụp tải lên vừa vặn khổ A4; đổ bóng nếp gấp và ánh sáng chân thực.
-- **Tùy biến phông chữ**: Tích hợp sẵn 8 phông chữ viết tay mã nguồn mở (4 phông đóng gói sẵn dùng ngoại tuyến + 4 phông tải trực tuyến từ Google Fonts). Tải phông chữ hệ thống, Google Fonts hoặc kéo thả tệp `.ttf` / `.otf` / `.woff` / `.woff2` (tương thích với Calligraphr để dùng nét chữ của chính bạn).
-- **Chỉnh sửa & gạch xóa tự nhiên**: 13 kiểu gạch xóa (nét đơn, nét đôi, lượn sóng, gạch nguệch ngoạc) với xác suất tùy chỉnh; gạch lỗi và viết từ sửa phía trên dòng; thanh công cụ trên khung vẽ hỗ trợ vẽ tay mũi tên, bản phác và vòng tròn, kèm tẩy, xóa nét vẽ của trang hiện tại và đường dẫn lề.
+- **Tùy biến phông chữ**: Tích hợp sẵn 8 phông chữ viết tay mã nguồn mở (4 phông đóng gói sẵn dùng ngoại tuyến + 4 phông tải trực tuyến từ Google Fonts). Quét phông chữ hệ thống, nhập tên phông cục bộ hoặc nhập tệp `.ttf` / `.otf` / `.woff` / `.woff2` từ máy (tương thích với Calligraphr để dùng nét chữ của chính bạn).
+- **Chỉnh sửa & gạch xóa tự nhiên**: 13 kiểu gạch xóa (nét đơn, nét đôi, lượn sóng, gạch nguệch ngoạc) với xác suất tùy chỉnh; gạch lỗi và viết từ sửa phía trên dòng; thanh nổi trên khung xem trước hỗ trợ vẽ tay mũi tên, bản phác và vòng tròn, kèm tẩy và xóa nét vẽ của trang hiện tại (đường dẫn lề tự động hiển thị khi chỉnh lề trong thẻ "Giấy").
 - **Hình mẫu chữ viết**: 4 thiết lập sẵn (Học Sinh Giỏi Gương Mẫu, Ghi Chép Nhanh Hàng Ngày, Chữ Viết Vội Vàng, Bài Về Nhà Chuẩn Mực) áp dụng ngay cường độ nhiễu loạn, chất liệu nét viết và xác suất sửa lỗi chỉ bằng một cú nhấp.
 
 ## Cú pháp đánh dấu
 
-Sử dụng các thẻ đánh dấu nội dòng trực tiếp trong văn bản để chỉ định chính xác các nét gạch xóa và vùng làm nổi bật:
+Chọn văn bản trong trình soạn thảo để chèn nhanh thẻ từ thanh dưới cùng, hoặc nhập trực tiếp thẻ đánh dấu nội dòng để chỉ định chính xác các nét gạch xóa và vùng làm nổi bật:
 
 | Cú pháp | Hiệu ứng hiển thị |
 |---|---|
@@ -49,8 +49,8 @@ Sử dụng các thẻ đánh dấu nội dòng trực tiếp trong văn bản �
 ## Bắt đầu nhanh
 
 1. Mở [bản dùng thử trực tuyến](https://shouxie.newzone.top) hoặc nhập tệp văn bản (`.txt` / `.docx` / `.md`).
-2. Chọn kiểu giấy, phông chữ viết tay và phong cách viết từ bảng điều khiển bên trái, tinh chỉnh cường độ nhiễu loạn hoặc ánh sáng ảnh nếu cần (trên điện thoại, dùng nút phân đoạn "Chỉnh sửa / Xem trước" ở trên cùng để chuyển đổi hai cột).
-3. Nhấp vào "Xuất" trên thanh tiêu đề phía trên để tải xuống hình ảnh độ phân giải cao (PNG / JPG), tệp ZIP toàn bộ trang, PDF nhiều trang hoặc in trực tiếp theo kích thước milimét thật.
+2. Chuyển nhanh phong cách trên thanh trên cùng hoặc mở ngăn "Tùy chỉnh" bên phải để chọn đủ các mẫu cài sẵn, kiểu giấy, phông chữ viết tay và phong cách viết, tinh chỉnh cường độ nhiễu loạn hoặc ánh sáng ảnh nếu cần (trên điện thoại, dùng nút phân đoạn "Chỉnh sửa / Xem trước" ở trên cùng để chuyển đổi hai cột).
+3. Nhấp vào "Tải PNG" ("Xuất PDF" khi có nhiều trang) trên thanh tiêu đề hoặc mở menu thả xuống bên cạnh để tải ảnh độ phân giải cao (PNG / JPG), tệp ZIP toàn bộ trang, PDF nhiều trang hoặc in trực tiếp theo kích thước milimét thật.
 
 ## Giới hạn đã biết
 

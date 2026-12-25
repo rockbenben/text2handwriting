@@ -26,16 +26,16 @@ Ideato per compiti scritti a mano, appunti di lettura, verbali di riunioni e let
 
 ## Funzionalità
 
-- **Scrittura a mano realistica**: Fluttuazioni pseudo-casuali controllate da seed per dimensione, spaziatura, inclinazione, linea di base e fatica di scrittura. Ogni rendering è unico e il seed consente di riprodurre al 100% lo stesso risultato.
+- **Scrittura a mano realistica**: Fluttuazioni pseudo-casuali controllate da seed per dimensione, spaziatura, inclinazione, linea di base e fatica di scrittura. Fai clic su "Varia" per un nuovo layout, mentre il seed attivo resta salvato in locale per riprodurre esattamente la stessa pagina al ricaricamento.
 - **Tipografia intelligente e bidirezionale**: Regole di inizio e fine riga CJK, rientro del paragrafo, impaginazione automatica e allineamento firme a destra. Supporto nativo per caratteri arabi con legature continue e protezione delle parentesi.
 - **Trame di carta e foto**: Regolazione millimetrica di interlinea e margini; quadretti geometrici perfetti; adattamento automatico delle foto caricate ai bordi A4; ombre di piegatura e illuminazione naturale.
-- **Qualsiasi font**: 8 font calligrafici open source (4 inclusi offline + 4 caricati da Google Fonts). Carica font di sistema, Google Fonts o file `.ttf` / `.otf` / `.woff` / `.woff2` (compatibile con Calligraphr per usare la propria calligrafia).
-- **Correzioni ed errori naturali**: 13 stili di cancellatura (riga singola, doppia, ondulata, scarabocchio) attivati con probabilità configurabile; barratura degli errori e inserimento della correzione sopra la riga; la barra degli strumenti della tela consente di tracciare a mano libera frecce, schizzi e cerchi, con gomma, cancellazione dei tratti della pagina corrente e guide dei margini.
+- **Qualsiasi font**: 8 font calligrafici open source (4 inclusi offline + 4 caricati da Google Fonts). Scansiona i font di sistema installati, inserisci il nome di un font locale o importa file `.ttf` / `.otf` / `.woff` / `.woff2` locali (compatibile con Calligraphr per usare la propria calligrafia).
+- **Correzioni ed errori naturali**: 13 stili di cancellatura (riga singola, doppia, ondulata, scarabocchio) attivati con probabilità configurabile; barratura degli errori e inserimento della correzione sopra la riga; la barra mobile dell'anteprima consente di tracciare a mano libera frecce, schizzi e cerchi, con gomma e cancellazione dei tratti della pagina corrente (le guide dei margini compaiono automaticamente trascinando i margini nel pannello "Carta").
 - **Stili di scrittura predefiniti**: 4 profili (Studente modello, Appunti spontanei, Scrittura frettolosa, Compito scolastico formale) che applicano in un clic intensità della perturbazione, texture di scrittura e probabilità di correzione.
 
 ## Sintassi di formattazione
 
-Usa tag di formattazione direttamente nel testo per definire cancellature e punti salienti precisi:
+Seleziona il testo nell'editor per inserire i tag dalla barra inferiore oppure scrivi tag di formattazione direttamente nel testo per definire cancellature e punti salienti precisi:
 
 | Sintassi | Effetto visivo |
 |---|---|
@@ -49,8 +49,8 @@ Usa tag di formattazione direttamente nel testo per definire cancellature e punt
 ## Guida rapida
 
 1. Apri la [demo online](https://shouxie.newzone.top) o carica un file di testo (`.txt` / `.docx` / `.md`).
-2. Scegli lo stile di carta, il font e il profilo di scrittura dal pannello sinistro, regolando se necessario perturbazione e illuminazione (su smartphone usa i pulsanti segmentati "Modifica / Anteprima" in alto per passare da una colonna all'altra).
-3. Clicca su "Esporta" nella barra superiore per scaricare immagini ad alta risoluzione (PNG / JPG), un archivio ZIP di tutte le pagine, un PDF multipagina o stampare direttamente in millimetri reali.
+2. Cambia stile rapido dalla barra superiore oppure apri il pannello destro "Regola" per scegliere tutti i modelli, lo stile di carta, il font e il profilo di scrittura, regolando se necessario perturbazione e illuminazione (su smartphone usa i pulsanti segmentati "Modifica / Anteprima" in alto per passare da una colonna all'altra).
+3. Clicca su "Scarica PNG" ("Esporta PDF" per documenti multipagina) nella barra superiore o apri il relativo menu a discesa per scaricare immagini ad alta risoluzione (PNG / JPG), un archivio ZIP di tutte le pagine, un PDF multipagina o stampare direttamente in millimetri reali.
 
 ## Limitazioni
 

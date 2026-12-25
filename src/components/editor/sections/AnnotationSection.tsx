@@ -1,3 +1,4 @@
+import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import { RotateCcw, Sparkles } from 'lucide-react';
 import { SECTION_DEFAULTS } from '../../../engine/storage';
@@ -8,12 +9,13 @@ interface AnnotationSectionProps {
   onHandwritingChange: (handwriting: HandwritingConfig) => void;
 }
 
-/** 笔迹 Tab 高级折叠区内的「批注」区块：波浪下划线 / 圈画 / 插入脱字符 / 方框。 */
+/** 微调抽屉「笔迹 -> 高级」内的批注区块：波浪下划线 / 圈画 / 插入脱字符 / 方框。 */
 export const AnnotationSection: React.FC<AnnotationSectionProps> = ({
   handwriting,
   onHandwritingChange,
 }) => {
   const { t } = useTranslation();
+  const idPrefix = useId();
 
   return (
     <>
@@ -42,14 +44,15 @@ export const AnnotationSection: React.FC<AnnotationSectionProps> = ({
 
         <div className="control-item" style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
           <div>
-            <span style={{ fontSize: '13px', fontWeight: 500 }}>{t('editor.annotationEnable')}</span>
+            <span id={`${idPrefix}-annotationEnable`} style={{ fontSize: '13px', fontWeight: 500 }}>{t('editor.annotationEnable')}</span>
             <div style={{ fontSize: '11px', color: 'var(--text-subtle)' }}>{t('editor.annotationEnableHint')}</div>
           </div>
-          <input 
-            type="checkbox" 
+          <input
+            type="checkbox"
+            aria-labelledby={`${idPrefix}-annotationEnable`}
             checked={(handwriting.annotationProbability ?? 0) > 0}
-            onChange={(e) => onHandwritingChange({ 
-              ...handwriting, 
+            onChange={(e) => onHandwritingChange({
+              ...handwriting,
               annotationProbability: e.target.checked ? 0.02 : 0,
               annotationStyle: handwriting.annotationStyle || 'all',
             })}
@@ -61,13 +64,14 @@ export const AnnotationSection: React.FC<AnnotationSectionProps> = ({
           <>
             <div className="control-item">
               <div className="control-label-row">
-                <span>{t('editor.annotationProbability')}</span>
+                <span id={`${idPrefix}-annotationProbability`}>{t('editor.annotationProbability')}</span>
                 <span className="control-value">{((handwriting.annotationProbability ?? 0.02) * 100).toFixed(1)}%</span>
               </div>
-              <input 
-                type="range" 
-                min="0.005" 
-                max="0.08" 
+              <input
+                type="range"
+                aria-labelledby={`${idPrefix}-annotationProbability`}
+                min="0.005"
+                max="0.08"
                 step="0.005"
                 value={handwriting.annotationProbability ?? 0.02}
                 onChange={(e) => onHandwritingChange({ ...handwriting, annotationProbability: Number(e.target.value) })}
@@ -75,13 +79,14 @@ export const AnnotationSection: React.FC<AnnotationSectionProps> = ({
             </div>
 
             <div className="control-item">
-              <div className="control-label-row">
+              <label className="control-label-row" htmlFor={`${idPrefix}-annotationStyle`}>
                 <span>{t('editor.annotationStyle')}</span>
-              </div>
-              <select 
-                value={handwriting.annotationStyle || 'all'} 
-                onChange={(e) => onHandwritingChange({ 
-                  ...handwriting, 
+              </label>
+              <select
+                id={`${idPrefix}-annotationStyle`}
+                value={handwriting.annotationStyle || 'all'}
+                onChange={(e) => onHandwritingChange({
+                  ...handwriting,
                   annotationStyle: e.target.value as 'all' | 'underline_wavy' | 'circle' | 'caret_insert' | 'box'
                 })}
               >

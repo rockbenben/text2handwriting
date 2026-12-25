@@ -212,6 +212,7 @@ export const Header: React.FC<HeaderProps> = ({
         ref={actionsRef}
         onKeyDown={(event) => {
           if (event.key !== 'Escape' || !openPanel) return;
+          event.preventDefault();
           setOpenPanel(null);
           (showExportMenu ? exportMenuButtonRef : moreButtonRef).current?.focus();
         }}

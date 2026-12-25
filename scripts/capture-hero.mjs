@@ -71,12 +71,12 @@ let stable = 0;
 for (let i = 0; i < 80; i++) {
   await sleep(250);
   const r = await send('Runtime.evaluate', {
-    expression: `[document.documentElement.lang, document.body.innerText.length].join('|')`,
+    expression: `[document.documentElement.lang, document.body.innerText.length, (document.querySelector('textarea')?.value || '').length].join('|')`,
     returnByValue: true,
   });
-  const [seen, len] = String(r.result.value).split('|');
+  const [seen, len, docLen] = String(r.result.value).split('|');
   const n = Number(len);
-  if (seen === lang && n > 150 && n === last) {
+  if (seen === lang && n > 25 && Number(docLen) > 20 && n === last) {
     if (++stable >= 2) break;
   } else {
     stable = 0;

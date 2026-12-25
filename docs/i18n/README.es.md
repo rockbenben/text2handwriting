@@ -26,16 +26,16 @@ Diseñado para tareas escolares escritas a mano, diarios de lectura, actas de re
 
 ## Qué puede hacer
 
-- **Realismo manuscrito**: Perturbación pseudoaleatoria controlada por semilla en tamaño, inclinación, línea base, densidad de tinta y fatiga al escribir. Cada renderizado es único y guardar la semilla permite reproducir exactamente el mismo resultado.
+- **Realismo manuscrito**: Perturbación pseudoaleatoria controlada por semilla en tamaño, inclinación, línea base, densidad de tinta y fatiga al escribir. Pulsa «Variar» para generar un trazo nuevo; la semilla actual se guarda localmente para reproducir exactamente la misma página al recargar.
 - **Tipografía inteligente y bidireccional**: Puntuación de inicio y fin de línea, sangría de párrafo, paginación automática y firma alineada a la derecha. Soporte nativo para árabe y lenguas RTL con unión cursiva fluida y protección de paréntesis.
 - **Texturas de papel y fotografía**: Ajuste libre de interlineado y márgenes; cuadrícula con celdas cuadradas proporcionales; escalado automático de fotos de papel a bordes A4; gradientes de luz natural, sombras de doblez central y viñeteado.
-- **Cualquier fuente**: 8 fuentes caligráficas de código abierto (4 incluidas offline + 4 cargadas desde Google Fonts). Carga fuentes del sistema, fuentes de Google o importa archivos `.ttf` / `.otf` / `.woff` / `.woff2` (compatible con Calligraphr para usar tu propia letra).
-- **Tachones y anotaciones realistas**: 13 estilos de tachado (línea simple, doble, ondulada, garabatos) activados por probabilidad; tacha errores y escribe la corrección encima; la barra de herramientas del lienzo permite dibujar flechas, bocetos y círculos a mano, con goma de borrar, borrado de los trazos de la página actual y guías de margen.
+- **Cualquier fuente**: 8 fuentes caligráficas de código abierto (4 incluidas offline + 4 cargadas desde Google Fonts). Escanea fuentes instaladas del sistema, escribe el nombre de una fuente local o importa archivos `.ttf` / `.otf` / `.woff` / `.woff2` locales (compatible con Calligraphr para usar tu propia letra).
+- **Tachones y anotaciones realistas**: 13 estilos de tachado (línea simple, doble, ondulada, garabatos) activados por probabilidad; tacha errores y escribe la corrección encima; la barra flotante de vista previa permite dibujar flechas, bocetos y círculos a mano, con goma de borrar y borrado de los trazos de la página actual (las guías de margen aparecen automáticamente al ajustar los márgenes en el panel «Papel»).
 - **Estilos de escritura predefinidos**: 4 personalidades (Estudiante impecable, Apuntes espontáneos, Escritura apresurada, Tarea escolar reglamentaria) que aplican en un clic la intensidad de la perturbación, la textura de escritura y la probabilidad de corrección.
 
 ## Sintaxis de marcado
 
-Puedes usar etiquetas en el texto para forzar tachones y resaltados en posiciones exactas:
+Selecciona texto en el editor para insertar etiquetas desde la barra inferior, o escribe etiquetas en línea directamente en el texto para forzar tachones y resaltados:
 
 | Sintaxis | Efecto visual |
 |---|---|
@@ -49,8 +49,8 @@ Puedes usar etiquetas en el texto para forzar tachones y resaltados en posicione
 ## Inicio rápido
 
 1. Abre la [demostración en línea](https://shouxie.newzone.top) o importa un archivo de texto (`.txt` / `.docx` / `.md`).
-2. Elige el estilo de papel, la fuente y la personalidad de escritura en el panel izquierdo, y ajusta la perturbación o la iluminación de la foto según necesites (en el móvil, usa los botones segmentados «Editar / Vista previa» de la parte superior para cambiar de columna).
-3. Haz clic en "Exportar" en la barra superior para descargar imágenes en alta resolución (PNG / JPG), un ZIP con todas las páginas, un PDF multipágina o imprimir directamente a tamaño real en milímetros.
+2. Cambia los estilos rápidos desde la barra superior o abre el panel derecho «Ajustar» para elegir todas las plantillas, el papel, la fuente y la personalidad de escritura, y ajustar la perturbación o la iluminación de la foto (en el móvil, usa los botones segmentados «Editar / Vista previa» de la parte superior para cambiar de columna).
+3. Haz clic en «Descargar PNG» («Exportar PDF» en documentos multipágina) en la barra superior o abre su menú desplegable para descargar imágenes en alta resolución (PNG / JPG), un ZIP con todas las páginas, un PDF multipágina o imprimir directamente a tamaño real en milímetros.
 
 ## Limitaciones
 

@@ -1,3 +1,4 @@
+import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import { RotateCcw, Sparkles } from 'lucide-react';
 import { SECTION_DEFAULTS } from '../../../engine/storage';
@@ -8,12 +9,13 @@ interface PerturbationSectionProps {
   onHandwritingChange: (handwriting: HandwritingConfig) => void;
 }
 
-/** 笔迹 Tab 高级折叠区内的「笔迹扰动」区块：控制逐字随机抖动的幅度。 */
+/** 微调抽屉「笔迹 -> 高级 -> 单项物理与扰动」内的笔迹扰动区块：控制逐字随机抖动幅度。 */
 export const PerturbationSection: React.FC<PerturbationSectionProps> = ({
   handwriting,
   onHandwritingChange,
 }) => {
   const { t } = useTranslation();
+  const idPrefix = useId();
 
   return (
     <>
@@ -46,13 +48,14 @@ export const PerturbationSection: React.FC<PerturbationSectionProps> = ({
 
         <div className="control-item">
           <div className="control-label-row">
-            <span>{t('editor.fontSizeVariance')}</span>
+            <span id={`${idPrefix}-fontSizeVariance`}>{t('editor.fontSizeVariance')}</span>
             <span className="control-value">±{handwriting.fontSizeVariance} px</span>
           </div>
-          <input 
-            type="range" 
-            min="0" 
-            max="2.5" 
+          <input
+            type="range"
+            aria-labelledby={`${idPrefix}-fontSizeVariance`}
+            min="0"
+            max="2.5"
             step="0.1"
             value={handwriting.fontSizeVariance}
             onChange={(e) => onHandwritingChange({ ...handwriting, fontSizeVariance: Number(e.target.value) })}
@@ -61,13 +64,14 @@ export const PerturbationSection: React.FC<PerturbationSectionProps> = ({
 
         <div className="control-item">
           <div className="control-label-row">
-            <span>{t('editor.rotationVariance')}</span>
+            <span id={`${idPrefix}-rotationVariance`}>{t('editor.rotationVariance')}</span>
             <span className="control-value">±{handwriting.rotationVariance}°</span>
           </div>
-          <input 
-            type="range" 
-            min="0" 
-            max="3.5" 
+          <input
+            type="range"
+            aria-labelledby={`${idPrefix}-rotationVariance`}
+            min="0"
+            max="3.5"
             step="0.1"
             value={handwriting.rotationVariance}
             onChange={(e) => onHandwritingChange({ ...handwriting, rotationVariance: Number(e.target.value) })}
@@ -76,13 +80,14 @@ export const PerturbationSection: React.FC<PerturbationSectionProps> = ({
 
         <div className="control-item">
           <div className="control-label-row">
-            <span>{t('editor.baselineVariance')}</span>
+            <span id={`${idPrefix}-baselineVariance`}>{t('editor.baselineVariance')}</span>
             <span className="control-value">±{handwriting.yVariance} px</span>
           </div>
-          <input 
-            type="range" 
-            min="0" 
-            max="1.8" 
+          <input
+            type="range"
+            aria-labelledby={`${idPrefix}-baselineVariance`}
+            min="0"
+            max="1.8"
             step="0.1"
             value={handwriting.yVariance}
             onChange={(e) => onHandwritingChange({ ...handwriting, yVariance: Number(e.target.value) })}
@@ -91,13 +96,14 @@ export const PerturbationSection: React.FC<PerturbationSectionProps> = ({
 
         <div className="control-item">
           <div className="control-label-row">
-            <span>{t('editor.spacingVariance')}</span>
+            <span id={`${idPrefix}-spacingVariance`}>{t('editor.spacingVariance')}</span>
             <span className="control-value">±{handwriting.letterSpacingVariance} px</span>
           </div>
-          <input 
-            type="range" 
-            min="0" 
-            max="2.0" 
+          <input
+            type="range"
+            aria-labelledby={`${idPrefix}-spacingVariance`}
+            min="0"
+            max="2.0"
             step="0.1"
             value={handwriting.letterSpacingVariance}
             onChange={(e) => onHandwritingChange({ ...handwriting, letterSpacingVariance: Number(e.target.value) })}
@@ -106,13 +112,14 @@ export const PerturbationSection: React.FC<PerturbationSectionProps> = ({
 
         <div className="control-item">
           <div className="control-label-row">
-            <span>{t('editor.lineTiltVariance')}</span>
+            <span id={`${idPrefix}-lineTiltVariance`}>{t('editor.lineTiltVariance')}</span>
             <span className="control-value">±{handwriting.lineTiltVariance}°</span>
           </div>
-          <input 
-            type="range" 
-            min="0" 
-            max="0.4" 
+          <input
+            type="range"
+            aria-labelledby={`${idPrefix}-lineTiltVariance`}
+            min="0"
+            max="0.4"
             step="0.02"
             value={handwriting.lineTiltVariance}
             onChange={(e) => onHandwritingChange({ ...handwriting, lineTiltVariance: Number(e.target.value) })}
@@ -121,13 +128,14 @@ export const PerturbationSection: React.FC<PerturbationSectionProps> = ({
 
         <div className="control-item">
           <div className="control-label-row">
-            <span>{t('editor.strokeVariance')}</span>
+            <span id={`${idPrefix}-strokeVariance`}>{t('editor.strokeVariance')}</span>
             <span className="control-value">{Math.round(handwriting.strokeWidthVariance * 100)}%</span>
           </div>
-          <input 
-            type="range" 
-            min="0" 
-            max="0.6" 
+          <input
+            type="range"
+            aria-labelledby={`${idPrefix}-strokeVariance`}
+            min="0"
+            max="0.6"
             step="0.05"
             value={handwriting.strokeWidthVariance}
             onChange={(e) => onHandwritingChange({ ...handwriting, strokeWidthVariance: Number(e.target.value) })}

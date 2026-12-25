@@ -26,16 +26,16 @@ Dirancang untuk tugas sekolah tulisan tangan, catatan membaca, notula rapat, dan
 
 ## Fitur Utama
 
-- **Tulisan tangan realistis**: Perturbasi pseudo-acak yang dikendalikan seed mengatur ukuran karakter, jarak, kemiringan, pergeseran garis dasar, dan kelelahan tangan saat menulis. Setiap hasil unik, dan menyimpan seed memungkinkan Anda memproduksi ulang hasil yang 100% identik.
+- **Tulisan tangan realistis**: Perturbasi pseudo-acak yang dikendalikan seed mengatur ukuran karakter, jarak, kemiringan, pergeseran garis dasar, dan kelelahan tangan saat menulis. Klik "Acak" untuk tata letak baru, sementara seed aktif tersimpan lokal agar halaman yang sama muncul lagi saat dimuat ulang.
 - **Tipografi cerdas & teks dua arah**: Lokalisasi penuh 18 bahasa; aturan awal/akhir baris CJK, indentasi paragraf, penomoran halaman otomatis, dan tanda tangan rata kanan; perlindungan kata utuh untuk alfabet latin; ligatur kursif alami dan perlindungan tanda kurung untuk bahasa Arab.
 - **Tekstur kertas & foto**: Pengaturan spasi baris dan margin halaman yang fleksibel; kisi kotak proporsional; penyesuaian foto unggahan otomatis ke batas halaman A4; bayangan lipatan dan pencahayaan alami.
-- **Font apa saja**: 8 font tulisan tangan sumber terbuka (4 terpaket offline + 4 dimuat dari Google Fonts). Muat font sistem, Google Fonts, atau seret file `.ttf` / `.otf` / `.woff` / `.woff2` (kompatibel dengan Calligraphr untuk menggunakan tulisan tangan sendiri).
-- **Koreksi & coretan alami**: 13 gaya coretan (garis tunggal, ganda, bergelombang, corat-coret) yang dipicu oleh probabilitas realistis; coret kesalahan dan tulis koreksi di atas garis; bilah alat kanvas mendukung penggambaran panah, sketsa, dan lingkaran dengan kuas, serta penghapus, pembersihan goresan halaman ini, dan garis bantu margin.
+- **Font apa saja**: 8 font tulisan tangan sumber terbuka (4 terpaket offline + 4 dimuat dari Google Fonts). Pindai font sistem terpasang, ketik nama font lokal, atau impor file `.ttf` / `.otf` / `.woff` / `.woff2` lokal (kompatibel dengan Calligraphr untuk menggunakan tulisan tangan sendiri).
+- **Koreksi & coretan alami**: 13 gaya coretan (garis tunggal, ganda, bergelombang, corat-coret) yang dipicu oleh probabilitas realistis; coret kesalahan dan tulis koreksi di atas garis; bilah pratinjau mengambang mendukung gambar panah, sketsa, dan lingkaran dengan kuas, serta penghapus dan pembersihan goresan halaman ini (garis bantu margin muncul otomatis saat menyeret margin di panel "Kertas").
 - **Persona penulisan**: 4 prasetel (Siswa Rajin Berprestasi, Catatan Harian Spontan, Tulisan Terburu-buru, Tugas Sekolah Standar) yang menerapkan intensitas perturbasi, tekstur tulisan, dan probabilitas koreksi dalam satu klik.
 
 ## Sintaks Markup
 
-Gunakan tag markup langsung di dalam teks untuk menentukan coretan dan sorotan secara presisi:
+Pilih teks di editor untuk menyisipkan tag dari bilah bawah, atau gunakan tag markup langsung di dalam teks untuk menentukan coretan dan sorotan secara presisi:
 
 | Sintaks | Efek Visual |
 |---|---|
@@ -49,8 +49,8 @@ Gunakan tag markup langsung di dalam teks untuk menentukan coretan dan sorotan s
 ## Mulai Cepat
 
 1. Buka [demo online](https://shouxie.newzone.top) atau impor file teks (`.txt` / `.docx` / `.md`).
-2. Pilih gaya kertas, font tulisan tangan, dan persona penulisan di panel kiri, lalu sesuaikan intensitas perturbasi atau pencahayaan foto bila perlu (di ponsel gunakan tombol tersegmentasi "Edit / Pratinjau" di atas untuk berpindah kolom).
-3. Klik "Ekspor" di bilah atas untuk mengunduh gambar resolusi tinggi (PNG / JPG), ZIP semua halaman, PDF multi-halaman, atau mencetak langsung dalam ukuran milimeter nyata.
+2. Ganti gaya cepat dari bilah atas atau buka laci "Sesuaikan" di sisi kanan untuk memilih semua preset, gaya kertas, font tulisan tangan, dan persona penulisan, lalu sesuaikan intensitas perturbasi atau pencahayaan foto bila perlu (di ponsel gunakan tombol tersegmentasi "Edit / Pratinjau" di atas untuk berpindah kolom).
+3. Klik "Unduh PNG" ("Ekspor PDF" untuk dokumen multi-halaman) di bilah atas atau buka menu tarik-turunnya untuk mengunduh gambar resolusi tinggi (PNG / JPG), ZIP semua halaman, PDF multi-halaman, atau mencetak langsung dalam ukuran milimeter nyata.
 
 ## Batasan
 

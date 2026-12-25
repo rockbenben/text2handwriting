@@ -1,4 +1,4 @@
-import { useState, useRef, useMemo, useLayoutEffect, useEffect } from 'react';
+import { useState, useRef, useMemo, useLayoutEffect, useEffect, useId, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { X, RotateCcw } from 'lucide-react';
 import type { PaperConfig, HandwritingConfig } from '../engine/types';
@@ -8,6 +8,7 @@ import { calculatePaperDimensionsFromImage } from '../engine/paper';
 import { CUSTOM_BG_PERSIST_MAX_CHARS } from '../engine/storage';
 import { HandwritingInspector } from './inspector/HandwritingInspector';
 import { PaperInspector } from './inspector/PaperInspector';
+import { PresetsInspector } from './inspector/PresetsInspector';
 
 function compressPaperPhoto(img: HTMLImageElement, originalUrl: string): string {
   if (originalUrl.length <= CUSTOM_BG_PERSIST_MAX_CHARS) return originalUrl;
@@ -50,11 +51,18 @@ interface InspectorDrawerProps {
   fontList: FontOption[];
   onAddCustomFont: (font: FontOption) => void;
   onAddMultipleFonts: (fonts: FontOption[]) => void;
+  activePresetId: string;
+  onSelectLook: (presetId: string) => void;
+  onLoadSample: () => void;
   onResetLook: () => void;
+  customImage: HTMLImageElement | null;
   showMarginGuides: boolean;
   onShowMarginGuidesChange: (show: boolean) => void;
   onMarginDragChange: (dragging: boolean) => void;
 }
+
+type InspectorTab = 'handwriting' | 'paper' | 'presets';
+const INSPECTOR_TABS: readonly InspectorTab[] = ['handwriting', 'paper', 'presets'];
 
 export const InspectorDrawer: React.FC<InspectorDrawerProps> = ({
   isOpen,
@@ -67,13 +75,18 @@ export const InspectorDrawer: React.FC<InspectorDrawerProps> = ({
   fontList,
   onAddCustomFont,
   onAddMultipleFonts,
+  activePresetId,
+  onSelectLook,
+  onLoadSample,
   onResetLook,
+  customImage,
   showMarginGuides,
   onShowMarginGuidesChange,
   onMarginDragChange,
 }) => {
   const { t } = useTranslation();
-  const [activeTab, setActiveTab] = useState<'handwriting' | 'paper'>('handwriting');
+  const idPrefix = useId();
+  const [activeTab, setActiveTab] = useState<InspectorTab>('handwriting');
   const [customFontName, setCustomFontName] = useState('');
   const [fontSearch, setFontSearch] = useState('');
   const [isScanningFonts, setIsScanningFonts] = useState(false);
@@ -81,7 +94,8 @@ export const InspectorDrawer: React.FC<InspectorDrawerProps> = ({
 
   const fontInputRef = useRef<HTMLInputElement>(null);
   const bgImageInputRef = useRef<HTMLInputElement>(null);
-  const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
+  const tabRefs = useRef<Partial<Record<InspectorTab, HTMLButtonElement | null>>>({});
 
   const paperRef = useRef(paper);
   const handwritingRef = useRef(handwriting);
@@ -93,17 +107,35 @@ export const InspectorDrawer: React.FC<InspectorDrawerProps> = ({
     handwritingRef.current = handwriting;
   }, [paper, handwriting]);
 
+  // Capture whichever trigger (desktop header button or mobile preview button) opened the drawer
+  // so focus returns to a visible element on close across all viewports.
+  useLayoutEffect(() => {
+    if (isOpen) {
+      const active = document.activeElement;
+      previousFocusRef.current = active instanceof HTMLElement ? active : null;
+    }
+  }, [isOpen]);
+
+  const closeAndRestoreFocus = useCallback(() => {
+    onClose();
+    const target = previousFocusRef.current;
+    if (target && target.isConnected && target.getClientRects().length > 0) {
+      target.focus();
+      return;
+    }
+    triggerRef.current?.focus();
+  }, [onClose, triggerRef]);
+
   useEffect(() => {
     if (!isOpen) return;
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape') return;
+      if (event.key !== 'Escape' || event.defaultPrevented) return;
       event.stopPropagation();
-      onClose();
-      triggerRef.current?.focus();
+      closeAndRestoreFocus();
     };
     document.addEventListener('keydown', handleKeyDown);
     return () => document.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, onClose, triggerRef]);
+  }, [isOpen, closeAndRestoreFocus]);
 
   const handlePaperChange = (nextPaper: PaperConfig) => {
     paperRef.current = nextPaper;
@@ -220,7 +252,68 @@ export const InspectorDrawer: React.FC<InspectorDrawerProps> = ({
     reader.readAsDataURL(file);
   };
 
+  const handleFitPaperToBackground = () => {
+    const currentPaper = paperRef.current;
+    if (!currentPaper.customImageUrl) return;
+    if (customImage && customImage.naturalWidth > 0 && customImage.naturalHeight > 0) {
+      const dims = calculatePaperDimensionsFromImage(
+        customImage.naturalWidth,
+        customImage.naturalHeight,
+        currentPaper.width
+      );
+      handlePaperChange({
+        ...currentPaper,
+        size: 'custom',
+        width: dims.width,
+        height: dims.height,
+        customImageAspectRatio: dims.aspectRatio,
+      });
+      return;
+    }
+
+    const requestId = ++bgUploadSeqRef.current;
+    const targetUrl = currentPaper.customImageUrl;
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => {
+      if (requestId !== bgUploadSeqRef.current) return;
+      const latestPaper = paperRef.current;
+      if (latestPaper.customImageUrl !== targetUrl) return;
+      const dims = calculatePaperDimensionsFromImage(img.naturalWidth, img.naturalHeight, latestPaper.width);
+      handlePaperChange({
+        ...latestPaper,
+        size: 'custom',
+        width: dims.width,
+        height: dims.height,
+        customImageAspectRatio: dims.aspectRatio,
+      });
+    };
+    img.src = targetUrl;
+  };
+
+  const handleTabKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    const idx = INSPECTOR_TABS.indexOf(activeTab);
+    if (idx === -1) return;
+    const rtl = getComputedStyle(event.currentTarget).direction === 'rtl';
+    let nextIdx: number | null = null;
+    if (event.key === 'ArrowRight') nextIdx = (idx + (rtl ? -1 : 1) + INSPECTOR_TABS.length) % INSPECTOR_TABS.length;
+    else if (event.key === 'ArrowLeft') nextIdx = (idx + (rtl ? 1 : -1) + INSPECTOR_TABS.length) % INSPECTOR_TABS.length;
+    else if (event.key === 'Home') nextIdx = 0;
+    else if (event.key === 'End') nextIdx = INSPECTOR_TABS.length - 1;
+    if (nextIdx === null) return;
+    event.preventDefault();
+    const nextTab = INSPECTOR_TABS[nextIdx];
+    setActiveTab(nextTab);
+    tabRefs.current[nextTab]?.focus();
+  };
+
   if (!isOpen) return null;
+
+  const tabMeta: Array<{ id: InspectorTab; label: string }> = [
+    { id: 'handwriting', label: t('studio.tabHandwritingShort') },
+    { id: 'paper', label: t('studio.tabPaperShort') },
+    { id: 'presets', label: t('header.presets') },
+  ];
 
   return (
     <aside
@@ -229,35 +322,39 @@ export const InspectorDrawer: React.FC<InspectorDrawerProps> = ({
       aria-label={t('studio.customize')}
     >
       <div className="inspector-header">
-        <div className="inspector-tabs" role="tablist" aria-label={t('studio.customize')}>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeTab === 'handwriting'}
-            className={`inspector-tab ${activeTab === 'handwriting' ? 'active' : ''}`}
-            onClick={() => setActiveTab('handwriting')}
-          >
-            {t('studio.tabHandwritingShort')}
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeTab === 'paper'}
-            className={`inspector-tab ${activeTab === 'paper' ? 'active' : ''}`}
-            onClick={() => setActiveTab('paper')}
-          >
-            {t('studio.tabPaperShort')}
-          </button>
+        <div
+          className="inspector-tabs"
+          role="tablist"
+          aria-label={t('studio.customize')}
+          onKeyDown={handleTabKeyDown}
+        >
+          {tabMeta.map(({ id, label }) => {
+            const isSelected = activeTab === id;
+            return (
+              <button
+                key={id}
+                ref={(el) => {
+                  tabRefs.current[id] = el;
+                }}
+                id={`${idPrefix}-tab-${id}`}
+                type="button"
+                role="tab"
+                aria-selected={isSelected}
+                aria-controls={`${idPrefix}-panel-${id}`}
+                tabIndex={isSelected ? 0 : -1}
+                className={`inspector-tab ${isSelected ? 'active' : ''}`}
+                onClick={() => setActiveTab(id)}
+              >
+                {label}
+              </button>
+            );
+          })}
         </div>
 
         <button
-          ref={closeButtonRef}
           type="button"
           className="inspector-close"
-          onClick={() => {
-            onClose();
-            triggerRef.current?.focus();
-          }}
+          onClick={closeAndRestoreFocus}
           aria-label={t('preset.close')}
           title={t('preset.closeTitle')}
         >
@@ -265,7 +362,12 @@ export const InspectorDrawer: React.FC<InspectorDrawerProps> = ({
         </button>
       </div>
 
-      <div className="inspector-body">
+      <div
+        id={`${idPrefix}-panel-${activeTab}`}
+        role="tabpanel"
+        aria-labelledby={`${idPrefix}-tab-${activeTab}`}
+        className="inspector-body"
+      >
         {activeTab === 'handwriting' ? (
           <HandwritingInspector
             handwriting={handwriting}
@@ -283,7 +385,7 @@ export const InspectorDrawer: React.FC<InspectorDrawerProps> = ({
             handleFontFileUpload={handleFontFileUpload}
             filteredFonts={filteredFonts}
           />
-        ) : (
+        ) : activeTab === 'paper' ? (
           <PaperInspector
             paper={paper}
             onPaperChange={handlePaperChange}
@@ -291,9 +393,16 @@ export const InspectorDrawer: React.FC<InspectorDrawerProps> = ({
             onHandwritingChange={handleHandwritingChange}
             bgImageInputRef={bgImageInputRef}
             handleBgImageUpload={handleBgImageUpload}
+            onFitPaperToBackground={handleFitPaperToBackground}
             showMarginGuides={showMarginGuides}
             onShowMarginGuidesChange={onShowMarginGuidesChange}
             onMarginDragChange={onMarginDragChange}
+          />
+        ) : (
+          <PresetsInspector
+            activePresetId={activePresetId}
+            onSelectLook={onSelectLook}
+            onLoadSample={onLoadSample}
           />
         )}
       </div>

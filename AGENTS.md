@@ -12,7 +12,7 @@
 ```bash
 npm install                     # 安装依赖（使用 package-lock.json）
 npm run dev                     # 启动本地开发服务器（http://localhost:5173/）
-npm test                        # 运行 Vitest 单元测试集（40 个测试套件，183 个测试）
+npm test                        # 运行 Vitest 单元测试集（40 个测试套件，185 个测试）
 npm run lint                    # 运行 oxlint 静态代码检查（0 errors & 0 warnings）
 npm run build                   # 生产环境构建（tsc -b && vite build）
 npm run preview                 # 预览构建产物
@@ -45,11 +45,13 @@ src/
 │   ├── storage.ts              # localStorage 读写、旧键迁移、配额保护、脏数据防御
 │   └── __tests__/              # Vitest 单元测试集
 ├── components/                 # React UI 组件
-│   ├── Header.tsx              # 顶栏：品牌与统计、语言/预设/GitHub（窄屏收进「更多」菜单）、画质与导出下拉
-│   ├── EditorPanel.tsx         # 左侧面板外壳：Tab 切换、文件导入与覆盖确认、字体扫描/上传、底图压缩
-│   ├── editor/                 # 四大配置选项卡（TextTab, HandwritingTab, PaperTab, PhotoTab）与 sections/ 九组设置
-│   ├── PreviewPanel.tsx        # 右侧实时预览：超采样 Canvas、缩放 / 整页、画笔与橡皮、边距参考线、分页缩略图
-│   ├── PresetModal.tsx         # 预设模板选择弹窗
+│   ├── Header.tsx              # 顶栏：品牌、4 个一键风格胶囊、微调抽屉开关、分段主导出与更多菜单
+│   ├── WritingPane.tsx         # 左侧纯写稿区：拖拽导入、固定底栏划词标记与字数统计
+│   ├── PreviewPanel.tsx        # 右侧纸面舞台：超采样 Canvas、缩放/整页、画笔与橡皮、边距参考线、分页缩略图
+│   ├── InspectorDrawer.tsx     # 右侧按需微调抽屉（窄屏底部抽屉）：笔迹 / 纸张 / 预设模板三标签页
+│   ├── inspector/              # 抽屉内三个面板（HandwritingInspector, PaperInspector, PresetsInspector）
+│   ├── editor/sections/        # 高级折叠区复用的 5 个细分参数区块（扰动 / 物理 / 涂改 / 批注 / 粗糙度）
+│   ├── UndoToast.tsx           # 非阻塞清空撤销提示条
 │   └── ErrorBoundary.tsx       # 全局错误边界（拦截渲染异常，守护未落盘文稿）
 ├── i18n/                       # 18 语种国际化体系（zh-CN/en 内联，其余 16 种异步 chunk）
 ├── useDraftPersistence.ts      # Web Locks 跨标签页并发持久化、冲突检测与 beforeunload 兜底
@@ -99,5 +101,5 @@ src/
 - **自定义拍纸导出尺寸**：手机拍纸上传后比例各异。导出 PDF 时若直接按宽 210mm 等比缩放，竖拍 3:2 / 16:9（高:宽）的超高纸张会超出 A4 页面底部被裁切。`getPdfPageFormat` 中对超高比例采用“整页等比缩入 A4 边框”的换算逻辑。
 - **DOM Range 双向标注定位**：在阿拉伯语整行连笔文本中绘制涂改或下划线时，必须使用隐藏 DOM 的 `document.createRange().getClientRects()` 获取真实的视觉分段坐标，不能依赖逻辑字符串索引直接计算像素位移。
 - **主题与首屏元信息同步**：`:root` 是浅色纸感主题（`color-scheme: light`）。改主题色时必须同步 `index.html` 的 `theme-color` / `color-scheme` / iOS `apple-mobile-web-app-status-bar-style` 与 `public/manifest.webmanifest` 的 `theme_color` / `background_color`；只改 CSS 会让系统控件、状态栏或安装图标仍是深色。
-- **窄屏单栏使用同一套 DOM**：≤900px 时通过 `.app-main[data-mobile-view=...]` 只显示编辑或预览其中一栏，不要复制两套 EditorPanel / PreviewPanel —— 重复挂载会带来双份 Canvas 渲染与草稿状态。
+- **窄屏单栏使用同一套 DOM**：≤900px 时通过 `.app-main[data-mobile-view=...]` 只显示编辑或预览其中一栏，不要复制两套 WritingPane / PreviewPanel —— 重复挂载会带来双份 Canvas 渲染与草稿状态。
 - **内置字体的 offline 标记**：只有 `public/fonts/` 里真的随包提供 `.ttf` 的字体才能标 `offline: true`；另外 4 款是 Google Fonts 在线加载，离线会回退系统字体，README 与字体下拉分组都依赖这个标记。

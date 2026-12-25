@@ -12,7 +12,12 @@ import {
   CheckCircle2,
   SlidersHorizontal,
 } from 'lucide-react';
-import { HANDWRITING_PERSONAS, applyPersonaToHandwriting } from '../../engine/presets';
+import {
+  HANDWRITING_PERSONAS,
+  applyPersonaToHandwriting,
+  estimateRealismLevel,
+  applyMasterRealism,
+} from '../../engine/presets';
 import { getRecommendedFontSize } from '../../engine/paper';
 import type { HandwritingConfig, PaperConfig, PenType } from '../../engine/types';
 import type { FontOption } from '../../engine/fontLoader';
@@ -54,32 +59,6 @@ interface HandwritingInspectorProps {
   handleAddCustomFontName: () => void;
   handleFontFileUpload: (file: File) => void;
   filteredFonts: FontOption[];
-}
-
-function estimateRealismLevel(hw: HandwritingConfig): number {
-  const norm = (hw.rotationVariance / 2.2 + (hw.glyphVariance ?? 0.35) / 0.65 + (hw.positionDisarray ?? 0) / 1.0) / 3;
-  return Math.max(0, Math.min(100, Math.round(norm * 100)));
-}
-
-function applyMasterRealism(hw: HandwritingConfig, pct: number): HandwritingConfig {
-  const t = Math.max(0, Math.min(1, pct / 100));
-  return {
-    ...hw,
-    fontSizeVariance: Number((0.2 + t * 1.3).toFixed(1)),
-    rotationVariance: Number((0.3 + t * 2.0).toFixed(1)),
-    xVariance: Number((0.25 + t * 1.1).toFixed(2)),
-    yVariance: Number((0.2 + t * 0.7).toFixed(2)),
-    letterSpacingVariance: Number((0.15 + t * 0.85).toFixed(2)),
-    lineTiltVariance: Number((0.02 + t * 0.2).toFixed(2)),
-    strokeWidthVariance: Number((0.08 + t * 0.22).toFixed(2)),
-    glyphVariance: Number((0.15 + t * 0.5).toFixed(2)),
-    inkBleed: Number((0.2 + t * 0.35).toFixed(2)),
-    wristArc: Number((0.05 + t * 0.35).toFixed(2)),
-    positionDisarray: Number((t * 0.7).toFixed(1)),
-    strokeRoughness: Number((t * 0.45).toFixed(2)),
-    fatigueEffect: t >= 0.45,
-    edgeCrowding: t >= 0.5,
-  };
 }
 
 export const HandwritingInspector: React.FC<HandwritingInspectorProps> = ({
@@ -385,19 +364,27 @@ export const HandwritingInspector: React.FC<HandwritingInspectorProps> = ({
           />
         </div>
 
-        {!handwriting.alignToLines && (
+        {(!handwriting.alignToLines || paper.type === 'blank') && (
           <div className="control-item">
             <div className="control-label-row">
               <span id={`${idPrefix}-lineHeight`}>{t('editor.lineHeightLabel')}</span>
-              <span className="control-value">{handwriting.lineHeight} px</span>
+              <span className="control-value">
+                {handwriting.alignToLines && paper.type === 'blank' ? paper.lineSpacing : handwriting.lineHeight} px
+              </span>
             </div>
             <input
               type="range"
               aria-labelledby={`${idPrefix}-lineHeight`}
               min="35"
               max="100"
-              value={handwriting.lineHeight}
-              onChange={(e) => onHandwritingChange({ ...handwriting, lineHeight: Number(e.target.value) })}
+              value={handwriting.alignToLines && paper.type === 'blank' ? paper.lineSpacing : handwriting.lineHeight}
+              onChange={(e) =>
+                onHandwritingChange({
+                  ...handwriting,
+                  lineHeight: Number(e.target.value),
+                  ...(paper.type === 'blank' && handwriting.alignToLines ? { alignToLines: false } : {}),
+                })
+              }
             />
           </div>
         )}

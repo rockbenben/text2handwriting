@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { RotateCcw, X } from 'lucide-react';
 
@@ -10,12 +10,17 @@ interface UndoToastProps {
 
 export const UndoToast: React.FC<UndoToastProps> = ({ visible, onUndo, onDismiss }) => {
   const { t } = useTranslation();
+  const onDismissRef = useRef(onDismiss);
+
+  useLayoutEffect(() => {
+    onDismissRef.current = onDismiss;
+  }, [onDismiss]);
 
   useEffect(() => {
     if (!visible) return;
-    const timer = window.setTimeout(onDismiss, 6000);
+    const timer = window.setTimeout(() => onDismissRef.current(), 6000);
     return () => window.clearTimeout(timer);
-  }, [visible, onDismiss]);
+  }, [visible]);
 
   if (!visible) return null;
 

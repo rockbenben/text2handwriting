@@ -22,7 +22,7 @@ EdgeOne Pages 通过构建产物中的 `404.html` 为缺失路径返回 404，�
 
 ## 分包策略
 
-首屏只加载主 chunk（约 486 kB / gzip 158 kB）与 23.6 kB（gzip 5.1 kB）的 CSS，
+首屏只加载主 chunk（约 493 kB / gzip 160 kB）与 25.3 kB（gzip 5.4 kB）的 CSS，
 外加 1.3 kB 的运行时预加载（入口 HTML 只为 `rolldown-runtime` 生成一条
 `modulepreload`，其余模块仍按需加载）。所有重依赖均在用户触发特定操作时按需
 动态加载，不增加首屏初始加载耗时：
@@ -59,15 +59,16 @@ src/
 │   ├── exporter.ts         # 单页 PNG / JPG 导出、ZIP 打包、iframe 高精度打印
 │   ├── pdfExporter.ts      # 多页 PDF 异步导出独立 chunk（按需动态 import）
 │   ├── storage.ts          # localStorage 持久化、旧键迁移、配额保护与会话字体过滤
-│   └── __tests__/          # 单元测试集（engine 39 套件 / 179 tests；全仓 40 / 183）
+│   └── __tests__/          # 单元测试集（engine 39 套件 / 181 tests；全仓 40 / 185）
 ├── components/
 │   ├── Header.tsx              # 唯一 52px 顶栏：品牌、4 个一键风格胶囊 + 微调抽屉开关、分段主导出与更多菜单（语言/示例/GitHub）
 │   ├── WritingPane.tsx         # 左侧纯写稿区：整区拖拽导入、首访轻提示、划词标记气泡与安静底部统计
 │   ├── PreviewPanel.tsx        # 右侧纸面舞台：全高 Canvas 预览、边距参考线、右下透明浮岛（换笔迹/画笔/缩放/多页翻页）
 │   ├── InspectorDrawer.tsx     # 右侧按需微调抽屉（窄屏底部抽屉）：字体扫描/导入、底图压缩、单入口风格重置
-│   ├── inspector/              # 抽屉内两个分段面板
+│   ├── inspector/              # 抽屉内三个分段面板
 │   │   ├── HandwritingInspector.tsx  # 笔迹：四档风格力度、字体管理、笔型墨色、字号排版、自然度与高级折叠
-│   │   └── PaperInspector.tsx        # 纸张与实拍：可视化纸样网格、实拍底纸、自定义拍纸、光影质感与页边距（拖动自动亮边距线）
+│   │   ├── PaperInspector.tsx        # 纸张与实拍：可视化纸样网格、实拍底纸、自定义拍纸、光影质感与页边距（拖动自动亮边距线）
+│   │   └── PresetsInspector.tsx      # 预设模板：全部 6 套手写场景预设（仅切换风格，不覆写正文）与示例加载
 │   ├── editor/sections/        # 高级折叠区复用的 5 个细分参数区块（扰动 / 物理 / 涂改 / 批注 / 粗糙度）
 │   ├── UndoToast.tsx           # 非阻塞清空撤销提示条（替代原生 confirm）
 │   └── ErrorBoundary.tsx       # 渲染崩溃兜底（保留已存文稿与设置）

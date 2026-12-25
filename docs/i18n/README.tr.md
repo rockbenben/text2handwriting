@@ -26,16 +26,16 @@ El yazısı ödevler, okuma notları, toplantı tutanakları ve resmi mektuplar 
 
 ## Temel Özellikler
 
-- **Gerçekçi el yazısı**: Tohum kontrollü sözde rastgele sapmalar karakter boyutu, aralık, eğim, taban çizgisi kayması, çizgi kalınlığı ve yazma yorgunluğunu yönetir. Her çıktı benzersizdir ve tohumu kaydetmek aynı sonucu %100 yeniden üretmenizi sağlar.
+- **Gerçekçi el yazısı**: Tohum kontrollü sözde rastgele sapmalar karakter boyutu, aralık, eğim, taban çizgisi kayması, çizgi kalınlığı ve yazma yorgunluğunu yönetir. Yeni bir düzen için "Yenile" düğmesine tıklayın; geçerli tohum yerel olarak saklandığı için sayfa yenilendiğinde aynı sonuç korunur.
 - **Akıllı dizgi ve çift yönlü metin**: 18 dilde tam yerelleştirme; CJK satır başı/sonu kuralları, paragraf girintisi, otomatik sayfalama ve sağa dayalı imza; Latin alfabesi için kelime bölme koruması; parantez korumalı doğal Arapça bitişik el yazısı.
 - **Kağıt dokuları ve fotoğraflar**: Satır aralığı ve kenar boşluklarının hassas ayarı; orantılı kare hücreler; yüklenen fotoğrafların A4 sınırlarına otomatik sığdırılması; gerçekçi katlama gölgeleri ve doğal aydınlatma.
-- **İstediğiniz font**: Yerleşik 8 açık kaynaklı el yazısı yazı tipi (4'ü paketle çevrimdışı gelir + 4'ü Google Fonts'tan çevrimiçi yüklenir). Sistem yazı tiplerini, Google Fonts'u yükleyin veya `.ttf` / `.otf` / `.woff` / `.woff2` dosyalarını sürükleyip bırakın (kendi el yazınızı kullanmak için Calligraphr uyumludur).
-- **Doğal düzeltmeler ve karalamalar**: Ayarlanabilir olasılıkla tetiklenen 13 üzeri çizme stili (tek çizgi, çift çizgi, dalgalı, karalama); hatalı kelimeleri çizip üstüne düzeltme yazma; tuval araç çubuğu fırçayla ok, eskiz ve daire çizmeyi, silgiyi, bu sayfadaki çizimleri temizlemeyi ve kenar kılavuz çizgilerini destekler.
+- **İstediğiniz font**: Yerleşik 8 açık kaynaklı el yazısı yazı tipi (4'ü paketle çevrimdışı gelir + 4'ü Google Fonts'tan çevrimiçi yüklenir). Sistemdeki yazı tiplerini tarayın, yerel bir yazı tipi adı girin veya yerel `.ttf` / `.otf` / `.woff` / `.woff2` dosyalarını içe aktarın (kendi el yazınızı kullanmak için Calligraphr uyumludur).
+- **Doğal düzeltmeler ve karalamalar**: Ayarlanabilir olasılıkla tetiklenen 13 üzeri çizme stili (tek çizgi, çift çizgi, dalgalı, karalama); hatalı kelimeleri çizip üstüne düzeltme yazma; yüzen önizleme çubuğu fırçayla ok, eskiz ve daire çizmeyi, silgiyi ve bu sayfadaki çizimleri temizlemeyi destekler ("Kağıt" panelinde kenar boşlukları ayarlanırken kılavuz çizgileri otomatik görünür).
 - **Yazı profilleri**: Örnek Öğrenci, Doğal Not Tutuş, Acele Yazı ve Standart Okul Ödevi olmak üzere 4 hazır profil; sapma yoğunluğunu, yazı dokusunu ve düzeltme olasılığını tek tıkla uygular.
 
 ## İşaretleme Sözdizimi
 
-Üzeri çizme ve vurgulamaları metin içinde tam olarak belirtmek için satır içi işaretleme etiketlerini kullanın:
+Düzenleyicide metin seçip alt çubuktan hızlıca etiket ekleyin veya üzeri çizme ve vurgulamaları tam olarak belirtmek için satır içi işaretleme etiketlerini yazın:
 
 | Sözdizimi | Görsel Efekt |
 |---|---|
@@ -49,8 +49,8 @@ El yazısı ödevler, okuma notları, toplantı tutanakları ve resmi mektuplar 
 ## Hızlı Başlangıç
 
 1. [Çevrimiçi demoyu](https://shouxie.newzone.top) açın veya bir metin dosyası (`.txt` / `.docx` / `.md`) içe aktarın.
-2. Sol panelden kağıt stilini, el yazısı fontunu ve yazı profilini seçin; gerekirse sapma yoğunluğunu veya fotoğraf aydınlatmasını ayarlayın (telefonda üstteki "Düzenle / Önizleme" segment düğmeleriyle iki sütun arasında geçiş yapın).
-3. Yüksek çözünürlüklü görseller (PNG / JPG), tüm sayfaların ZIP arşivi, çok sayfalı PDF indirmek veya gerçek milimetre boyutunda yazdırmak için üst kısımdaki "Dışa Aktar"a tıklayın.
+2. Üst çubuktan hızlı stilleri değiştirin veya sağdaki "Özelleştir" çekmecesini açarak tüm hazır şablonları, kağıt stilini, el yazısı fontunu ve yazı profilini seçin; gerekirse sapma yoğunluğunu veya fotoğraf aydınlatmasını ayarlayın (telefonda üstteki "Düzenle / Önizleme" segment düğmeleriyle iki sütun arasında geçiş yapın).
+3. Üst çubuktaki "PNG İndir" (çok sayfalı belgelerde "PDF Dışa Aktar") düğmesine tıklayın veya açılır menüsünü açarak yüksek çözünürlüklü görseller (PNG / JPG), tüm sayfaların ZIP arşivi, çok sayfalı PDF indirin ya da gerçek milimetre boyutunda yazdırın.
 
 ## Bilinen Sınırlar
 

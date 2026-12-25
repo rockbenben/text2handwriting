@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { PRESET_TEMPLATES } from '../presets';
+import { PRESET_TEMPLATES, applyMasterRealism, estimateRealismLevel } from '../presets';
 
 describe('Preset templates', () => {
   it('defines all required preset templates with valid configs', () => {
@@ -24,5 +24,35 @@ describe('Preset templates', () => {
     expect(ids).toContain('english_notebook');
     expect(ids).toContain('vintage_letter');
     expect(ids).toContain('photo_realism');
+  });
+});
+
+describe('Master realism slider round-trip', () => {
+  const baseHw = PRESET_TEMPLATES[0].handwriting;
+
+  it('round-trips every integer percentage from 0 to 100 without clipping or jumping', () => {
+    for (let pct = 0; pct <= 100; pct++) {
+      const updated = applyMasterRealism(baseHw, pct);
+      expect(estimateRealismLevel(updated)).toBe(pct);
+    }
+  });
+
+  it('clamps extreme manual handwriting values into 0..100', () => {
+    expect(
+      estimateRealismLevel({
+        ...baseHw,
+        rotationVariance: 0,
+        glyphVariance: 0,
+        positionDisarray: 0,
+      })
+    ).toBe(0);
+    expect(
+      estimateRealismLevel({
+        ...baseHw,
+        rotationVariance: 5,
+        glyphVariance: 1,
+        positionDisarray: 2,
+      })
+    ).toBe(100);
   });
 });
