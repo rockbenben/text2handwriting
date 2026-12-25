@@ -22,11 +22,8 @@ import { getRecommendedFontSize } from '../../engine/paper';
 import type { HandwritingConfig, PaperConfig, PenType } from '../../engine/types';
 import type { FontOption } from '../../engine/fontLoader';
 import type { RefObject } from 'react';
-import { PerturbationSection } from '../editor/sections/PerturbationSection';
-import { PhysicsSection } from '../editor/sections/PhysicsSection';
-import { ScratchSection } from '../editor/sections/ScratchSection';
-import { AnnotationSection } from '../editor/sections/AnnotationSection';
-import { RoughnessSection } from '../editor/sections/RoughnessSection';
+import { AnnotationSection, FinePhysicsSections, ScratchSection } from './AdvancedHandwritingSections';
+import { RangeField, ToggleField } from './ControlFields';
 
 const INK_PRESETS = [
   { key: 'gelBlack', color: '#1e293b' },
@@ -319,74 +316,54 @@ export const HandwritingInspector: React.FC<HandwritingInspectorProps> = ({
 
       {/* 4. Size, Spacing & Layout */}
       <section className="inspector-section">
-        <div className="control-item">
-          <div className="control-label-row">
-            <span className="label-with-chip">
-              <span id={`${idPrefix}-fontSize`}>{t('editor.fontSizeLabel')}</span>
-              {handwriting.fontSize !== recommendedPx && (
-                <button
-                  type="button"
-                  className="inline-chip"
-                  onClick={() => onHandwritingChange({ ...handwriting, fontSize: recommendedPx })}
-                  title={t('editor.fontSizeRecommendTitle', {
-                    paperKind: paper.type === 'grid' ? t('editor.paperKindGrid') : t('editor.paperKindRuled'),
-                    px: recommendedPx,
-                  })}
-                >
-                  {recommendedPx}px
-                </button>
-              )}
-            </span>
-            <span className="control-value">{handwriting.fontSize} px</span>
-          </div>
-          <input
-            type="range"
-            aria-labelledby={`${idPrefix}-fontSize`}
-            min="18"
-            max="64"
-            value={handwriting.fontSize}
-            onChange={(e) => onHandwritingChange({ ...handwriting, fontSize: Number(e.target.value) })}
-          />
-        </div>
+        <RangeField
+          label={t('editor.fontSizeLabel')}
+          valueText={`${handwriting.fontSize} px`}
+          min={18}
+          max={64}
+          value={handwriting.fontSize}
+          onChange={(fontSize) => onHandwritingChange({ ...handwriting, fontSize })}
+          extraLabel={
+            handwriting.fontSize !== recommendedPx ? (
+              <button
+                type="button"
+                className="inline-chip"
+                onClick={() => onHandwritingChange({ ...handwriting, fontSize: recommendedPx })}
+                title={t('editor.fontSizeRecommendTitle', {
+                  paperKind: paper.type === 'grid' ? t('editor.paperKindGrid') : t('editor.paperKindRuled'),
+                  px: recommendedPx,
+                })}
+              >
+                {recommendedPx}px
+              </button>
+            ) : undefined
+          }
+        />
 
-        <div className="control-item">
-          <div className="control-label-row">
-            <span id={`${idPrefix}-letterSpacing`}>{t('editor.letterSpacingLabel')}</span>
-            <span className="control-value">{handwriting.letterSpacing} px</span>
-          </div>
-          <input
-            type="range"
-            aria-labelledby={`${idPrefix}-letterSpacing`}
-            min="-2"
-            max="16"
-            value={handwriting.letterSpacing}
-            onChange={(e) => onHandwritingChange({ ...handwriting, letterSpacing: Number(e.target.value) })}
-          />
-        </div>
+        <RangeField
+          label={t('editor.letterSpacingLabel')}
+          valueText={`${handwriting.letterSpacing} px`}
+          min={-2}
+          max={16}
+          value={handwriting.letterSpacing}
+          onChange={(letterSpacing) => onHandwritingChange({ ...handwriting, letterSpacing })}
+        />
 
         {(!handwriting.alignToLines || paper.type === 'blank') && (
-          <div className="control-item">
-            <div className="control-label-row">
-              <span id={`${idPrefix}-lineHeight`}>{t('editor.lineHeightLabel')}</span>
-              <span className="control-value">
-                {handwriting.alignToLines && paper.type === 'blank' ? paper.lineSpacing : handwriting.lineHeight} px
-              </span>
-            </div>
-            <input
-              type="range"
-              aria-labelledby={`${idPrefix}-lineHeight`}
-              min="35"
-              max="100"
-              value={handwriting.alignToLines && paper.type === 'blank' ? paper.lineSpacing : handwriting.lineHeight}
-              onChange={(e) =>
-                onHandwritingChange({
-                  ...handwriting,
-                  lineHeight: Number(e.target.value),
-                  ...(paper.type === 'blank' && handwriting.alignToLines ? { alignToLines: false } : {}),
-                })
-              }
-            />
-          </div>
+          <RangeField
+            label={t('editor.lineHeightLabel')}
+            valueText={`${handwriting.alignToLines && paper.type === 'blank' ? paper.lineSpacing : handwriting.lineHeight} px`}
+            min={35}
+            max={100}
+            value={handwriting.alignToLines && paper.type === 'blank' ? paper.lineSpacing : handwriting.lineHeight}
+            onChange={(lineHeight) =>
+              onHandwritingChange({
+                ...handwriting,
+                lineHeight,
+                ...(paper.type === 'blank' && handwriting.alignToLines ? { alignToLines: false } : {}),
+              })
+            }
+          />
         )}
 
         <div className="section-row">
@@ -406,14 +383,12 @@ export const HandwritingInspector: React.FC<HandwritingInspectorProps> = ({
           </div>
         </div>
 
-        <label className="toggle-row" title={t('editor.smartSignatureTitle')}>
-          <span>{t('editor.smartSignature')}</span>
-          <input
-            type="checkbox"
-            checked={handwriting.smartSignatureAlign !== false}
-            onChange={(e) => onHandwritingChange({ ...handwriting, smartSignatureAlign: e.target.checked })}
-          />
-        </label>
+        <ToggleField
+          label={t('editor.smartSignature')}
+          title={t('editor.smartSignatureTitle')}
+          checked={handwriting.smartSignatureAlign !== false}
+          onChange={(smartSignatureAlign) => onHandwritingChange({ ...handwriting, smartSignatureAlign })}
+        />
       </section>
 
       {/* 5. Progressive Disclosure: Realism, Corrections & Fine Physics */}
@@ -423,20 +398,14 @@ export const HandwritingInspector: React.FC<HandwritingInspectorProps> = ({
           <span>{t('editor.advancedHandwriting')}</span>
         </summary>
         <div className="inspector-disclosure-body">
-          <div className="control-item">
-            <div className="control-label-row">
-              <span id={`${idPrefix}-realism`}>{t('studio.masterRealism')}</span>
-              <span className="control-value">{realismPct}%</span>
-            </div>
-            <input
-              type="range"
-              aria-labelledby={`${idPrefix}-realism`}
-              min="0"
-              max="100"
-              value={realismPct}
-              onChange={(e) => onHandwritingChange(applyMasterRealism(handwriting, Number(e.target.value)))}
-            />
-          </div>
+          <RangeField
+            label={t('studio.masterRealism')}
+            valueText={`${realismPct}%`}
+            min={0}
+            max={100}
+            value={realismPct}
+            onChange={(pct) => onHandwritingChange(applyMasterRealism(handwriting, pct))}
+          />
 
           <ScratchSection handwriting={handwriting} onHandwritingChange={onHandwritingChange} />
           <AnnotationSection handwriting={handwriting} onHandwritingChange={onHandwritingChange} />
@@ -444,9 +413,7 @@ export const HandwritingInspector: React.FC<HandwritingInspectorProps> = ({
           <details className="mini-disclosure">
             <summary>{t('studio.finePhysics')}</summary>
             <div className="advanced-settings">
-              <PerturbationSection handwriting={handwriting} onHandwritingChange={onHandwritingChange} />
-              <PhysicsSection handwriting={handwriting} onHandwritingChange={onHandwritingChange} />
-              <RoughnessSection handwriting={handwriting} onHandwritingChange={onHandwritingChange} />
+              <FinePhysicsSections handwriting={handwriting} onHandwritingChange={onHandwritingChange} />
             </div>
           </details>
         </div>

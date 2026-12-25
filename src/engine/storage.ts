@@ -101,58 +101,45 @@ export const DEFAULT_HANDWRITING_CONFIG: HandwritingConfig = {
 
 export const DEFAULT_SAMPLE_TEXT = PRESET_TEMPLATES[0].sampleText;
 
+function pick<T extends object, K extends keyof T>(source: T, keys: readonly K[]): Pick<T, K> {
+  const out = {} as Pick<T, K>;
+  for (const key of keys) {
+    out[key] = source[key];
+  }
+  return out;
+}
+
 /**
- * Section-level defaults for modular "重置为默认" actions
+ * Section-level defaults derived from the single source of truth (DEFAULT_PAPER_CONFIG / DEFAULT_HANDWRITING_CONFIG)
  */
 export const SECTION_DEFAULTS = {
-  // 文本与排版自由度
   text: DEFAULT_SAMPLE_TEXT,
-  freeform: {
-    paragraphIndent: 2,
-    alignToLines: true,
-    smartSignatureAlign: true,
-  },
-  // 笔迹样式 Tab 各区块
-  font: {
-    fontFamily: DEFAULT_HANDWRITING_CONFIG.fontFamily,
-  },
-  ink: {
-    inkColor: '#1e293b',
-    penType: 'gel' as const,
-  },
-  typography: {
-    fontSize: 38,
-    lineHeight: 56,
-    letterSpacing: 3,
-  },
-  disarray: {
-    xVariance: 0.8,
-    yVariance: 0.5,
-    rotationVariance: 1.2,
-    fontSizeVariance: 1.0,
-    lineHeightVariance: 0.3,
-    letterSpacingVariance: 0.5,
-    lineTiltVariance: 0.1,
-    strokeWidthVariance: 0.15,
-  },
+  freeform: pick(DEFAULT_HANDWRITING_CONFIG, ['paragraphIndent', 'alignToLines', 'smartSignatureAlign']),
+  font: pick(DEFAULT_HANDWRITING_CONFIG, ['fontFamily']),
+  ink: { inkColor: DEFAULT_HANDWRITING_CONFIG.inkColor, penType: 'gel' as const },
+  typography: pick(DEFAULT_HANDWRITING_CONFIG, ['fontSize', 'lineHeight', 'letterSpacing']),
+  disarray: pick(DEFAULT_HANDWRITING_CONFIG, [
+    'xVariance', 'yVariance', 'rotationVariance', 'fontSizeVariance',
+    'lineHeightVariance', 'letterSpacingVariance', 'lineTiltVariance', 'strokeWidthVariance',
+  ]),
   realism: {
-    glyphVariance: 0.35,
-    inkBleed: 0.4,
-    wristArc: 0.15,
-    fatigueEffect: false,
-    inkSplatterProbability: 0,
+    glyphVariance: DEFAULT_HANDWRITING_CONFIG.glyphVariance!,
+    inkBleed: DEFAULT_HANDWRITING_CONFIG.inkBleed!,
+    wristArc: DEFAULT_HANDWRITING_CONFIG.wristArc!,
+    fatigueEffect: DEFAULT_HANDWRITING_CONFIG.fatigueEffect!,
+    inkSplatterProbability: DEFAULT_HANDWRITING_CONFIG.inkSplatterProbability!,
   },
   scratch: {
-    scratchOutProbability: 0.008,
+    scratchOutProbability: DEFAULT_HANDWRITING_CONFIG.scratchOutProbability!,
     scratchOutStyle: 'all' as const,
-    scratchOutShowCorrection: true,
-    scratchOutUseCaret: true,
+    scratchOutShowCorrection: DEFAULT_HANDWRITING_CONFIG.scratchOutShowCorrection!,
+    scratchOutUseCaret: DEFAULT_HANDWRITING_CONFIG.scratchOutUseCaret!,
     scratchOutCorrectionColor: undefined,
     scratchOutCorrectionPosition: 'top_right' as const,
-    scratchOutSmartAvoidance: true,
+    scratchOutSmartAvoidance: DEFAULT_HANDWRITING_CONFIG.scratchOutSmartAvoidance!,
   },
   annotation: {
-    annotationProbability: 0,
+    annotationProbability: DEFAULT_HANDWRITING_CONFIG.annotationProbability!,
     annotationStyle: 'all' as const,
     annotationColor: undefined,
   },
@@ -161,35 +148,28 @@ export const SECTION_DEFAULTS = {
     strokeRoughness: 0,
     edgeCrowding: false,
   },
-  // 纸张排版 Tab 各区块
   paperStyle: {
     type: 'ruled' as const,
     size: 'a4' as const,
-    width: 1200,
-    height: 1697,
+    width: DEFAULT_PAPER_CONFIG.width,
+    height: DEFAULT_PAPER_CONFIG.height,
   },
   paperLines: {
-    lineSpacing: 56,
-    showLineGuide: true,
-    lineColor: 'rgba(176, 196, 222, 0.6)',
-    showMarginLine: true,
-    marginLineColor: 'rgba(248, 113, 113, 0.55)',
+    lineSpacing: DEFAULT_PAPER_CONFIG.lineSpacing,
+    showLineGuide: DEFAULT_PAPER_CONFIG.showLineGuide!,
+    lineColor: DEFAULT_PAPER_CONFIG.lineColor!,
+    showMarginLine: DEFAULT_PAPER_CONFIG.showMarginLine!,
+    marginLineColor: DEFAULT_PAPER_CONFIG.marginLineColor!,
   },
-  paperMargins: {
-    marginTop: 140,
-    marginBottom: 130,
-    marginLeft: 110,
-    marginRight: 90,
-  },
-  // 实拍与背景 Tab 各区块
+  paperMargins: pick(DEFAULT_PAPER_CONFIG, ['marginTop', 'marginBottom', 'marginLeft', 'marginRight']),
   customBg: {
     customImageUrl: undefined,
     customImageAspectRatio: undefined,
   },
   photoEffects: {
     paperTexture: 'clean' as const,
-    shadowIntensity: 0.15,
-    vignette: false,
+    shadowIntensity: DEFAULT_PAPER_CONFIG.shadowIntensity!,
+    vignette: DEFAULT_PAPER_CONFIG.vignette!,
   },
 };
 

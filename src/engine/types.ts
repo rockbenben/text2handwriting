@@ -77,6 +77,15 @@ export interface HandwritingConfig {
 
 export type PenType = 'gel' | 'fountain' | 'pencil' | 'ballpoint';
 
+/** Rendering-only handwriting properties that never alter layout geometry or pagination. */
+export type HandwritingVisualConfig = Pick<
+  HandwritingConfig,
+  'inkColor' | 'penType' | 'inkBleed' | 'scratchOutCorrectionColor' | 'annotationColor'
+>;
+
+/** Geometry and stochastic layout properties consumed by the typesetter. */
+export type HandwritingLayoutConfig = Omit<HandwritingConfig, keyof HandwritingVisualConfig>;
+
 export type CorrectionPositionOption = 'top_right' | 'top' | 'random';
 
 export type ScratchOutConcreteStyle =

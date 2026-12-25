@@ -57,6 +57,21 @@ export interface HDPaperPreset {
   createBackground: (width: number, height: number) => string;
 }
 
+function makeHdBackground(
+  w: number,
+  h: number,
+  paint: (ctx: CanvasRenderingContext2D, w: number, h: number) => void,
+): string {
+  if (typeof document === 'undefined') return 'data:image/png;base64,';
+  const c = document.createElement('canvas');
+  c.width = w;
+  c.height = h;
+  const ctx = c.getContext('2d');
+  if (!ctx) return 'data:image/png;base64,';
+  paint(ctx, w, h);
+  return c.toDataURL('image/png');
+}
+
 export const HD_PAPER_PRESETS: HDPaperPreset[] = [
   {
     id: 'parchment_hd',
@@ -64,34 +79,20 @@ export const HD_PAPER_PRESETS: HDPaperPreset[] = [
     category: 'vintage',
     description: '茶渍微黄边缘，历史质感羊皮纸纹理，适合情书散文',
     previewColor: '#f4ebd0',
-    createBackground: (w: number, h: number) => {
-      if (typeof document === 'undefined') return 'data:image/png;base64,';
-      const c = document.createElement('canvas');
-      c.width = w;
-      c.height = h;
-      const ctx = c.getContext('2d');
-      if (!ctx) return 'data:image/png;base64,';
-
-      // Base warm parchment
+    createBackground: (w, h) => makeHdBackground(w, h, (ctx) => {
       ctx.fillStyle = '#f6f1df';
       ctx.fillRect(0, 0, w, h);
-
-      // Vignette tea-stained edges
       const grad = ctx.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.35, w / 2, h / 2, Math.max(w, h) * 0.72);
       grad.addColorStop(0, 'rgba(246, 241, 223, 0)');
       grad.addColorStop(0.7, 'rgba(218, 192, 145, 0.35)');
       grad.addColorStop(1, 'rgba(168, 130, 80, 0.65)');
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, w, h);
-
-      // Horizontal aging bands
       for (let y = 0; y < h; y += 40) {
         ctx.fillStyle = y % 80 === 0 ? 'rgba(180, 140, 90, 0.04)' : 'rgba(255, 255, 255, 0.03)';
         ctx.fillRect(0, y, w, 20);
       }
-
-      return c.toDataURL('image/png');
-    },
+    }),
   },
   {
     id: 'kraft_hd',
@@ -99,41 +100,25 @@ export const HD_PAPER_PRESETS: HDPaperPreset[] = [
     category: 'kraft',
     description: '天然草木纤维、自然粗粝手感牛皮纸，文艺手作手札风',
     previewColor: '#e0c088',
-    createBackground: (w: number, h: number) => {
-      if (typeof document === 'undefined') return 'data:image/png;base64,';
-      const c = document.createElement('canvas');
-      c.width = w;
-      c.height = h;
-      const ctx = c.getContext('2d');
-      if (!ctx) return 'data:image/png;base64,';
-
-      // Kraft gradient
+    createBackground: (w, h) => makeHdBackground(w, h, (ctx) => {
       const kraft = ctx.createLinearGradient(0, 0, w, h);
       kraft.addColorStop(0, '#e5cca0');
       kraft.addColorStop(0.5, '#deb887');
       kraft.addColorStop(1, '#c89e63');
       ctx.fillStyle = kraft;
       ctx.fillRect(0, 0, w, h);
-
-      // Organic texture flecks
       ctx.fillStyle = 'rgba(100, 60, 20, 0.07)';
       for (let i = 0; i < 150; i++) {
         const rx = (Math.sin(i * 19.3) * 0.5 + 0.5) * w;
         const ry = (Math.cos(i * 31.7) * 0.5 + 0.5) * h;
-        const rw = 2 + (i % 5);
-        const rh = 1 + (i % 3);
-        ctx.fillRect(rx, ry, rw, rh);
+        ctx.fillRect(rx, ry, 2 + (i % 5), 1 + (i % 3));
       }
-
-      // Edge shadow
       const edge = ctx.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.45, w / 2, h / 2, Math.max(w, h) * 0.75);
       edge.addColorStop(0, 'rgba(0,0,0,0)');
       edge.addColorStop(1, 'rgba(80, 45, 15, 0.3)');
       ctx.fillStyle = edge;
       ctx.fillRect(0, 0, w, h);
-
-      return c.toDataURL('image/png');
-    },
+    }),
   },
   {
     id: 'dowling_cream_hd',
@@ -141,28 +126,16 @@ export const HD_PAPER_PRESETS: HDPaperPreset[] = [
     category: 'clean',
     description: '温润微黄道林纸，柔和护眼不反光，经典实体书籍内页',
     previewColor: '#fcf8ec',
-    createBackground: (w: number, h: number) => {
-      if (typeof document === 'undefined') return 'data:image/png;base64,';
-      const c = document.createElement('canvas');
-      c.width = w;
-      c.height = h;
-      const ctx = c.getContext('2d');
-      if (!ctx) return 'data:image/png;base64,';
-
-      // Warm cream
+    createBackground: (w, h) => makeHdBackground(w, h, (ctx) => {
       ctx.fillStyle = '#faf6ea';
       ctx.fillRect(0, 0, w, h);
-
-      // Gentle ambient lighting
       const light = ctx.createLinearGradient(0, 0, w, h);
       light.addColorStop(0, 'rgba(255, 255, 255, 0.35)');
       light.addColorStop(0.5, 'rgba(0, 0, 0, 0)');
       light.addColorStop(1, 'rgba(180, 160, 130, 0.15)');
       ctx.fillStyle = light;
       ctx.fillRect(0, 0, w, h);
-
-      return c.toDataURL('image/png');
-    },
+    }),
   },
   {
     id: 'creased_notebook_hd',
@@ -170,18 +143,9 @@ export const HD_PAPER_PRESETS: HDPaperPreset[] = [
     category: 'creased',
     description: '带有轻度中间书脊折痕与自然翻页磨损的真实笔记本质感',
     previewColor: '#f5f3eb',
-    createBackground: (w: number, h: number) => {
-      if (typeof document === 'undefined') return 'data:image/png;base64,';
-      const c = document.createElement('canvas');
-      c.width = w;
-      c.height = h;
-      const ctx = c.getContext('2d');
-      if (!ctx) return 'data:image/png;base64,';
-
+    createBackground: (w, h) => makeHdBackground(w, h, (ctx) => {
       ctx.fillStyle = '#f4f2ea';
       ctx.fillRect(0, 0, w, h);
-
-      // Spine crease down the middle
       const crease = ctx.createLinearGradient(0, h * 0.49, 0, h * 0.51);
       crease.addColorStop(0, 'rgba(0, 0, 0, 0)');
       crease.addColorStop(0.48, 'rgba(0, 0, 0, 0.12)');
@@ -189,16 +153,12 @@ export const HD_PAPER_PRESETS: HDPaperPreset[] = [
       crease.addColorStop(1, 'rgba(0, 0, 0, 0)');
       ctx.fillStyle = crease;
       ctx.fillRect(0, h * 0.45, w, h * 0.1);
-
-      // Natural corner wear
       const corner = ctx.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.4, w / 2, h / 2, Math.max(w, h) * 0.72);
       corner.addColorStop(0, 'rgba(0,0,0,0)');
       corner.addColorStop(1, 'rgba(60, 40, 20, 0.22)');
       ctx.fillStyle = corner;
       ctx.fillRect(0, 0, w, h);
-
-      return c.toDataURL('image/png');
-    },
+    }),
   },
 ];
 
@@ -263,12 +223,13 @@ export function getRecommendedFontSize(paper: PaperConfig): number {
 }
 
 /**
- * Renders the paper background onto canvas context
+ * Renders the paper base color, optional custom image, and guidelines (without lighting/vignette effects).
+ * Used directly by the WebGL2 renderer so lighting/vignette run as zero-cost GPU shader uniforms.
  */
-export function renderPaperBackground(
+export function renderPaperBase(
   ctx: CanvasRenderingContext2D,
   paper: PaperConfig,
-  customImage?: HTMLImageElement | null
+  customImage?: HTMLImageElement | null,
 ): void {
   const { width, height } = paper;
 
@@ -277,7 +238,6 @@ export function renderPaperBackground(
   if (paper.type === 'kraft') {
     ctx.fillStyle = '#f3e5ab';
     ctx.fillRect(0, 0, width, height);
-    // Add kraft paper texture warmth
     const kraftGrad = ctx.createLinearGradient(0, 0, width, height);
     kraftGrad.addColorStop(0, 'rgba(218, 185, 137, 0.4)');
     kraftGrad.addColorStop(0.5, 'rgba(235, 213, 179, 0.2)');
@@ -285,7 +245,6 @@ export function renderPaperBackground(
     ctx.fillStyle = kraftGrad;
     ctx.fillRect(0, 0, width, height);
   } else {
-    // Ultra-realistic soft warm white
     ctx.fillStyle = '#fdfdfb';
     ctx.fillRect(0, 0, width, height);
   }
@@ -323,7 +282,6 @@ export function renderPaperBackground(
           drawY = (height - drawH) / 2;
         }
       } else {
-        // contain
         if (imgRatio > canvasRatio) {
           drawH = width / imgRatio;
           drawY = (height - drawH) / 2;
@@ -341,8 +299,17 @@ export function renderPaperBackground(
   if (paper.showLineGuide !== false) {
     drawPaperGuidelines(ctx, paper);
   }
+}
 
-  // 3. Paper texture and optional edge shading
+/**
+ * Renders the complete paper background onto canvas context (base + guidelines + photo/vignette effects)
+ */
+export function renderPaperBackground(
+  ctx: CanvasRenderingContext2D,
+  paper: PaperConfig,
+  customImage?: HTMLImageElement | null
+): void {
+  renderPaperBase(ctx, paper, customImage);
   drawPaperEffects(ctx, paper);
 }
 
@@ -441,14 +408,14 @@ function drawPaperGuidelines(ctx: CanvasRenderingContext2D, paper: PaperConfig):
     const dotSpacing = paper.lineSpacing || 40;
     const dotColor = paper.lineColor || 'rgba(100, 116, 139, 0.35)';
     ctx.fillStyle = dotColor;
-
+    ctx.beginPath();
     for (let y = 80; y <= height - 60; y += dotSpacing) {
       for (let x = 50; x <= width - 50; x += dotSpacing) {
-        ctx.beginPath();
+        ctx.moveTo(x + 1.2, y);
         ctx.arc(x, y, 1.2, 0, Math.PI * 2);
-        ctx.fill();
       }
     }
+    ctx.fill();
   } else if (paper.type === 'kraft') {
     // Vintage ruled lines spanning notebook sheet
     const lines = getRuledLinePositions(paper, true);
@@ -785,8 +752,25 @@ export function renderHandwritingPageToCanvas(
   for (const line of pageLayout.shapedLines ?? []) drawShapedLine(ctx, line, config);
 
   // 2. Draw Handwritten Text Characters
+  // Cache formatted font strings per integer px so 600 chars don't re-run CSS stack formatting.
+  const formattedFamily = formatFontFamilyForCanvas(config.fontFamily);
+  const fontCache = new Map<number, string>();
+  const getFont = (px: number) => {
+    const rounded = Math.round(px);
+    let cached = fontCache.get(rounded);
+    if (!cached) {
+      cached = `${rounded}px ${formattedFamily}, "KaiTi", "STKaiti", "Microsoft YaHei", sans-serif`;
+      fontCache.set(rounded, cached);
+    }
+    return cached;
+  };
+  const liveInk = config.inkColor;
+  const liveCorrColor = config.scratchOutCorrectionColor || liveInk;
+  const liveAnnoColor = config.annotationColor || liveInk;
+
   ctx.direction = 'ltr';
   ctx.textAlign = 'left';
+  ctx.textBaseline = 'alphabetic';
   for (const item of pageLayout.chars) {
     ctx.save();
 
@@ -808,21 +792,24 @@ export function renderHandwritingPageToCanvas(
       ctx.translate(-halfW, halfH);
     }
 
-    // Font configuration
-    ctx.font = buildCanvasFont(item.fontSize, config.fontFamily);
-    ctx.fillStyle = item.color;
-    ctx.textBaseline = 'alphabetic';
+    const inkColor = liveInk || item.color;
+    ctx.font = getFont(item.fontSize);
+    ctx.fillStyle = inkColor;
 
-    drawInk(ctx, item, config);
+    drawInk(ctx, inkColor === item.color ? item : { ...item, color: inkColor }, config);
 
     // Realistic handwritten scratch-out (错字划掉/涂改及上方补写正确字)
     if (item.scratchOut) {
-      drawScratchOut(ctx, item, config.fontFamily);
+      drawScratchOut(
+        ctx,
+        { ...item, scratchOut: { ...item.scratchOut, color: liveInk, correctionColor: liveCorrColor } },
+        config.fontFamily,
+      );
     }
 
     // Realistic handwritten document annotation (手写重点勾画/圈画/批改)
     if (item.annotation) {
-      drawAnnotation(ctx, item);
+      drawAnnotation(ctx, { ...item, annotation: { ...item.annotation, color: liveAnnoColor } });
     }
 
     ctx.restore();
@@ -850,6 +837,283 @@ export function renderHandwritingPageToCanvas(
   }
 
   ctx.restore();
+}
+
+/**
+ * High-speed Canvas 2D renderer for preview fallback (software GPU / non-WebGL2 environments)
+ * and offscreen export: caches paper background per config, avoids per-character shadowBlur
+ * (which causes 4x-13x Skia slowdown), and batches font state per integer pixel size.
+ */
+export function renderHandwritingPageFast2D(
+  canvas: HTMLCanvasElement,
+  pageLayout: PageLayout,
+  paper: PaperConfig,
+  config: HandwritingConfig,
+  scale = 1.0,
+  customImage?: HTMLImageElement | null,
+  cachedPaperCanvas?: HTMLCanvasElement | null,
+): void {
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+
+  const targetWidth = Math.round(paper.width * scale);
+  const targetHeight = Math.round(paper.height * scale);
+  if (canvas.width !== targetWidth || canvas.height !== targetHeight) {
+    canvas.width = targetWidth;
+    canvas.height = targetHeight;
+  }
+
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  if (cachedPaperCanvas && cachedPaperCanvas.width === targetWidth && cachedPaperCanvas.height === targetHeight) {
+    ctx.clearRect(0, 0, targetWidth, targetHeight);
+    ctx.drawImage(cachedPaperCanvas, 0, 0);
+  } else {
+    ctx.save();
+    ctx.scale(scale, scale);
+    ctx.clearRect(0, 0, paper.width, paper.height);
+    renderPaperBackground(ctx, paper, customImage);
+    ctx.restore();
+  }
+
+  ctx.save();
+  ctx.scale(scale, scale);
+
+  for (const line of pageLayout.shapedLines ?? []) drawShapedLine(ctx, line, config);
+
+  const formattedFamily = formatFontFamilyForCanvas(config.fontFamily);
+  const fontCache = new Map<number, string>();
+  const getFont = (px: number) => {
+    const rounded = Math.round(px);
+    let cached = fontCache.get(rounded);
+    if (!cached) {
+      cached = `${rounded}px ${formattedFamily}, "KaiTi", "STKaiti", "Microsoft YaHei", sans-serif`;
+      fontCache.set(rounded, cached);
+    }
+    return cached;
+  };
+
+  const liveInk = config.inkColor;
+  const liveCorrColor = config.scratchOutCorrectionColor || liveInk;
+  const liveAnnoColor = config.annotationColor || liveInk;
+  const penType = config.penType ?? 'gel';
+
+  ctx.direction = 'ltr';
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'alphabetic';
+  ctx.fillStyle = liveInk;
+  ctx.strokeStyle = liveInk;
+  ctx.shadowBlur = 0;
+
+  let lastFont = '';
+  for (let i = 0; i < pageLayout.chars.length; i++) {
+    const item = pageLayout.chars[i];
+    const cos = item.rotation === 0 ? 1 : Math.cos(item.rotation);
+    const sin = item.rotation === 0 ? 0 : Math.sin(item.rotation);
+    const sX = item.scaleX ?? 1.0;
+    const sY = item.scaleY ?? 1.0;
+    const skX = item.skewX ?? 0.0;
+
+    // Combine scale * translate(x,y) * rotate(rot) * translate(hw,-hh) * deform * translate(-hw,hh)
+    // into a single setTransform call, avoiding save/restore per character.
+    const a0 = cos * sX;
+    const b0 = sin * sX;
+    const c0 = cos * skX - sin * sY;
+    const d0 = sin * skX + cos * sY;
+    const halfW = item.fontSize * 0.48;
+    const halfH = item.fontSize * 0.38;
+    const e0 = item.x + (cos * halfW + sin * halfH) - (a0 * halfW - c0 * halfH);
+    const f0 = item.y + (sin * halfW - cos * halfH) - (b0 * halfW - d0 * halfH);
+
+    ctx.setTransform(a0 * scale, b0 * scale, c0 * scale, d0 * scale, e0 * scale, f0 * scale);
+
+    const fontStr = getFont(item.fontSize);
+    if (fontStr !== lastFont) {
+      ctx.font = fontStr;
+      lastFont = fontStr;
+    }
+
+    if (penType === 'pencil') {
+      ctx.globalAlpha = item.opacity * 0.88;
+      ctx.fillText(item.char, 0, 0);
+      ctx.globalAlpha = item.opacity * 0.22;
+      ctx.fillText(item.char, 0.25, 0.2);
+    } else if (penType === 'fountain') {
+      ctx.globalAlpha = item.opacity * 0.88;
+      ctx.fillText(item.char, 0, 0);
+      if (item.strokeWidth > 0.25) {
+        ctx.globalAlpha = item.opacity * 0.42;
+        ctx.lineWidth = Math.max(0.35, item.strokeWidth * 0.5);
+        ctx.strokeText(item.char, 0, 0);
+      }
+    } else if (penType === 'ballpoint') {
+      ctx.globalAlpha = item.opacity * 0.94;
+      ctx.fillText(item.char, 0, 0);
+    } else {
+      ctx.globalAlpha = item.opacity;
+      ctx.fillText(item.char, 0, 0);
+      if (item.strokeWidth > 0.35) {
+        ctx.lineWidth = Math.min(0.9, (item.strokeWidth - 0.35) * 0.45);
+        ctx.strokeText(item.char, 0, 0);
+      }
+    }
+
+    if (item.scratchOut) {
+      drawScratchOut(
+        ctx,
+        { ...item, scratchOut: { ...item.scratchOut, color: liveInk, correctionColor: liveCorrColor } },
+        config.fontFamily,
+      );
+      lastFont = '';
+      ctx.fillStyle = liveInk;
+      ctx.strokeStyle = liveInk;
+    }
+
+    if (item.annotation) {
+      drawAnnotation(ctx, { ...item, annotation: { ...item.annotation, color: liveAnnoColor } });
+      ctx.strokeStyle = liveInk;
+    }
+  }
+
+  ctx.setTransform(scale, 0, 0, scale, 0, 0);
+  ctx.globalAlpha = 1;
+
+  if (pageLayout.splatters && pageLayout.splatters.length > 0) {
+    ctx.fillStyle = liveInk;
+    for (const splat of pageLayout.splatters) {
+      ctx.globalAlpha = Math.min(1.0, splat.opacity);
+      ctx.beginPath();
+      ctx.arc(splat.x, splat.y, splat.radius, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  if (paper.paperTexture === 'photo') {
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.03)';
+    ctx.fillRect(0, 0, paper.width, paper.height);
+  }
+
+  ctx.restore();
+}
+
+/**
+ * Renders only the sparse 2D overlay layer (Arabic shaped lines, scratch-outs,
+ * annotations, ink splatters, and optional margin guides) onto a transparent canvas.
+ * Returns true if anything was drawn, allowing callers to skip compositing empty overlays.
+ */
+export function renderPageSparseOverlays(
+  canvas: HTMLCanvasElement,
+  pageLayout: PageLayout,
+  paper: PaperConfig,
+  config: HandwritingConfig,
+  scale: number,
+  showMarginGuides: boolean,
+  includeShapedLines = true,
+): boolean {
+  let hasOverlay = showMarginGuides ||
+    (includeShapedLines && pageLayout.shapedLines !== undefined && pageLayout.shapedLines.length > 0) ||
+    (pageLayout.splatters !== undefined && pageLayout.splatters.length > 0);
+
+  if (!hasOverlay) {
+    for (let i = 0; i < pageLayout.chars.length; i++) {
+      const item = pageLayout.chars[i];
+      if (item.scratchOut || item.annotation) {
+        hasOverlay = true;
+        break;
+      }
+    }
+  }
+  if (!hasOverlay) return false;
+
+  const targetWidth = Math.round(paper.width * scale);
+  const targetHeight = Math.round(paper.height * scale);
+  if (canvas.width !== targetWidth || canvas.height !== targetHeight) {
+    canvas.width = targetWidth;
+    canvas.height = targetHeight;
+  }
+
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return false;
+
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.clearRect(0, 0, targetWidth, targetHeight);
+  ctx.save();
+  ctx.scale(scale, scale);
+
+  if (includeShapedLines) {
+    for (const line of pageLayout.shapedLines ?? []) {
+      drawShapedLine(ctx, line, config);
+    }
+  }
+
+  const liveInk = config.inkColor;
+  const liveCorrColor = config.scratchOutCorrectionColor || liveInk;
+  const liveAnnoColor = config.annotationColor || liveInk;
+
+  ctx.direction = 'ltr';
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'alphabetic';
+
+  for (let i = 0; i < pageLayout.chars.length; i++) {
+    const item = pageLayout.chars[i];
+    if (!item.scratchOut && !item.annotation) continue;
+
+    ctx.save();
+    ctx.translate(item.x, item.y);
+    if (item.rotation !== 0) ctx.rotate(item.rotation);
+    if (item.scaleX !== undefined || item.scaleY !== undefined || item.skewX !== undefined) {
+      const sX = item.scaleX ?? 1.0;
+      const sY = item.scaleY ?? 1.0;
+      const skX = item.skewX ?? 0.0;
+      const halfW = item.fontSize * 0.48;
+      const halfH = item.fontSize * 0.38;
+      ctx.translate(halfW, -halfH);
+      ctx.transform(sX, 0, skX, sY, 0, 0);
+      ctx.translate(-halfW, halfH);
+    }
+
+    if (item.scratchOut) {
+      drawScratchOut(
+        ctx,
+        { ...item, scratchOut: { ...item.scratchOut, color: liveInk, correctionColor: liveCorrColor } },
+        config.fontFamily,
+      );
+    }
+    if (item.annotation) {
+      drawAnnotation(ctx, { ...item, annotation: { ...item.annotation, color: liveAnnoColor } });
+    }
+    ctx.restore();
+  }
+
+  if (pageLayout.splatters && pageLayout.splatters.length > 0) {
+    ctx.save();
+    ctx.fillStyle = liveInk;
+    for (const splat of pageLayout.splatters) {
+      ctx.globalAlpha = Math.min(1.0, splat.opacity);
+      ctx.beginPath();
+      ctx.arc(splat.x, splat.y, splat.radius, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  if (showMarginGuides) {
+    drawMarginGuides(ctx, paper);
+  }
+
+  ctx.restore();
+  return true;
+}
+
+export function drawShapedLinesToContext(
+  ctx: CanvasRenderingContext2D,
+  pageLayout: PageLayout,
+  config: HandwritingConfig,
+): void {
+  if (!pageLayout.shapedLines || pageLayout.shapedLines.length === 0) return;
+  for (const line of pageLayout.shapedLines) {
+    drawShapedLine(ctx, line, config);
+  }
 }
 
 /**

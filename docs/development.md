@@ -22,21 +22,20 @@ EdgeOne Pages 通过构建产物中的 `404.html` 为缺失路径返回 404，�
 
 ## 分包策略
 
-首屏只加载主 chunk（约 493 kB / gzip 160 kB）与 25.3 kB（gzip 5.4 kB）的 CSS，
+首屏只加载主 chunk（约 502 kB / gzip 168 kB）与 25.3 kB（gzip 5.4 kB）的 CSS，
 外加 1.3 kB 的运行时预加载（入口 HTML 只为 `rolldown-runtime` 生成一条
 `modulepreload`，其余模块仍按需加载）。所有重依赖均在用户触发特定操作时按需
 动态加载，不增加首屏初始加载耗时：
 
 | 懒加载 chunk | 触发时机 | 体积 (gzip) | 依赖说明 |
 | --- | --- | --- | --- |
-| `pdfExporter` | 导出 PDF | 130 kB | 封装 `jspdf` 多页 PDF 生成管线与 Canvas 离屏栅格化 |
-| `jszip` | 导出 ZIP | 28 kB | 全部页面高分辨率图片批量打包下载 |
-| `mammoth`（产物名 `lib`） | 导入 `.docx` | 76 kB | 浏览器端纯本地解析 Word 文档正文与段落，内含其解压依赖 |
+| `pdfExporter` | 导出 PDF | 1.4 kB | 零拷贝 ISO 32000-1 二进制 JPEG-in-PDF 封装器（取代原 130 kB gzip `jspdf` 及其可选依赖） |
+| `exportPool` | 多页 PDF / ZIP 导出 | 1.5 kB | 内联 `OffscreenCanvas` Web Worker 流水线编码池（零 Base64 二进制流） |
+| `jszip` | 导出 ZIP | 28.5 kB | 全部页面高分辨率图片批量打包下载 |
+| `mammoth`（产物名 `lib`） | 导入 `.docx` | 75.7 kB | 浏览器端纯本地解析 Word 文档正文与段落，内含其解压依赖 |
 | 多语言包 chunk | 切换对应语言 | 11 ~ 14 kB / 语种 | 16 种非内置语言按需拉取（zh-CN 与 en 已内联主包） |
 
-jsPDF 内部可能引用的 `html2canvas`（46 kB）、`canvg`（产物名 `index.es`，48 kB）、`dompurify`（产物名 `purify.es`，11 kB）均为可选模块。本应用纯基于 Canvas 2D API 绘制并输出位图给 jsPDF，不调用其 HTML / SVG 光栅化接口，因此**不会在运行时被加载**。
-
-> 主 chunk 略高于 Vite 默认的 500 kB 警告线，属预期体积（React + 应用代码 + zh-CN/en 两份内联语言包）；该警告不影响构建结果。
+> 主 chunk 略高于 Vite 默认的 500 kB 警告线，属预期体积（React + 应用代码 + WebGL2 渲染器 + zh-CN/en 两份内联语言包）；该警告不影响构建结果。
 > 以上体积为 `npm run build` 实测输出，会随依赖包版本升级产生微小浮动。
 
 ## 项目结构
@@ -44,32 +43,36 @@ jsPDF 内部可能引用的 `html2canvas`（46 kB）、`canvg`（产物名 `inde
 ```
 src/
 ├── engine/                 # 核心排版与手写算法
-│   ├── types.ts            # 核心数据结构接口（PaperConfig, HandwritingConfig 等）
-│   ├── random.ts           # Mulberry32 伪随机数生成器 & Box-Muller 高斯分布
-│   ├── typeset.ts          # 避头尾排版、自动分页、内联标记解析、笔迹扰动、双向折行
-│   ├── paper.ts            # 纸张底纹绘制、四种物理笔型墨迹模拟、Canvas 渲染管道
+│   ├── types.ts            # 核心数据结构接口（PaperConfig, HandwritingConfig, Layout/Visual 拆分）
+│   ├── random.ts           # Mulberry32 伪随机数生成器（支持状态快照）& Box-Muller 高斯分布
+│   ├── typeset.ts          # 避头尾排版、段落检查点增量缓存、自动分页、内联标记解析、笔迹扰动、双向折行
+│   ├── paper.ts            # 纸张底纹绘制、物理笔型墨迹模拟、Fast 2D 渲染与稀疏覆盖层管线
+│   ├── glyphAtlas.ts       # 单通道共享字形图集（按需增量光栅化与局部纹理脏行追踪）
+│   ├── webglRenderer.ts    # 离屏硬件加速 WebGL2 实例化着色器渲染器（无硬件 GPU 自动回退 Fast 2D）
 │   ├── paperGeometry.ts    # 纸张方格/网格几何尺寸计算与边界约束
 │   ├── arabicLayout.ts     # 阿拉伯语/RTL 双向文本检测、首强方向判断与段落断词
 │   ├── presets.ts          # 场景预设模板 & 4 种书写人格（工整学霸 / 随性笔记 / 匆忙赶工 / 规范作业）
-│   ├── typoEngine.ts       # 随机错字 / 笔误生成引擎
-│   ├── doodle.ts           # 预览上的手绘标注层（贝塞尔运笔、按半径擦除）
+│   ├── typoEngine.ts       # 紧凑压缩字典驱动的随机错字 / 笔误生成引擎
+│   ├── doodle.ts           # 预览上的手绘标注层（贝塞尔运笔、增量笔段绘制、按半径擦除）
 │   ├── fontLoader.ts       # 字体清单、去重、自定义字体加载
 │   ├── fontScanner.ts      # 本机字体扫描 (Local Font Access API + Canvas 探测)
 │   ├── docParser.ts        # .docx / .txt / .md 解析 (含 UTF-8 严格校验与 GB18030 兜底)
+│   ├── exportPool.ts       # 懒加载 OffscreenCanvas Web Worker 流水线并行编码池（零 Base64 二进制流）
 │   ├── exporter.ts         # 单页 PNG / JPG 导出、ZIP 打包、iframe 高精度打印
-│   ├── pdfExporter.ts      # 多页 PDF 异步导出独立 chunk（按需动态 import）
-│   ├── storage.ts          # localStorage 持久化、旧键迁移、配额保护与会话字体过滤
-│   └── __tests__/          # 单元测试集（engine 39 套件 / 181 tests；全仓 40 / 185）
+│   ├── pdfExporter.ts      # 多页 PDF 零拷贝二进制封装模块（按需动态 import，1.4 kB gzip）
+│   ├── storage.ts          # localStorage 持久化、单源派生默认值、旧键迁移、配额保护与会话字体过滤
+│   └── __tests__/          # 单元测试集（engine 39 套件 / 183 tests；全仓 40 / 187）
 ├── components/
 │   ├── Header.tsx              # 唯一 52px 顶栏：品牌、4 个一键风格胶囊 + 微调抽屉开关、分段主导出与更多菜单（语言/示例/GitHub）
 │   ├── WritingPane.tsx         # 左侧纯写稿区：整区拖拽导入、首访轻提示、划词标记气泡与安静底部统计
-│   ├── PreviewPanel.tsx        # 右侧纸面舞台：全高 Canvas 预览、边距参考线、右下透明浮岛（换笔迹/画笔/缩放/多页翻页）
+│   ├── PreviewPanel.tsx        # 右侧纸面舞台：WebGL2/Fast2D 预览、边距参考线、增量涂鸦层、右下透明浮岛
 │   ├── InspectorDrawer.tsx     # 右侧按需微调抽屉（窄屏底部抽屉）：字体扫描/导入、底图压缩、单入口风格重置
-│   ├── inspector/              # 抽屉内三个分段面板
-│   │   ├── HandwritingInspector.tsx  # 笔迹：四档风格力度、字体管理、笔型墨色、字号排版、自然度与高级折叠
-│   │   ├── PaperInspector.tsx        # 纸张与实拍：可视化纸样网格、实拍底纸、自定义拍纸、光影质感与页边距（拖动自动亮边距线）
-│   │   └── PresetsInspector.tsx      # 预设模板：全部 6 套手写场景预设（仅切换风格，不覆写正文）与示例加载
-│   ├── editor/sections/        # 高级折叠区复用的 5 个细分参数区块（扰动 / 物理 / 涂改 / 批注 / 粗糙度）
+│   ├── inspector/              # 抽屉内面板与声明式控件
+│   │   ├── ControlFields.tsx            # 可复用滑块 / 开关 / 色块 / 分组头控件
+│   │   ├── AdvancedHandwritingSections.tsx # 声明式驱动的扰动 / 物理 / 粗糙度 / 划改 / 批注区块
+│   │   ├── HandwritingInspector.tsx     # 笔迹：四档风格力度、字体管理、笔型墨色、字号排版与高级折叠
+│   │   ├── PaperInspector.tsx           # 纸张与实拍：可视化纸样网格、实拍底纸、自定义拍纸、光影质感与页边距
+│   │   └── PresetsInspector.tsx         # 预设模板：全部 6 套手写场景预设（仅切换风格，不覆写正文）与示例加载
 │   ├── UndoToast.tsx           # 非阻塞清空撤销提示条（替代原生 confirm）
 │   └── ErrorBoundary.tsx       # 渲染崩溃兜底（保留已存文稿与设置）
 ├── i18n/

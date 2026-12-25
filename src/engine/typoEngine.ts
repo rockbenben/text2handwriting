@@ -1,481 +1,98 @@
 /**
- * Comprehensive Typo & Slip-of-the-pen Engine for realistic handwriting simulation.
- * Ensures that scratched-out baseline characters are authentic, recognizable mistakes (错别字 / 别字 / 同音笔误),
- * while the correction character placed above is the true intended character.
+ * Compact Typo & Slip-of-the-pen Engine for realistic handwriting simulation.
+ * Static homophone and visual-shape dictionaries are stored as packed space-delimited
+ * pairs ("key:variants") and unpacked once into O(1) lookup tables.
  */
+
+function unpackDict(packed: string): Record<string, string[]> {
+  const dict: Record<string, string[]> = {};
+  for (const entry of packed.trim().split(/\s+/)) {
+    const colon = entry.indexOf(':');
+    if (colon <= 0) continue;
+    dict[entry.slice(0, colon)] = Array.from(entry.slice(colon + 1));
+  }
+  return dict;
+}
 
 // High-frequency Chinese homophones, shape-confusable characters, and common slips
-export const HIGH_FREQUENCY_TYPOS: Record<string, string[]> = {
-  // Common grammatical particles and connectors
-  '的': ['得', '地'],
-  '地': ['的', '得'],
-  '得': ['的', '地'],
-  '在': ['再'],
-  '再': ['在'],
-  '像': ['相', '向', '象'],
-  '象': ['像', '相'],
-  '做': ['作', '坐'],
-  '作': ['做', '坐'],
-  '进': ['近', '尽'],
-  '近': ['进', '尽'],
-  '已': ['己', '以'],
-  '己': ['已', '巳'],
-  '以': ['已', '予'],
-  '即': ['既', '及'],
-  '既': ['即', '记'],
-  '需': ['须'],
-  '须': ['需'],
-  '决': ['绝', '觉'],
-  '绝': ['决'],
-  '和': ['合', '何'],
-  '合': ['和', '盒', '荷'],
-  '与': ['予', '于'],
-  '于': ['余', '予'],
-  '被': ['备', '破'],
-  '把': ['拔', '八'],
-  '从': ['重', '聪'],
-  '向': ['相', '像'],
-  '对': ['队', '兑'],
-  '给': ['吉', '结'],
-  '使': ['事', '始'],
-  '由': ['油', '邮', '游'],
-  '为': ['唯', '位'],
-  '并': ['冰', '屏'],
-  '而': ['儿', '耳'],
-  '且': ['切', '丘'],
-  '或': ['获', '惑'],
-  '者': ['这', '着'],
-  '着': ['这', '着'],
-  '过': ['果', '国'],
-  '了': ['子', '辽'],
-
-  // Academic / Scientific / Document terms
-  '大': ['太', '犬'],
-  '学': ['雪', '薛'],
-  '物': ['勿', '务'],
-  '理': ['里', '礼'],
-  '实': ['十', '石', '识'],
-  '验': ['研', '检', '宴'],
-  '报': ['保', '抱'],
-  '告': ['各', '搞', '吉'],
-  '数': ['术', '树', '属'],
-  '据': ['具', '俱', '居'],
-  '结': ['节', '接', '洁'],
-  '论': ['轮', '伦', '沦'],
-  '科': ['棵', '颗', '渴'],
-  '严': ['研', '炎', '言'],
-  '谨': ['紧', '金', '锦'],
-  '光': ['广', '关'],
-  '电': ['田', '甸', '点'],
-  '效': ['校', '肖', '笑'],
-  '应': ['映', '硬', '英', '鹰'],
-  '常': ['尝', '长', '昌'],
-  '长': ['常', '尝'],
-  '测': ['侧', '策', '册'],
-  '定': ['订', '顶', '鼎'],
-  '记': ['纪', '计', '寄'],
-  '录': ['路', '绿', '陆'],
-  '认': ['任', '忍', '刃'],
-  '真': ['针', '珍', '贞'],
-  '观': ['关', '官', '冠'],
-  '察': ['查', '茶'],
-  '现': ['见', '线', '限'],
-  '计': ['记', '纪', '寄'],
-  '算': ['胜', '栓'],
-  '能': ['熊'],
-  '量': ['亮', '凉', '粮'],
-  '吸': ['西', '析', '希'],
-  '收': ['受', '手'],
-  '表': ['标', '彪'],
-  '面': ['免', '勉'],
-  '方': ['放', '防', '房'],
-  '程': ['成', '城', '承'],
-  '成': ['城', '程', '诚'],
-  '良': ['粮', '量', '粱'],
-  '好': ['号', '毫'],
-  '符': ['付', '附', '复'],
-  '预': ['余', '遇', '予'],
-  '期': ['其', '齐', '奇'],
-  '误': ['无', '务', '屋'],
-  '差': ['茶', '插', '岔'],
-  '相': ['向', '像'],
-  '影': ['景', '迎'],
-  '响': ['想', '享'],
-  '问': ['文', '闻', '吻'],
-  '题': ['提', '蹄'],
-  '提': ['题', '啼'],
-  '答': ['达', '搭'],
-  '案': ['安', '暗'],
-  '分': ['份', '芬', '纷'],
-  '析': ['西', '吸', '希'],
-  '原': ['源', '圆', '园'],
-  '源': ['原', '园'],
-  '则': ['择', '泽'],
-  '规': ['归', '龟'],
-  '律': ['虑', '率', '滤'],
-  '质': ['治', '制', '志'],
-  '考': ['老', '烤'],
-  '法': ['发', '罚'],
-  '式': ['试', '市', '是'],
-  '试': ['式', '适', '事'],
-  '段': ['断', '短'],
-  '落': ['洛', '络'],
-  '度': ['渡', '肚'],
-  '渡': ['度'],
-  '总': ['从', '综'],
-  '基': ['极', '及', '机'],
-  '本': ['体', '木'],
-  '平': ['瓶', '凭', '苹'],
-  '均': ['军', '君'],
-  '统': ['通', '桶'],
-  '设': ['社', '涉'],
-  '备': ['被', '倍'],
-  '准': ['准', '拙'],
-  '确': ['却', '雀'],
-  '率': ['虑', '绿'],
-  '重': ['众', '仲'],
-  '要': ['药', '耀'],
-  '精': ['经', '睛'],
-  '密': ['秘', '蜜'],
-  '显': ['现', '险'],
-  '著': ['主', '助'],
-  '标': ['表', '飙'],
-
-  // Reflection / Student Homework terms
-  '检': ['简', '减'],
-  '讨': ['套', '逃'],
-  '书': ['输', '舒'],
-  '尊': ['遵', '樽'],
-  '遵': ['尊', '樽'],
-  '敬': ['静', '净', '镜'],
-  '老': ['考'],
-  '师': ['失', '施'],
-  '您': ['你'],
-  '写': ['卸', '屑'],
-  '下': ['吓', '夏'],
-  '份': ['分'],
-  '深': ['身', '生'],
-  '刻': ['克', '客'],
-  '反': ['返', '犯'],
-  '省': ['醒', '胜'],
-  '关': ['官', '观'],
-  '纪': ['记', '计'],
-  '态': ['太', '泰'],
-  '状': ['壮', '撞'],
-  '松': ['送', '公'],
-  '懈': ['解', '谢'],
-  '行': ['型', '形'],
-  '道': ['到', '倒'],
-  '歉': ['谦', '欠'],
-  '诚': ['成', '城'],
-  '肯': ['恳'],
-  '改': ['盖', '丐'],
-  '正': ['证', '政'],
-  '今': ['斤', '金'],
-  '后': ['厚', '候'],
-  '按': ['安', '暗'],
-  '安': ['按'],
-  '时': ['石', '十'],
-  '上': ['尚'],
-  '课': ['颗', '科'],
-  '听': ['厅', '亭'],
-  '讲': ['奖', '匠'],
-  '独': ['毒', '读'],
-  '立': ['力', '历'],
-  '思': ['司', '私', '斯'],
-  '想': ['响', '享'],
-  '保': ['宝', '报'],
-  '证': ['正', '政', '郑'],
-  '最': ['醉', '罪'],
-  '神': ['什', '沈'],
-  '投': ['偷', '头'],
-  '入': ['人', '八'],
-  '请': ['晴', '情'],
-  '同': ['童', '铜'],
-  '监': ['坚', '尖'],
-  '督': ['毒', '独'],
-  '接': ['节', '结'],
-  '来': ['赖'],
-
-  // Essay / Letter / Literature terms
-  '盛': ['胜', '剩'],
-  '夏': ['吓', '下'],
-  '微': ['威', '巍'],
-  '风': ['丰', '封'],
-  '阳': ['洋', '扬'],
-  '斑': ['班', '搬'],
-  '驳': ['伯', '泊', '博'],
-  '梧': ['无', '吾'],
-  '桐': ['同', '铜'],
-  '树': ['术', '数'],
-  '叶': ['业', '夜'],
-  '青': ['清', '轻'],
-  '石': ['实', '十'],
-  '板': ['版', '办'],
-  '路': ['录', '绿'],
-  '蝉': ['缠'],
-  '鸣': ['明', '名'],
-  '枝': ['知', '支'],
-  '头': ['投', '偷'],
-  '喧': ['宣', '轩'],
-  '嚣': ['销', '宵'],
-  '空': ['恐', '孔'],
-  '气': ['汽', '器'],
-  '弥': ['迷', '谜'],
-  '漫': ['慢', '满'],
-  '草': ['吵', '炒'],
-  '清': ['青', '晴'],
-  '香': ['相', '箱'],
-  '忆': ['易', '意'],
-  '宁': ['咛', '凝'],
-  '静': ['净', '敬'],
-  '外': ['歪'],
-  '婆': ['坡', '颇'],
-  '摇': ['遥', '谣'],
-  '扇': ['善', '陕'],
-  '院': ['原', '愿'],
-  '竹': ['逐', '烛'],
-  '椅': ['以', '己'],
-  '述': ['树', '数'],
-  '去': ['趣'],
-  '传': ['船', '川'],
-  '说': ['缩', '硕'],
-  '铃': ['零', '灵'],
-  '屋': ['务', '误'],
-  '檐': ['沿', '言'],
-  '叮': ['丁', '盯'],
-  '咚': ['东', '冬'],
-  '阴': ['音', '因'],
-  '似': ['是', '四', '事'],
-  '箭': ['见', '建'],
-  '白': ['百', '柏'],
-  '闹': ['脑', '恼'],
-  '街': ['皆', '阶'],
-  '偶': ['藕', '欧'],
-  '尔': ['耳', '二'],
-  '吹': ['锤', '垂'],
-  '温': ['文', '稳'],
-  '热': ['惹'],
-  '起': ['气', '器'],
-  '柔': ['游', '由'],
-  '夕': ['西', '析'],
-  '展': ['斩'],
-  '信': ['心', '辛'],
-  '佳': ['家', '嘉'],
-  '窗': ['创', '闯'],
-  '飘': ['漂', '票'],
-  '拂': ['伏', '福'],
-  '城': ['成', '程'],
-  '市': ['是', '事'],
-  '日': ['目', '月'],
-  '熔': ['融', '荣'],
-  '金': ['今', '斤'],
-  '傍': ['榜', '旁'],
-  '晚': ['玩', '挽'],
-  '昔': ['西', '细'],
-  '林': ['邻', '临'],
-  '间': ['简', '尖'],
-  '小': ['少'],
-  '景': ['井', '警'],
-  '故': ['顾', '雇'],
-  '事': ['是', '市'],
-  '散': ['伞', '三'],
-  '珍': ['真', '针'],
-  '情': ['晴', '勤'],
-  '谊': ['意', '义'],
-  '润': ['闰'],
-  '如': ['儒', '濡'],
-  '初': ['出', '粗'],
-  '愿': ['原', '怨'],
-  '万': ['完', '玩'],
-  '顺': ['瞬'],
-  '遂': ['随', '碎'],
-  '淡': ['旦', '弹'],
-  '欢': ['换', '环'],
-  '喜': ['希', '洗'],
-  '盼': ['判', '盼'],
-  '聚': ['巨', '具'],
-  '酒': ['九', '久'],
-  '言': ['严', '炎'],
-};
+export const HIGH_FREQUENCY_TYPOS: Record<string, string[]> = unpackDict(`
+的:得地 地:的得 得:的地 在:再 再:在 像:相向象 象:像相 做:作坐 作:做坐 进:近尽 近:进尽 已:己以 己:已巳 以:已予
+即:既及 既:即记 需:须 须:需 决:绝觉 绝:决 和:合何 合:和盒荷 与:予于 于:余予 被:备破 把:拔八 从:重聪 向:相像 对:队兑
+给:吉结 使:事始 由:油邮游 为:唯位 并:冰屏 而:儿耳 且:切丘 或:获惑 者:这着 着:这着 过:果国 了:子辽
+大:太犬 学:雪薛 物:勿务 理:里礼 实:十石识 验:研检宴 报:保抱 告:各搞吉 数:术树属 据:具俱居 结:节接洁 论:轮伦沦
+科:棵颗渴 严:研炎言 谨:紧金锦 光:广关 电:田甸点 效:校肖笑 应:映硬英鹰 常:尝长昌 长:常尝 测:侧策册 定:订顶鼎
+记:纪计寄 录:路绿陆 认:任忍刃 真:针珍贞 观:关官冠 察:查茶 现:见线限 计:记纪寄 算:胜栓 能:熊 量:亮凉粮 吸:西析希
+收:受手 表:标彪 面:免勉 方:放防房 程:成城承 成:城程诚 良:粮量粱 好:号毫 符:付附复 预:余遇予 期:其齐奇 误:无务屋
+差:茶插岔 相:向像 影:景迎 响:想享 问:文闻吻 题:提蹄 提:题啼 答:达搭 案:安暗 分:份芬纷 析:西吸希 原:源圆园 源:原园
+则:择泽 规:归龟 律:虑率滤 质:治制志 考:老烤 法:发罚 式:试市是 试:式适事 段:断短 落:洛络 度:渡肚 渡:度 总:从综
+基:极及机 本:体木 平:瓶凭苹 均:军君 统:通桶 设:社涉 备:被倍 准:准拙 确:却雀 率:虑绿 重:众仲 要:药耀 精:经睛
+密:秘蜜 显:现险 著:主助 标:表飙 检:简减 讨:套逃 书:输舒 尊:遵樽 遵:尊樽 敬:静净镜 老:考 师:失施 您:你 写:卸屑
+下:吓夏 份:分 深:身生 刻:克客 反:返犯 省:醒胜 关:官观 纪:记计 态:太泰 状:壮撞 松:送公 懈:解谢 行:型形 道:到倒
+歉:谦欠 诚:成城 肯:恳 改:盖丐 正:证政 今:斤金 后:厚候 按:安暗 安:按 时:石十 上:尚 课:颗科 听:厅亭 讲:奖匠 独:毒读
+立:力历 思:司私斯 想:响享 保:宝报 证:正政郑 最:醉罪 神:什沈 投:偷头 入:人八 请:晴情 同:童铜 监:坚尖 督:毒独
+接:节结 来:赖 盛:胜剩 夏:吓下 微:威巍 风:丰封 阳:洋扬 斑:班搬 驳:伯泊博 梧:无吾 桐:同铜 树:术数 叶:业夜 青:清轻
+石:实十 板:版办 路:录绿 蝉:缠 鸣:明名 枝:知支 头:投偷 喧:宣轩 嚣:销宵 空:恐孔 气:汽器 弥:迷谜 漫:慢满 草:吵炒
+清:青晴 香:相箱 忆:易意 宁:咛凝 静:净敬 外:歪 婆:坡颇 摇:遥谣 扇:善陕 院:原愿 竹:逐烛 椅:以己 述:树数 去:趣
+传:船川 说:缩硕 铃:零灵 屋:务误 檐:沿言 叮:丁盯 咚:东冬 阴:音因 似:是四事 箭:见建 白:百柏 闹:脑恼 街:皆阶
+偶:藕欧 尔:耳二 吹:锤垂 温:文稳 热:惹 起:气器 柔:游由 夕:西析 展:斩 信:心辛 佳:家嘉 窗:创闯 飘:漂票 拂:伏福
+城:成程 市:是事 日:目月 熔:融荣 金:今斤 傍:榜旁 晚:玩挽 昔:西细 林:邻临 间:简尖 小:少 景:井警 故:顾雇 事:是市
+散:伞三 珍:真针 情:晴勤 谊:意义 润:闰 如:儒濡 初:出粗 愿:原怨 万:完玩 顺:瞬 遂:随碎 淡:旦弹 欢:换环 喜:希洗
+盼:判盼 聚:巨具 酒:九久 言:严炎
+`);
 
 // Visual shape confusion rules (常见形近字混淆对)
-export const VISUAL_CONFUSIONS: Record<string, string[]> = {
-  '日': ['目', '月', '白'],
-  '目': ['日', '且'],
-  '己': ['已', '巳'],
-  '已': ['己', '巳'],
-  '巳': ['已', '己'],
-  '土': ['士'],
-  '士': ['土'],
-  '未': ['末'],
-  '末': ['未'],
-  '拔': ['拨'],
-  '拨': ['拔'],
-  '拆': ['折'],
-  '折': ['拆'],
-  '辨': ['辩', '瓣'],
-  '辩': ['辨', '瓣'],
-  '瓣': ['辩', '辨'],
-  '狠': ['狼'],
-  '狼': ['狠'],
-  '盲': ['育'],
-  '育': ['盲'],
-  '候': ['侯'],
-  '侯': ['候'],
-  '渴': ['喝'],
-  '喝': ['渴'],
-  '弛': ['驰'],
-  '驰': ['弛'],
-  '陡': ['徒'],
-  '徒': ['陡'],
-  '崇': ['祟'],
-  '祟': ['崇'],
-  '沧': ['仓'],
-  '仓': ['沧'],
-};
+export const VISUAL_CONFUSIONS: Record<string, string[]> = unpackDict(`
+日:目月白 目:日且 己:已巳 已:己巳 巳:已己 土:士 士:土 未:末 末:未 拔:拨 拨:拔 拆:折 折:拆
+辨:辩瓣 辩:辨瓣 瓣:辩辨 狠:狼 狼:狠 盲:育 育:盲 候:侯 侯:候 渴:喝 喝:渴 弛:驰 驰:弛
+陡:徒 徒:陡 崇:祟 祟:崇 沧:仓 仓:沧
+`);
 
-// Visual shape confusion rules for Latin letters and digits (英文字母与数字常见笔误/形近混淆对)
-export const LATIN_CONFUSIONS: Record<string, string[]> = {
-  // Lowercase
-  'a': ['o', 'e', 'u'],
-  'b': ['d', 'p', 'h'],
-  'c': ['e', 'o', 'a'],
-  'd': ['b', 'p', 't'],
-  'e': ['c', 'a', 'o'],
-  'f': ['t', 'l'],
-  'g': ['q', 'y', 'p'],
-  'h': ['n', 'b', 'k'],
-  'i': ['l', 'j', 't'],
-  'j': ['i', 'g', 'y'],
-  'k': ['h', 'x'],
-  'l': ['i', 't', '1'],
-  'm': ['n', 'w'],
-  'n': ['m', 'u', 'r'],
-  'o': ['a', 'c', 'e', '0'],
-  'p': ['q', 'b', 'g'],
-  'q': ['p', 'g'],
-  'r': ['n', 'v'],
-  's': ['z', 'c'],
-  't': ['l', 'f', 'i'],
-  'u': ['v', 'n', 'w'],
-  'v': ['u', 'w'],
-  'w': ['v', 'm', 'u'],
-  'x': ['k', 'z'],
-  'y': ['v', 'j', 'g'],
-  'z': ['s', '2'],
-  // Uppercase
-  'A': ['H', 'O', '4'],
-  'B': ['D', 'P', 'R', '8'],
-  'C': ['G', 'O'],
-  'D': ['B', 'O', 'P'],
-  'E': ['F', 'B'],
-  'F': ['E', 'P', 'T'],
-  'G': ['C', 'O', '6'],
-  'H': ['N', 'A', 'M'],
-  'I': ['L', 'T', '1'],
-  'J': ['I', 'U'],
-  'K': ['X', 'R', 'H'],
-  'L': ['I', 'E'],
-  'M': ['N', 'W'],
-  'N': ['M', 'H', 'U'],
-  'O': ['Q', 'D', '0'],
-  'P': ['B', 'R', 'D'],
-  'Q': ['O', 'G'],
-  'R': ['P', 'B', 'K'],
-  'S': ['Z', '5'],
-  'T': ['I', 'F', '7'],
-  'U': ['V', 'O'],
-  'V': ['U', 'W'],
-  'W': ['V', 'M'],
-  'X': ['K', 'Y'],
-  'Y': ['V', 'T'],
-  'Z': ['S', '2'],
-  // Digits
-  '0': ['8', '6', 'O'],
-  '1': ['7', 'l', 'I'],
-  '2': ['3', 'Z'],
-  '3': ['8', '5'],
-  '4': ['9', 'A'],
-  '5': ['6', 'S'],
-  '6': ['0', '5', 'G'],
-  '7': ['1', 'T'],
-  '8': ['3', '0', 'B'],
-  '9': ['4', '8', 'g'],
-};
+// Visual shape confusion rules for Latin letters and digits
+export const LATIN_CONFUSIONS: Record<string, string[]> = unpackDict(`
+a:oeu b:dph c:eoa d:bpt e:cao f:tl g:qyp h:nbk i:ljt j:igy k:hx l:it1 m:nw n:mur o:ace0 p:qbg q:pg r:nv s:zc t:lfi u:vnw v:uw w:vmu x:kz y:vjg z:s2
+A:HO4 B:DPR8 C:GO D:BOP E:FB F:EPT G:CO6 H:NAM I:LT1 J:IU K:XRH L:IE M:NW N:MHU O:QD0 P:BRD Q:OG R:PBK S:Z5 T:IF7 U:VO V:UW W:VM X:KY Y:VT Z:S2
+0:86O 1:7lI 2:3Z 3:85 4:9A 5:6S 6:05G 7:1T 8:30B 9:48g
+`);
 
-/**
- * Returns a plausible slip / typo character for a given Chinese character, Latin letter or digit.
- * GUARANTEES that the returned typo is DIFFERENT from char.
- * When no specific mapping exists, Chinese / Latin / digit characters fall back to a generic
- * credible slip; null is only returned for characters without a plausible slip
- * (whitespace, punctuation, symbols, other scripts).
- */
-export function getTypoForChar(char: string, randomFn: () => number = Math.random): string | null {
-  // 1. Check high-frequency phonetic typos
-  const phonetic = HIGH_FREQUENCY_TYPOS[char];
-  if (phonetic && phonetic.length > 0) {
-    const valid = phonetic.filter(c => c !== char);
-    if (valid.length > 0) {
-      return valid[Math.floor(randomFn() * valid.length)];
-    }
-  }
+const GENERIC_SLIPS = ['之', '已', '末', '目', '各', '同', '于', '也', '自', '反', '入', '士'];
+const GENERIC_LATIN_LOWER = ['e', 'a', 'o', 'n', 't', 's'];
+const GENERIC_LATIN_UPPER = ['A', 'E', 'O', 'T', 'N', 'S'];
+const GENERIC_DIGITS = ['0', '1', '2', '3', '5', '8'];
 
-  // 2. Check visual shape confusions (Chinese)
-  const visual = VISUAL_CONFUSIONS[char];
-  if (visual && visual.length > 0) {
-    const valid = visual.filter(c => c !== char);
-    if (valid.length > 0) {
-      return valid[Math.floor(randomFn() * valid.length)];
-    }
-  }
-
-  // 3. Check Latin letters & digits confusions
-  const latin = LATIN_CONFUSIONS[char];
-  if (latin && latin.length > 0) {
-    const valid = latin.filter(c => c !== char);
-    if (valid.length > 0) {
-      return valid[Math.floor(randomFn() * valid.length)];
-    }
-  }
-
-  // 4. Fallback for unmapped Chinese characters: return a credible slip character that is guaranteed !== char
-  const code = char.charCodeAt(0);
-  if (code >= 0x4e00 && code <= 0x9fa5) {
-    const GENERIC_SLIPS = ['之', '已', '末', '目', '各', '同', '于', '也', '自', '反', '入', '士'];
-    const valid = GENERIC_SLIPS.filter(c => c !== char);
-    return valid[Math.floor(randomFn() * valid.length)];
-  }
-
-  // 5. Fallback for unmapped Latin letters and digits
-  if (/[a-z]/.test(char)) {
-    const GENERIC_LATIN_LOWER = ['e', 'a', 'o', 'n', 't', 's'];
-    const valid = GENERIC_LATIN_LOWER.filter(c => c !== char);
-    return valid[Math.floor(randomFn() * valid.length)];
-  }
-  if (/[A-Z]/.test(char)) {
-    const GENERIC_LATIN_UPPER = ['A', 'E', 'O', 'T', 'N', 'S'];
-    const valid = GENERIC_LATIN_UPPER.filter(c => c !== char);
-    return valid[Math.floor(randomFn() * valid.length)];
-  }
-  if (/[0-9]/.test(char)) {
-    const GENERIC_DIGITS = ['0', '1', '2', '3', '5', '8'];
-    const valid = GENERIC_DIGITS.filter(c => c !== char);
-    return valid[Math.floor(randomFn() * valid.length)];
-  }
-
-  return null;
+function pickDifferent(candidates: readonly string[] | undefined, char: string, randomFn: () => number): string | null {
+  if (!candidates || candidates.length === 0) return null;
+  const valid = candidates.filter((c) => c !== char);
+  return valid.length > 0 ? valid[Math.floor(randomFn() * valid.length)] : null;
 }
 
 /**
- * Checks if a character has a known credible slip / typo variant.
+ * Returns a plausible slip / typo character for a given Chinese character, Latin letter or digit.
+ * Guarantees that the returned typo is different from char.
  */
+export function getTypoForChar(char: string, randomFn: () => number = Math.random): string | null {
+  const mapped =
+    pickDifferent(HIGH_FREQUENCY_TYPOS[char], char, randomFn) ??
+    pickDifferent(VISUAL_CONFUSIONS[char], char, randomFn) ??
+    pickDifferent(LATIN_CONFUSIONS[char], char, randomFn);
+  if (mapped) return mapped;
+
+  const code = char.charCodeAt(0);
+  if (code >= 0x4e00 && code <= 0x9fa5) return pickDifferent(GENERIC_SLIPS, char, randomFn);
+  if (code >= 97 && code <= 122) return pickDifferent(GENERIC_LATIN_LOWER, char, randomFn);
+  if (code >= 65 && code <= 90) return pickDifferent(GENERIC_LATIN_UPPER, char, randomFn);
+  if (code >= 48 && code <= 57) return pickDifferent(GENERIC_DIGITS, char, randomFn);
+  return null;
+}
+
 export function hasTypoVariant(char: string): boolean {
+  const code = char.charCodeAt(0);
   return (
     (HIGH_FREQUENCY_TYPOS[char]?.length ?? 0) > 0 ||
     (VISUAL_CONFUSIONS[char]?.length ?? 0) > 0 ||
     (LATIN_CONFUSIONS[char]?.length ?? 0) > 0 ||
-    (char.charCodeAt(0) >= 0x4e00 && char.charCodeAt(0) <= 0x9fa5) ||
-    /[a-zA-Z0-9]/.test(char)
+    (code >= 0x4e00 && code <= 0x9fa5) ||
+    (code >= 97 && code <= 122) ||
+    (code >= 65 && code <= 90) ||
+    (code >= 48 && code <= 57)
   );
 }

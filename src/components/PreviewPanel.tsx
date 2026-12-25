@@ -15,12 +15,14 @@ import {
   SlidersHorizontal,
 } from 'lucide-react';
 import type { PaperConfig, HandwritingConfig, PageLayout, DoodleStroke, DoodlePoint } from '../engine/types';
-import { renderHandwritingPageToCanvas, drawMarginGuides } from '../engine/paper';
-import { drawDoodles, eraseStrokesAt } from '../engine/doodle';
+import { renderHandwritingPageFast2D, renderPaperBackground, drawMarginGuides } from '../engine/paper';
+import { WebGLPageRenderer } from '../engine/webglRenderer';
+import { drawDoodles, drawDoodleIncrement, eraseStrokesAt } from '../engine/doodle';
 import { QUICK_LOOK_IDS } from '../engine/presets';
 
 interface PreviewPanelProps {
   currentPage: PageLayout | null;
+  layoutToken: unknown;
   documentRevision: number;
   currentPageIndex: number;
   totalPages: number;
@@ -43,6 +45,7 @@ interface PreviewPanelProps {
 
 export const PreviewPanel: React.FC<PreviewPanelProps> = ({
   currentPage,
+  layoutToken,
   documentRevision,
   currentPageIndex,
   totalPages,
@@ -72,6 +75,9 @@ export const PreviewPanel: React.FC<PreviewPanelProps> = ({
   const thumbnailStripRef = useRef<HTMLDivElement>(null);
 
   const previewDpr = useRef(Math.min(2, Math.max(1, window.devicePixelRatio || 1))).current;
+  const webglRendererRef = useRef<WebGLPageRenderer | null>(null);
+  const webglInitAttemptedRef = useRef(false);
+  const paper2DCacheRef = useRef<{ key: string; canvas: HTMLCanvasElement } | null>(null);
 
   const doodleCanvasRef = useRef<HTMLCanvasElement>(null);
   const [doodleMode, setDoodleMode] = useState<'off' | 'pen' | 'eraser'>('off');
@@ -146,6 +152,21 @@ export const PreviewPanel: React.FC<PreviewPanelProps> = ({
     };
   };
 
+  const drawActiveIncrement = (stroke: DoodleStroke) => {
+    const c = doodleCanvasRef.current;
+    if (!c) return;
+    const expectedW = Math.round(paper.width * previewDpr);
+    const expectedH = Math.round(paper.height * previewDpr);
+    if (c.width !== expectedW || c.height !== expectedH) {
+      redrawDoodles(stroke);
+      return;
+    }
+    const ctx = c.getContext('2d');
+    if (!ctx) return;
+    ctx.setTransform(previewDpr, 0, 0, previewDpr, 0, 0);
+    drawDoodleIncrement(ctx, stroke);
+  };
+
   const handleDoodleDown = (e: React.PointerEvent) => {
     if (doodleMode === 'off') return;
     const p = eventToPaperPoint(e);
@@ -157,7 +178,7 @@ export const PreviewPanel: React.FC<PreviewPanelProps> = ({
       if (next.length !== doodlesRef.current.length) onDoodlesChange(next);
     } else {
       activeStrokeRef.current = { points: [p], color: doodleColor, width: DOODLE_WIDTH };
-      redrawDoodles(activeStrokeRef.current);
+      drawActiveIncrement(activeStrokeRef.current);
     }
   };
 
@@ -175,7 +196,7 @@ export const PreviewPanel: React.FC<PreviewPanelProps> = ({
     const last = stroke.points[stroke.points.length - 1];
     if (Math.hypot(p.x - last.x, p.y - last.y) < 1) return;
     stroke.points.push(p);
-    redrawDoodles(stroke);
+    drawActiveIncrement(stroke);
   };
 
   const handleDoodleUp = () => {
@@ -188,20 +209,67 @@ export const PreviewPanel: React.FC<PreviewPanelProps> = ({
   };
 
   useEffect(() => {
+    return () => {
+      webglRendererRef.current?.dispose();
+      webglRendererRef.current = null;
+      webglInitAttemptedRef.current = false;
+    };
+  }, []);
+
+  useEffect(() => {
     let active = true;
-    const render = () => {
-      if (!canvasRef.current || !currentPage || !active) return;
-      renderHandwritingPageToCanvas(
-        canvasRef.current,
+    const render = (invalidateFonts = false) => {
+      const canvas = canvasRef.current;
+      if (!canvas || !currentPage || !active) return;
+
+      if (!webglInitAttemptedRef.current) {
+        webglInitAttemptedRef.current = true;
+        webglRendererRef.current = WebGLPageRenderer.create();
+      }
+
+      const webgl = webglRendererRef.current;
+      if (webgl && !webgl.isContextLost() && currentPage.chars.length > 0) {
+        if (invalidateFonts) webgl.invalidateFonts();
+        webgl.renderToCanvas2D(canvas, currentPage, paper, handwriting, previewDpr, customImage, guidesVisible);
+        return;
+      }
+
+      // Fast cached-paper Canvas 2D path for blank/Arabic-only pages or software GPUs
+      const paperKey = JSON.stringify([
+        paper.type, paper.width, paper.height, previewDpr,
+        paper.marginTop, paper.marginBottom, paper.marginLeft, paper.marginRight,
+        paper.lineSpacing, paper.gridCols, paper.gridRows,
+        paper.showLineGuide, paper.lineColor, paper.showMarginLine, paper.marginLineColor,
+        paper.paperTexture, paper.shadowIntensity, paper.vignette,
+        paper.bgOpacity, paper.bgBrightness, paper.bgContrast, paper.bgFit,
+        customImage?.complete ? customImage.src.length : 0,
+      ]);
+      let cachedPaper = paper2DCacheRef.current;
+      if (!cachedPaper || cachedPaper.key !== paperKey) {
+        const bgCanvas = cachedPaper?.canvas ?? document.createElement('canvas');
+        bgCanvas.width = Math.round(paper.width * previewDpr);
+        bgCanvas.height = Math.round(paper.height * previewDpr);
+        const bgCtx = bgCanvas.getContext('2d');
+        if (bgCtx) {
+          bgCtx.setTransform(previewDpr, 0, 0, previewDpr, 0, 0);
+          renderPaperBackground(bgCtx, paper, customImage);
+        }
+        cachedPaper = { key: paperKey, canvas: bgCanvas };
+        paper2DCacheRef.current = cachedPaper;
+      }
+
+      renderHandwritingPageFast2D(
+        canvas,
         currentPage,
         paper,
         handwriting,
         previewDpr,
-        customImage
+        customImage,
+        cachedPaper.canvas,
       );
 
       if (guidesVisible) {
-        const ctx = canvasRef.current.getContext('2d');
+        const ctx = canvas.getContext('2d');
         if (ctx) {
           ctx.save();
           ctx.scale(previewDpr, previewDpr);
@@ -211,16 +279,16 @@ export const PreviewPanel: React.FC<PreviewPanelProps> = ({
       }
     };
 
-    render();
+    render(false);
 
     if (document.fonts?.status === 'loading') {
-      void document.fonts.ready.then(render);
+      void document.fonts.ready.then(() => render(true));
     }
 
     return () => {
       active = false;
     };
-  }, [currentPage, paper, handwriting, customImage, guidesVisible, previewDpr]);
+  }, [currentPage, layoutToken, paper, handwriting, customImage, guidesVisible, previewDpr]);
 
   const autoFitRef = useRef(true);
 

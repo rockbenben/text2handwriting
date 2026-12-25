@@ -9,6 +9,7 @@ import {
 import { isCustomBackgroundTooLarge } from '../../engine/storage';
 import type { PaperConfig, HandwritingConfig, PaperType, PaperSize } from '../../engine/types';
 import type { RefObject } from 'react';
+import { RangeField, ToggleField } from './ControlFields';
 
 const STANDARD_PAPERS: Array<{ type: Exclude<PaperType, 'custom'>; labelKey: string }> = [
   { type: 'ruled', labelKey: 'paperType.ruled' },
@@ -228,53 +229,27 @@ export const PaperInspector: React.FC<PaperInspectorProps> = ({
               <span>{t('editor.bgFitSize')}</span>
             </button>
 
-            <div className="control-item">
-              <div className="control-label-row">
-                <span id={`${sliderLabelId}-bgOpacity`}>{t('editor.bgOpacity')}</span>
-                <span className="control-value">{Math.round((paper.bgOpacity ?? 1.0) * 100)}%</span>
-              </div>
-              <input
-                type="range"
-                aria-labelledby={`${sliderLabelId}-bgOpacity`}
-                min="0.1"
-                max="1.0"
-                step="0.05"
-                value={paper.bgOpacity ?? 1.0}
-                onChange={(e) => onPaperChange({ ...paper, bgOpacity: Number(e.target.value) })}
-              />
-            </div>
-
-            <div className="control-item">
-              <div className="control-label-row">
-                <span id={`${sliderLabelId}-bgBrightness`}>{t('editor.bgBrightness')}</span>
-                <span className="control-value">{Math.round((paper.bgBrightness ?? 1.0) * 100)}%</span>
-              </div>
-              <input
-                type="range"
-                aria-labelledby={`${sliderLabelId}-bgBrightness`}
-                min="0.6"
-                max="1.4"
-                step="0.05"
-                value={paper.bgBrightness ?? 1.0}
-                onChange={(e) => onPaperChange({ ...paper, bgBrightness: Number(e.target.value) })}
-              />
-            </div>
-
-            <div className="control-item">
-              <div className="control-label-row">
-                <span id={`${sliderLabelId}-bgContrast`}>{t('editor.bgContrast')}</span>
-                <span className="control-value">{Math.round((paper.bgContrast ?? 1.0) * 100)}%</span>
-              </div>
-              <input
-                type="range"
-                aria-labelledby={`${sliderLabelId}-bgContrast`}
-                min="0.6"
-                max="1.4"
-                step="0.05"
-                value={paper.bgContrast ?? 1.0}
-                onChange={(e) => onPaperChange({ ...paper, bgContrast: Number(e.target.value) })}
-              />
-            </div>
+            {(
+              [
+                { key: 'bgOpacity', labelKey: 'editor.bgOpacity', min: 0.1, max: 1.0 },
+                { key: 'bgBrightness', labelKey: 'editor.bgBrightness', min: 0.6, max: 1.4 },
+                { key: 'bgContrast', labelKey: 'editor.bgContrast', min: 0.6, max: 1.4 },
+              ] as const
+            ).map(({ key, labelKey, min, max }) => {
+              const val = paper[key] ?? 1.0;
+              return (
+                <RangeField
+                  key={key}
+                  label={t(labelKey)}
+                  valueText={`${Math.round(val * 100)}%`}
+                  min={min}
+                  max={max}
+                  step={0.05}
+                  value={val}
+                  onChange={(next) => onPaperChange({ ...paper, [key]: next })}
+                />
+              );
+            })}
 
             <div className="control-item">
               <label className="control-label-row" htmlFor={`${sliderLabelId}-bgFit`}>
@@ -315,67 +290,52 @@ export const PaperInspector: React.FC<PaperInspectorProps> = ({
           </div>
         </div>
 
-        <div className="control-item">
-          <div className="control-label-row">
-            <span id={`${sliderLabelId}-spacing`}>{t('editor.paperLineSpacing')}</span>
-            <span className="control-value">{grid ? Math.round(grid.cellHeight) : paper.lineSpacing} px</span>
-          </div>
-          {!grid && (
-            <input
-              type="range"
-              aria-labelledby={`${sliderLabelId}-spacing`}
-              min="35"
-              max="85"
-              value={paper.lineSpacing}
-              onChange={(e) => onPaperChange({ ...paper, lineSpacing: Number(e.target.value) })}
-            />
-          )}
-        </div>
-
-        {grid && (
-          <div className="control-item">
-            <div className="control-label-row">
-              <span id={`${sliderLabelId}-columns`}>{t('editor.gridCols')}</span>
-              <span className="control-value">{t('editor.colsUnit', { n: grid.cols })}</span>
+        {grid ? (
+          <>
+            <div className="control-item">
+              <div className="control-label-row">
+                <span id={`${sliderLabelId}-spacing`}>{t('editor.paperLineSpacing')}</span>
+                <span className="control-value">{Math.round(grid.cellHeight)} px</span>
+              </div>
             </div>
-            <input
-              type="range"
-              aria-labelledby={`${sliderLabelId}-columns`}
-              min="14"
-              max="28"
+            <RangeField
+              label={t('editor.gridCols')}
+              valueText={t('editor.colsUnit', { n: grid.cols })}
+              min={14}
+              max={28}
               value={grid.cols}
-              onChange={(e) => onPaperChange({ ...paper, gridCols: Number(e.target.value) })}
+              onChange={(gridCols) => onPaperChange({ ...paper, gridCols })}
             />
-          </div>
+          </>
+        ) : (
+          <RangeField
+            label={t('editor.paperLineSpacing')}
+            valueText={`${paper.lineSpacing} px`}
+            min={35}
+            max={85}
+            value={paper.lineSpacing}
+            onChange={(lineSpacing) => onPaperChange({ ...paper, lineSpacing })}
+          />
         )}
 
-        <label className="toggle-row">
-          <span>{t('editor.showLineGuide')}</span>
-          <input
-            type="checkbox"
-            checked={paper.showLineGuide !== false}
-            onChange={(e) => onPaperChange({ ...paper, showLineGuide: e.target.checked })}
-          />
-        </label>
+        <ToggleField
+          label={t('editor.showLineGuide')}
+          checked={paper.showLineGuide !== false}
+          onChange={(showLineGuide) => onPaperChange({ ...paper, showLineGuide })}
+        />
 
-        <label className="toggle-row">
-          <span>{t('editor.alignBaseline')}</span>
-          <input
-            type="checkbox"
-            checked={handwriting.alignToLines}
-            onChange={(e) => onHandwritingChange({ ...handwriting, alignToLines: e.target.checked })}
-          />
-        </label>
+        <ToggleField
+          label={t('editor.alignBaseline')}
+          checked={handwriting.alignToLines}
+          onChange={(alignToLines) => onHandwritingChange({ ...handwriting, alignToLines })}
+        />
 
         {paper.type === 'ruled' && (
-          <label className="toggle-row">
-            <span>{t('editor.showMarginLine')}</span>
-            <input
-              type="checkbox"
-              checked={paper.showMarginLine !== false}
-              onChange={(e) => onPaperChange({ ...paper, showMarginLine: e.target.checked })}
-            />
-          </label>
+          <ToggleField
+            label={t('editor.showMarginLine')}
+            checked={paper.showMarginLine !== false}
+            onChange={(showMarginLine) => onPaperChange({ ...paper, showMarginLine })}
+          />
         )}
       </section>
 
@@ -400,30 +360,21 @@ export const PaperInspector: React.FC<PaperInspectorProps> = ({
           })}
         </div>
 
-        <div className="control-item">
-          <div className="control-label-row">
-            <span id={`${sliderLabelId}-shadow`}>{t('editor.shadowIntensity')}</span>
-            <span className="control-value">{Math.round((paper.shadowIntensity ?? 0.2) * 100)}%</span>
-          </div>
-          <input
-            type="range"
-            aria-labelledby={`${sliderLabelId}-shadow`}
-            min="0"
-            max="0.6"
-            step="0.05"
-            value={paper.shadowIntensity ?? 0.2}
-            onChange={(e) => onPaperChange({ ...paper, shadowIntensity: Number(e.target.value) })}
-          />
-        </div>
+        <RangeField
+          label={t('editor.shadowIntensity')}
+          valueText={`${Math.round((paper.shadowIntensity ?? 0.2) * 100)}%`}
+          min={0}
+          max={0.6}
+          step={0.05}
+          value={paper.shadowIntensity ?? 0.2}
+          onChange={(shadowIntensity) => onPaperChange({ ...paper, shadowIntensity })}
+        />
 
-        <label className="toggle-row">
-          <span>{t('editor.vignette')}</span>
-          <input
-            type="checkbox"
-            checked={paper.vignette ?? false}
-            onChange={(e) => onPaperChange({ ...paper, vignette: e.target.checked })}
-          />
-        </label>
+        <ToggleField
+          label={t('editor.vignette')}
+          checked={paper.vignette ?? false}
+          onChange={(vignette) => onPaperChange({ ...paper, vignette })}
+        />
       </section>
 
       {/* 4. Margins (auto-shows canvas guides while dragging!) */}
@@ -431,51 +382,22 @@ export const PaperInspector: React.FC<PaperInspectorProps> = ({
         <summary>{t('studio.marginsShort')}</summary>
         <div className="inspector-disclosure-body">
           <div className="segmented-grid cols-3">
-            <button
-              type="button"
-              className="segment-chip"
-              onClick={() =>
-                onPaperChange({
-                  ...paper,
-                  marginLeft: 110,
-                  marginRight: 90,
-                  marginTop: 140,
-                  marginBottom: 130,
-                })
-              }
-            >
-              {t('editor.marginStandard')}
-            </button>
-            <button
-              type="button"
-              className="segment-chip"
-              onClick={() =>
-                onPaperChange({
-                  ...paper,
-                  marginLeft: 160,
-                  marginRight: 80,
-                  marginTop: 140,
-                  marginBottom: 130,
-                })
-              }
-            >
-              {t('editor.marginWideLeft')}
-            </button>
-            <button
-              type="button"
-              className="segment-chip"
-              onClick={() =>
-                onPaperChange({
-                  ...paper,
-                  marginLeft: 50,
-                  marginRight: 50,
-                  marginTop: 70,
-                  marginBottom: 70,
-                })
-              }
-            >
-              {t('editor.marginFullBleed')}
-            </button>
+            {(
+              [
+                { labelKey: 'editor.marginStandard', marginLeft: 110, marginRight: 90, marginTop: 140, marginBottom: 130 },
+                { labelKey: 'editor.marginWideLeft', marginLeft: 160, marginRight: 80, marginTop: 140, marginBottom: 130 },
+                { labelKey: 'editor.marginFullBleed', marginLeft: 50, marginRight: 50, marginTop: 70, marginBottom: 70 },
+              ] as const
+            ).map(({ labelKey, ...margins }) => (
+              <button
+                key={labelKey}
+                type="button"
+                className="segment-chip"
+                onClick={() => onPaperChange({ ...paper, ...margins })}
+              >
+                {t(labelKey)}
+              </button>
+            ))}
           </div>
 
           {(
@@ -486,35 +408,27 @@ export const PaperInspector: React.FC<PaperInspectorProps> = ({
               { key: 'marginBottom', labelKey: 'editor.marginBottom', min: 30, max: 350 },
             ] as const
           ).map(({ key, labelKey, min, max }) => (
-            <div className="control-item" key={key}>
-              <div className="control-label-row">
-                <span id={`${sliderLabelId}-${key}`}>{t(labelKey)}</span>
-                <span className="control-value">{paper[key]} px</span>
-              </div>
-              <input
-                type="range"
-                aria-labelledby={`${sliderLabelId}-${key}`}
-                min={min}
-                max={max}
-                value={paper[key]}
-                onPointerDown={startMarginDrag}
-                onPointerUp={() => onMarginDragChange(false)}
-                onPointerCancel={() => onMarginDragChange(false)}
-                onFocus={() => onMarginDragChange(true)}
-                onBlur={() => onMarginDragChange(false)}
-                onChange={(e) => onPaperChange({ ...paper, [key]: Number(e.target.value) })}
-              />
-            </div>
+            <RangeField
+              key={key}
+              label={t(labelKey)}
+              valueText={`${paper[key]} px`}
+              min={min}
+              max={max}
+              value={paper[key]}
+              onPointerDown={startMarginDrag}
+              onPointerUp={() => onMarginDragChange(false)}
+              onPointerCancel={() => onMarginDragChange(false)}
+              onFocus={() => onMarginDragChange(true)}
+              onBlur={() => onMarginDragChange(false)}
+              onChange={(next) => onPaperChange({ ...paper, [key]: next })}
+            />
           ))}
 
-          <label className="toggle-row">
-            <span>{t('preview.marginGuides')}</span>
-            <input
-              type="checkbox"
-              checked={showMarginGuides}
-              onChange={(e) => onShowMarginGuidesChange(e.target.checked)}
-            />
-          </label>
+          <ToggleField
+            label={t('preview.marginGuides')}
+            checked={showMarginGuides}
+            onChange={onShowMarginGuidesChange}
+          />
         </div>
       </details>
     </div>

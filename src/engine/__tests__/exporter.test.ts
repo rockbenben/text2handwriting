@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { getPdfPageFormat } from '../exporter';
+import { buildJpegPdfBlob } from '../pdfExporter';
 
 describe('PDF Export calculations', () => {
   it('maps paper sizes to jspdf format and dimensions', () => {
@@ -54,5 +55,38 @@ describe('PDF Export calculations', () => {
     const res = getPdfPageFormat('custom', 0, 0);
     expect(res.widthMm).toBeLessThanOrEqual(210);
     expect(res.heightMm).toBeLessThanOrEqual(297);
+  });
+
+  it('builds a valid binary PDF 1.4 with exact xref offsets and verbatim JPEG streams', async () => {
+    // Minimal synthetic JPEG carrying SOI + SOF0 (width=2400, height=3394) + EOI
+    const fakeJpeg = new Uint8Array([
+      0xff, 0xd8,
+      0xff, 0xc0, 0x00, 0x0b, 0x08,
+      0x0d, 0x42, // height = 3394
+      0x09, 0x60, // width = 2400
+      0x03, 0x01, 0x11, 0x00,
+      0xff, 0xd9,
+    ]);
+    const blob = buildJpegPdfBlob([fakeJpeg, fakeJpeg], 210, 297);
+    expect(blob.type).toBe('application/pdf');
+    const bytes = new Uint8Array(await blob.arrayBuffer());
+    const ascii = new TextDecoder('latin1').decode(bytes);
+
+    expect(ascii.startsWith('%PDF-1.4\n')).toBe(true);
+    expect((ascii.match(/\/Type \/Page\b/g) ?? []).length).toBe(2);
+    expect(ascii).toContain('/Width 2400 /Height 3394');
+    expect(ascii).toContain('/Filter /DCTDecode');
+    expect(ascii.trimEnd().endsWith('%%EOF')).toBe(true);
+
+    // Verify startxref points directly to 'xref' and every object offset points to '<id> 0 obj'
+    const startXrefMatch = ascii.match(/startxref\n(\d+)\n%%EOF/);
+    expect(startXrefMatch).not.toBeNull();
+    const xrefPos = Number(startXrefMatch![1]);
+    expect(ascii.slice(xrefPos, xrefPos + 4)).toBe('xref');
+    const xrefLines = ascii.slice(xrefPos).split('\n').slice(3, 11); // objects 1..8
+    xrefLines.forEach((line, idx) => {
+      const offset = Number(line.slice(0, 10));
+      expect(ascii.slice(offset, offset + 7)).toBe(`${idx + 1} 0 obj`);
+    });
   });
 });

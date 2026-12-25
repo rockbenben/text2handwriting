@@ -10,6 +10,14 @@ export class SeededRandom {
     if (this.s === 0) this.s = 1;
   }
 
+  getState(): number {
+    return this.s;
+  }
+
+  setState(state: number): void {
+    this.s = state >>> 0;
+  }
+
   /**
    * Generates a float in [0, 1)
    */

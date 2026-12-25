@@ -128,8 +128,44 @@ export function App() {
     gridRows,
   } = paper;
 
-  // Keep layout memoization bound strictly to geometry fields so purely visual
-  // adjustments (brightness, vignette, shadow) never trigger expensive re-typesetting.
+  const {
+    fontFamily,
+    fontSize,
+    fontSizeVariance,
+    lineHeight,
+    lineHeightVariance,
+    letterSpacing,
+    letterSpacingVariance,
+    rotationVariance,
+    xVariance,
+    yVariance,
+    strokeWidthVariance,
+    opacityVariance,
+    lineTiltVariance,
+    paragraphIndent,
+    alignToLines,
+    seed,
+    scratchOutProbability,
+    scratchOutStyle,
+    scratchOutShowCorrection,
+    scratchOutUseCaret,
+    scratchOutCorrectionPosition,
+    scratchOutSmartAvoidance,
+    annotationProbability,
+    annotationStyle,
+    positionDisarray,
+    strokeRoughness,
+    edgeCrowding,
+    glyphVariance,
+    wristArc,
+    fatigueEffect,
+    inkSplatterProbability,
+    smartSignatureAlign,
+  } = handwriting;
+
+  // Keep layout memoization bound strictly to geometry & stochastic fields so purely visual
+  // adjustments (inkColor, penType, inkBleed, correction/annotation color, brightness, vignette,
+  // shadow) never trigger expensive re-typesetting across multi-page drafts.
   const typesetResult = useMemo(() => {
     return typesetText(
       text,
@@ -145,12 +181,45 @@ export function App() {
         gridCols,
         gridRows,
       },
-      handwriting,
+      {
+        fontFamily,
+        fontSize,
+        fontSizeVariance,
+        lineHeight,
+        lineHeightVariance,
+        letterSpacing,
+        letterSpacingVariance,
+        rotationVariance,
+        xVariance,
+        yVariance,
+        strokeWidthVariance,
+        opacityVariance,
+        lineTiltVariance,
+        inkColor: '#1e293b',
+        paragraphIndent,
+        alignToLines,
+        seed,
+        scratchOutProbability,
+        scratchOutStyle,
+        scratchOutShowCorrection,
+        scratchOutUseCaret,
+        scratchOutCorrectionPosition,
+        scratchOutSmartAvoidance,
+        annotationProbability,
+        annotationStyle,
+        positionDisarray,
+        strokeRoughness,
+        edgeCrowding,
+        glyphVariance,
+        wristArc,
+        fatigueEffect,
+        inkSplatterProbability,
+        smartSignatureAlign,
+      },
       measureShapedText
     );
   }, [
     text,
-    handwriting,
     measureShapedText,
     type,
     width,
@@ -162,6 +231,38 @@ export function App() {
     lineSpacing,
     gridCols,
     gridRows,
+    fontFamily,
+    fontSize,
+    fontSizeVariance,
+    lineHeight,
+    lineHeightVariance,
+    letterSpacing,
+    letterSpacingVariance,
+    rotationVariance,
+    xVariance,
+    yVariance,
+    strokeWidthVariance,
+    opacityVariance,
+    lineTiltVariance,
+    paragraphIndent,
+    alignToLines,
+    seed,
+    scratchOutProbability,
+    scratchOutStyle,
+    scratchOutShowCorrection,
+    scratchOutUseCaret,
+    scratchOutCorrectionPosition,
+    scratchOutSmartAvoidance,
+    annotationProbability,
+    annotationStyle,
+    positionDisarray,
+    strokeRoughness,
+    edgeCrowding,
+    glyphVariance,
+    wristArc,
+    fatigueEffect,
+    inkSplatterProbability,
+    smartSignatureAlign,
   ]);
 
   if (currentPageIndex >= typesetResult.totalPages) {
@@ -373,6 +474,7 @@ export function App() {
 
           <PreviewPanel
             currentPage={currentPage}
+            layoutToken={typesetResult}
             documentRevision={documentRevision}
             currentPageIndex={currentPageIndex}
             totalPages={typesetResult.totalPages}

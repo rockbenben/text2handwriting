@@ -295,5 +295,41 @@ describe('typesetText engine', () => {
     expect(isWordChar('-')).toBe(false);
     expect(isWordChar(' ')).toBe(false);
   });
+
+  it('produces bit-for-bit identical output between incremental edits and cold typesetting', () => {
+    const { paper, handwriting } = PRESET_TEMPLATES[0];
+    const baseParas = Array.from({ length: 40 }, (_, i) =>
+      `第${i + 1}段：今天我们记录春雨来临后的校园变化，水珠沿着叶脉滑落。`
+    );
+    const doc1 = baseParas.join('\n\n');
+    const doc2 = `${doc1}新增尾部内容`;
+    const doc3 = [...baseParas.slice(0, 18), '中间段落被修改为更长的测试文本，检查跨页与发生次数同步。', ...baseParas.slice(19)].join('\n\n');
+    const doc4 = `${doc1}\n\n李华\n2026年9月11日`;
+
+    // Warm incremental cache with doc1, then transition to doc2, doc3, doc4
+    const first = typesetText(doc1, paper, handwriting);
+    const inc2 = typesetText(doc2, paper, handwriting);
+    // Untouched first page keeps referential equality
+    expect(inc2.pages[0]).toBe(first.pages[0]);
+
+    // Compare against cold runs (bust cache with empty doc)
+    typesetText('', paper, handwriting);
+    const cold2 = typesetText(doc2, paper, handwriting);
+    expect(inc2).toEqual(cold2);
+
+    // Warm with doc1 again, then edit middle paragraph
+    typesetText(doc1, paper, handwriting);
+    const inc3 = typesetText(doc3, paper, handwriting);
+    typesetText('', paper, handwriting);
+    const cold3 = typesetText(doc3, paper, handwriting);
+    expect(inc3).toEqual(cold3);
+
+    // Warm with doc1 again, then append signature + date lines (changes signatureLineIndices)
+    typesetText(doc1, paper, handwriting);
+    const inc4 = typesetText(doc4, paper, handwriting);
+    typesetText('', paper, handwriting);
+    const cold4 = typesetText(doc4, paper, handwriting);
+    expect(inc4).toEqual(cold4);
+  });
 });
 

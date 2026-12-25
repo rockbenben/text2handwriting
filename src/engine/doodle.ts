@@ -48,6 +48,48 @@ export function drawDoodles(ctx: CanvasRenderingContext2D, strokes: DoodleStroke
   }
 }
 
+/**
+ * Incrementally draws only the newly appended segment of an in-progress doodle stroke
+ * onto a canvas already scaled to paper coordinates, avoiding O(strokes * points) full redraws.
+ */
+export function drawDoodleIncrement(ctx: CanvasRenderingContext2D, stroke: DoodleStroke): void {
+  const pts = stroke.points;
+  const n = pts.length;
+  if (n === 0) return;
+
+  ctx.save();
+  ctx.strokeStyle = stroke.color;
+  ctx.fillStyle = stroke.color;
+  ctx.lineWidth = stroke.width;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+
+  if (n === 1) {
+    ctx.beginPath();
+    ctx.arc(pts[0].x, pts[0].y, stroke.width / 2, 0, Math.PI * 2);
+    ctx.fill();
+  } else if (n === 2) {
+    ctx.beginPath();
+    ctx.moveTo(pts[0].x, pts[0].y);
+    ctx.lineTo((pts[0].x + pts[1].x) / 2, (pts[0].y + pts[1].y) / 2);
+    ctx.stroke();
+  } else {
+    const p0 = pts[n - 3];
+    const p1 = pts[n - 2];
+    const p2 = pts[n - 1];
+    const mid1X = (p0.x + p1.x) / 2;
+    const mid1Y = (p0.y + p1.y) / 2;
+    const mid2X = (p1.x + p2.x) / 2;
+    const mid2Y = (p1.y + p2.y) / 2;
+    ctx.beginPath();
+    ctx.moveTo(mid1X, mid1Y);
+    ctx.quadraticCurveTo(p1.x, p1.y, mid2X, mid2Y);
+    ctx.stroke();
+  }
+
+  ctx.restore();
+}
+
 /** 点到线段距离（纸张坐标系），用于橡皮命中判定 */
 function distancePointToSegment(p: DoodlePoint, a: DoodlePoint, b: DoodlePoint): number {
   const dx = b.x - a.x;

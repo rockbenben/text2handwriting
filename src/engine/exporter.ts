@@ -1,5 +1,5 @@
 import type { PaperConfig, PaperSize, PageLayout, HandwritingConfig, DoodleMap } from './types';
-import { renderHandwritingPageToCanvas } from './paper';
+import { renderHandwritingPageFast2D } from './paper';
 import { drawDoodles } from './doodle';
 
 export interface PageComposition {
@@ -15,7 +15,7 @@ export function composeOutputPage(
   page: PageLayout,
   { paper, handwriting, scale, customImage, doodles }: PageComposition,
 ): void {
-  renderHandwritingPageToCanvas(canvas, page, paper, handwriting, scale, customImage);
+  renderHandwritingPageFast2D(canvas, page, paper, handwriting, scale, customImage);
   const strokes = doodles[page.pageIndex];
   if (!strokes || strokes.length === 0) return;
   const ctx = canvas.getContext('2d');
@@ -183,36 +183,19 @@ export async function exportAllPagesAsZip(
   fileBaseName = 'handwriting',
   format: 'png' | 'jpeg' = 'png',
 ): Promise<void> {
-  const { default: JSZip } = await import('jszip');
-  const zip = new JSZip();
-  const offscreenCanvas = document.createElement('canvas');
   const mimeType = format === 'jpeg' ? 'image/jpeg' : 'image/png';
   const ext = format === 'jpeg' ? 'jpg' : 'png';
 
-  for (let i = 0; i < pages.length; i++) {
-    composeOutputPage(offscreenCanvas, pages[i], composition);
+  const [{ default: JSZip }, { renderPagesToEncodedBuffers }] = await Promise.all([
+    import('jszip'),
+    import('./exportPool'),
+  ]);
+  const encodedPages = await renderPagesToEncodedBuffers(pages, composition, mimeType, 0.95, onProgress);
 
-    const blob = await new Promise<Blob>((resolve, reject) => {
-      offscreenCanvas.toBlob(
-        (result) => {
-          if (result) {
-            resolve(result);
-          } else {
-            // 静默跳过的话，压缩包实际页数会比文件名声称的少
-            reject(new Error(`toBlob returned null for page ${i + 1}`));
-          }
-        },
-        mimeType,
-        0.95
-      );
-    });
-
+  const zip = new JSZip();
+  for (let i = 0; i < encodedPages.length; i++) {
     const pageNum = String(i + 1).padStart(2, '0');
-    zip.file(`handwriting_page_${pageNum}.${ext}`, blob);
-
-    if (onProgress) {
-      onProgress(i + 1, pages.length);
-    }
+    zip.file(`handwriting_page_${pageNum}.${ext}`, encodedPages[i]);
   }
 
   const zipBlob = await zip.generateAsync({ type: 'blob' });
