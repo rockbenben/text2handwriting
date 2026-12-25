@@ -482,7 +482,7 @@
     }
   },
   "samples": {
-    "notes": "Physikalisches Praktikum: Photoelektrischer Effekt und Bestimmung des Planckschen Wirkungsquantums\n\n1. Versuchsziel\n1. Beobachtung der Gesetzmäßigkeiten des photoelektrischen Effekts und Bestätigung der Einsteinschen Gleichung.\n2. Messung der Gegenspannung bei verschiedenen Lichtfrequenzen und Berechnung der Planck-Konstante h.\n\n2. Physikalische Grundlagen\nDer photoelektrische Effekt beschreibt das Herauslösen von Elektronen aus einer Metalloberfläche bei Lichteinstrahlung. Nach Einsteins Lichtquantenhypothese besitzt jedes Photon die Energie E = hν. Trifft Licht auf die Kathode einer Photozelle mit der Austrittsarbeit W0, so gilt für die maximale kinetische Energie der Photoelektronen:\nEk = hν - W0 = eUc\n\n3. Messdaten und Auswertung\nDie Gegenspannung wurde bei fünf monochromatischen Wellenlängen gemessen (365 nm, 405 nm, 436 nm, 546 nm, 577 nm). Die lineare Regression ergab die Steigung k = h/e, woraus sich das Plancksche Wirkungsquantum zu 6,58 × 10^-34 J·s errechnet (relativer Fehler ca. 0,75 %). Die Messergebnisse stimmen hervorragend mit den theoretischen Erwartungen überein.\n\nEingereicht von: Max Mustermann\n11. September 2026",
+    "notes": "Physik-Labornotizen\n\nWir haben die Gegenspannung bei fünf Wellenlängen gemessen und die Planck-Konstante linear angepasst. Die Daten stimmen gut mit Einsteins Gleichung überein.\n\nLi Hua\n11. September 2026",
     "reflection": "Sehr geehrte Lehrkraft,\n\nmit diesem Schreiben möchte ich aufrichtig und selbstkritisch auf mein Verhalten und meine Arbeitsweise der letzten Wochen eingehen.\n\nMir ist bewusst geworden, dass ich den Anforderungen an Unterrichtsbeteiligung und Aufgabenabgabe nicht gerecht geworden bin. Als Lernender gehört es zu meinen grundlegenden Pflichten, pünktlich zu erscheinen, aufmerksam mitzuarbeiten und gestellte Aufgaben gewissenhaft zu bearbeiten. Durch mangelnde Selbstdisziplin und einen unregelmäßigen Tagesablauf hat meine Konzentration nachgelassen.\n\nHierfür bitte ich Sie und die gesamte Lerngruppe aufrichtig um Entschuldigung. Ich habe meinen Fehler eingesehen und werde meinen Zeitplan neu strukturieren, um mich mit voller Motivation wieder auf den Unterricht zu konzentrieren.\n\nMit freundlichen Grüßen,\nLukas Weber\n11. September 2026",
     "composition": "Der Sommerwind in den Gassen\n\nAn jenem warmen Nachmittag brach sich das Sonnenlicht in den Zweigen der alten Platanen und zeichnete ein tanzendes Mosaik aus goldenen Flecken auf das Kopfsteinpflaster. Aus den Baumkronen drang das unermüdliche Zirpen der Zikaden, und die Luft trug den süßen Duft von Sommergras und Lindenblüten mit sich.\n\nIn meiner Erinnerung war jener Sommer endlos weit und friedvoll. Großmutter saß im geflochtenen Korbsessel im Hof und erzählte mit leiser Stimme Geschichten aus vergangenen Zeiten. Das kleine Windspiel unter dem Dach sang bei jedem Lufthauch eine vertraute Melodie. Wenn heute ein lauer Abendwind durch die belebten Straßen der Stadt weht, denke ich noch immer unwillkürlich an jene stillen Stunden im Innenhof zurück.",
     "english_notebook": "The Old Man and the Sea\n\nHe was an old man who fished alone in a skiff in the Gulf Stream and he had gone eighty-four days now without taking a fish. In the first forty days a boy had been with him. But after forty days without a fish the boy's parents had told him that the old man was now definitely and finally salao, which is the worst form of unlucky.\n\nEverything about him was old except his eyes and they were the same color as the sea and were cheerful and undefeated. \"Santiago,\" the boy said to him as they climbed the bank from where the skiff was hauled up. \"I could go with you again. We've made some money.\"",
@@ -495,5 +495,36 @@
     "keywords": "Handschrift Generator,Text in Handschrift,Handschriftliches Dokument,Handgeschriebener Brief,Aufschrieb erstellen,Handschrift PDF",
     "siteName": "Handschrift-Generator",
     "ogLocale": "de_DE"
+  },
+  "studio": {
+    "brandShort": "Handschrift",
+    "look_notes": "Notizen",
+    "look_composition": "Karo",
+    "look_photo_realism": "Foto",
+    "look_vintage_letter": "Brief",
+    "customize": "Anpassen",
+    "downloadPng": "PNG laden",
+    "downloadPdf": "PDF exportieren",
+    "sampleCue": "Beispieltext · Zum Ersetzen einfügen oder tippen",
+    "importShort": "Import",
+    "clearedNotice": "Text geleert",
+    "undo": "Rückgängig",
+    "shuffleShort": "Neu mischen",
+    "tabHandwritingShort": "Schrift",
+    "tabPaperShort": "Papier",
+    "resetStyle": "Stil zurücksetzen",
+    "personaShort": "Schreibstil",
+    "persona_disciplined": "Ordentlich",
+    "persona_casual_notes": "Locker",
+    "persona_hurried_rush": "Eilig",
+    "persona_standard_homework": "Standard",
+    "manageFonts": "Verwalten",
+    "masterRealism": "Natürlichkeit",
+    "finePhysics": "Physik & Streuung feinabstimmen",
+    "texShort_clean": "Klar",
+    "texShort_photo": "Foto",
+    "texShort_creased": "Knitter",
+    "texShort_vintage": "Vintage",
+    "marginsShort": "Seitenränder"
   }
 }

@@ -482,7 +482,7 @@
     }
   },
   "samples": {
-    "notes": "Relazione di laboratorio di fisica: Effetto fotoelettrico e determinazione della costante di Planck\n\n1. Obiettivo dell'esperienza\n1. Osservare le leggi fondamentali dell'effetto fotoelettrico e verificare l'equazione di Einstein.\n2. Misurare il potenziale d'arresto per diverse frequenze luminose e calcolare la costante di Planck h.\n\n2. Cenni teorici\nL'effetto fotoelettrico consiste nell'emissione di elettroni dalla superficie di un metallo illuminato da fotoni. Einstein ipotizzò che ogni quanto di luce trasporti un'energia pari a E = hν. Colpendo il fotocatodo avente lavoro di estrazione W0, l'energia cinetica massima dei fotoelettroni è descritta da:\nEk = hν − W0 = eUc\n\n3. Misure sperimentali e analisi\nÈ stato misurato il potenziale d'arresto su cinque lunghezze d'onda monocromatiche (365 nm, 405 nm, 436 nm, 546 nm e 577 nm). Dalla regressione lineare della curva si ottiene la pendenza k = h/e, determinando h = 6,58 × 10^-34 J·s con un errore relativo di circa lo 0,75%. I risultati concordano pienamente con le previsioni teoriche.\n\nStudente: Marco Bianchi\n11 settembre 2026",
+    "notes": "Appunti di laboratorio di fisica\n\nAbbiamo misurato il potenziale d’arresto per cinque lunghezze d’onda e stimato la costante di Planck. I dati concordano con l’equazione di Einstein.\n\nLi Hua\n11 settembre 2026",
     "reflection": "Gentile professoressa,\n\nLe scrivo questa lettera con sincero rincrescimento e desiderio di riflettere sul mio rendimento recente.\n\nHo meditato a lungo sulle mie recenti mancanze di puntualità e attenzione in classe, nonché sui compiti consegnati in ritardo. Per uno studente, seguire attivamente le lezioni, ascoltare con rispetto ed eseguire con scrupolo i compiti assegnati sono doveri primari. A causa di una cattiva organizzazione e orari sregolati, il mio impegno è venuto meno.\n\nChiedo sinceramente scusa a Lei e ai miei compagni. Ho compreso l'errore e assicuro il massimo impegno per correggere il mio atteggiamento a partire da oggi stesso.\n\nCon rispetto,\nMatteo Conti\n11 settembre 2026",
     "composition": "La brezza di quell'estate\n\nIn un caldo pomeriggio estivo, i raggi del sole filtravano attraverso le foglie fitte dei platani, dipingendo riflessi dorati sui ciottoli della vecchia via. Tra i rami, le cicale cantavano instancabili mentre l'aria calda portava con sé il profumo d'erba tagliata e gardenie.\n\nQuell'estate della mia infanzia sembrava non finire mai. Mia nonna sedeva sulla poltrona di vimini nel cortile, agitando con calma il suo ventaglio di paglia e raccontando fiabe di tempi andati. Sotto la grondaia, un sonaglio tintinnava al vento come una melodia sospesa nel tempo. Molti anni sono passati; eppure, camminando oggi per le strade affollate della città, una folata di vento tiepido basta a riportarmi in quel cortile sereno tinto dai colori del tramonto.",
     "english_notebook": "The Old Man and the Sea\n\nHe was an old man who fished alone in a skiff in the Gulf Stream and he had gone eighty-four days now without taking a fish. In the first forty days a boy had been with him. But after forty days without a fish the boy's parents had told him that the old man was now definitely and finally salao, which is the worst form of unlucky.\n\nEverything about him was old except his eyes and they were the same color as the sea and were cheerful and undefeated. \"Santiago,\" the boy said to him as they climbed the bank from where the skiff was hauled up. \"I could go with you again. We've made some money.\"",
@@ -495,5 +495,36 @@
     "keywords": "testo a manoscritto,generatore scrittura a mano,compiti a mano,lettera scritta a mano,simulatore calligrafia",
     "siteName": "Da Testo a Manoscritto",
     "ogLocale": "it_IT"
+  },
+  "studio": {
+    "brandShort": "Manoscritto",
+    "look_notes": "Appunti",
+    "look_composition": "Griglia",
+    "look_photo_realism": "Foto",
+    "look_vintage_letter": "Lettera",
+    "customize": "Regola",
+    "downloadPng": "Scarica PNG",
+    "downloadPdf": "Esporta PDF",
+    "sampleCue": "Testo di esempio · Incolla o scrivi per sostituire",
+    "importShort": "Importa",
+    "clearedNotice": "Testo svuotato",
+    "undo": "Annulla",
+    "shuffleShort": "Varia",
+    "tabHandwritingShort": "Scrittura",
+    "tabPaperShort": "Carta",
+    "resetStyle": "Ripristina stile",
+    "personaShort": "Stile di scrittura",
+    "persona_disciplined": "Ordinato",
+    "persona_casual_notes": "Naturale",
+    "persona_hurried_rush": "Veloce",
+    "persona_standard_homework": "Standard",
+    "manageFonts": "Gestisci",
+    "masterRealism": "Naturalezza",
+    "finePhysics": "Regolazione fine fisica e tratti",
+    "texShort_clean": "Pulito",
+    "texShort_photo": "Foto",
+    "texShort_creased": "Piegato",
+    "texShort_vintage": "Vintage",
+    "marginsShort": "Margini"
   }
 }

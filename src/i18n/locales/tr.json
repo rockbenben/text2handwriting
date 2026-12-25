@@ -482,7 +482,7 @@
     }
   },
   "samples": {
-    "notes": "Fizik Laboratuvar Raporu: Fotoelektrik Olay ve Planck Sabitinin Belirlenmesi\n\n1. Deneyin Amacı\n1. Fotoelektrik olayın temel yasalarını incelemek ve Einstein denklemini doğrulamak.\n2. Farklı ışık frekanslarında durdurma gerilimini ölçerek Planck sabiti h değerini hesaplamak.\n\n2. Teorik Bilgi\nFotoelektrik olay, bir metal yüzeyine foton çarptığında elektron salınması olayıdır. Einstein, her fotonun E = hν enerjisine sahip olduğu ışık kuantumu hipotezini öne sürmüştür. W0 iş fonksiyonuna sahip fotokatoda ışık çarptığında fotoelektronların maksimum kinetik enerjisi şu formülü izler:\nEk = hν − W0 = eUc\n\n3. Veri Analizi ve Sonuçlar\nDurdurma potansiyeli beş monokromatik dalga boyunda (365 nm, 405 nm, 436 nm, 546 nm ve 577 nm) ölçülmüştür. Doğrusal regresyon analizi ile k = h/e eğimi hesaplanmış, Planck sabiti yaklaşık %0,75 bağıl hata ile 6,58 × 10^-34 J·s olarak bulunmuştur. Sonuçlar teorik tahminlerle tam uyumludur.\n\nRaporu Hazırlayan: Emre Kaya\n11 Eylül 2026",
+    "notes": "Fizik Laboratuvar Notları\n\nBeş dalga boyunda durdurma gerilimini ölçtük ve doğrusal uyumla Planck sabitini hesapladık. Veriler Einstein denklemiyle örtüşüyor.\n\nLi Hua\n11 Eylül 2026",
     "reflection": "Saygıdeğer Öğretmenim,\n\nBu mektubu son zamanlardaki disiplinsizliğim ve derslerime karşı olan ilgisizliğim nedeniyle samimi bir pişmanlıkla kaleme alıyorum.\n\nDerslere geç kalmam, ödevlerimi zamanında teslim edememem ve dersteki dikkat dağınıklığım üzerine etraflıca düşündüm. Bir öğrenci olarak dersi dikkatle dinlemek, kurallara uymak ve verilen görevleri eksiksiz tamamlamak en temel sorumluluğumdur. Maalesef düzensiz çalışma alışkanlıklarım nedeniyle sorumluluklarımı aksattım.\n\nSizden ve tüm sınıf arkadaşlarımdan içtenlikle özür diliyorum. Hatamın tamamen farkındayım ve bugünden itibaren disiplinli bir şekilde çalışmalarıma odaklanacağıma söz veriyorum.\n\nSaygılarımla,\nBurak Demir\n11 Eylül 2026",
     "composition": "O Yazın Esintisi\n\nSıcak bir yaz ikindisinde güneş ışıkları çınar yapraklarının arasından süzülerek taş döşeli dar sokağa altın rengi lekeler serpiştiriyordu. Dallar arasında ağustos böcekleri durmaksızın ötüyor, ılık rüzgar ise yeni biçilmiş çim ve hanımeli kokularını beraberinde getiriyordu.\n\nÇocukluk hatıralarımdaki o yaz mevsimi hiç bitmeyecek kadar huzurlu ve uzundu. Anneannem avludaki bambu sallanan koltuğunda oturur, bir yandan elindeki yelpazeyi yavaşça sallar, bir yandan da eski masallar fısıldardı. Saçağın altındaki rüzgar çanı her esintide geçmişin tatlı bir yankısı gibi çınlardı. Yıllar geçti; fakat bugün bile kalabalık şehir sokaklarında yürürken esen ılık bir rüzgar, beni anında gün batımının kızıla boyadığı o sessiz avluya geri götürmeye yetiyor.",
     "english_notebook": "The Old Man and the Sea\n\nHe was an old man who fished alone in a skiff in the Gulf Stream and he had gone eighty-four days now without taking a fish. In the first forty days a boy had been with him. But after forty days without a fish the boy's parents had told him that the old man was now definitely and finally salao, which is the worst form of unlucky.\n\nEverything about him was old except his eyes and they were the same color as the sea and were cheerful and undefeated. \"Santiago,\" the boy said to him as they climbed the bank from where the skiff was hauled up. \"I could go with you again. We've made some money.\"",
@@ -495,5 +495,36 @@
     "keywords": "metinden el yazısına,el yazısı oluşturucu,ödev el yazısı,el yazısı mektup,el yazısı simülatörü",
     "siteName": "Metinden El Yazısına",
     "ogLocale": "tr_TR"
+  },
+  "studio": {
+    "brandShort": "El Yazısı",
+    "look_notes": "Notlar",
+    "look_composition": "Kareli",
+    "look_photo_realism": "Fotoğraf",
+    "look_vintage_letter": "Mektup",
+    "customize": "Özelleştir",
+    "downloadPng": "PNG İndir",
+    "downloadPdf": "PDF Dışa Aktar",
+    "sampleCue": "Örnek metin · Değiştirmek için yapıştırın veya yazın",
+    "importShort": "İçe Aktar",
+    "clearedNotice": "Metin temizlendi",
+    "undo": "Geri Al",
+    "shuffleShort": "Yenile",
+    "tabHandwritingShort": "Yazı",
+    "tabPaperShort": "Kağıt",
+    "resetStyle": "Stili sıfırla",
+    "personaShort": "Yazım stili",
+    "persona_disciplined": "Düzenli",
+    "persona_casual_notes": "Günlük",
+    "persona_hurried_rush": "Hızlı",
+    "persona_standard_homework": "Standart",
+    "manageFonts": "Yönet",
+    "masterRealism": "Doğallık",
+    "finePhysics": "Fizik ve sapma ince ayarı",
+    "texShort_clean": "Temiz",
+    "texShort_photo": "Fotoğraf",
+    "texShort_creased": "Kırışık",
+    "texShort_vintage": "Vintage",
+    "marginsShort": "Kenar boşlukları"
   }
 }

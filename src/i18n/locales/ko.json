@@ -482,7 +482,7 @@
     }
   },
   "samples": {
-    "notes": "대학 물리학 실험 보고서: 광전효과와 플랑크 상수 측정\n\n1. 실험 목적\n1. 광전효과의 기본 법칙을 관찰하고 아인슈타인의 광전방정식을 검증한다.\n2. 다양한 진동수의 빛을 쪼여줄 때의 저지전압을 측정하여 플랑크 상수 h를 계산한다.\n\n2. 실험 원리\n광전효과란 빛이 금속 표면에 입사할 때 금속 내부의 전자가 광자의 에너지를 흡수하여 표면 밖으로 튀어나오는 물리 현상이다. 아인슈타인은 광양자 가설을 통해 광자의 에너지를 E = hν로 정의했다. 일함수가 W0인 광전관 음극에 빛이 입사할 때 광전자의 최대 초기 운동에너지는 다음 식을 따른다:\nEk = hν - W0 = eUc\n\n3. 데이터 기록 및 분석\n다섯 가지 단색광 파장(365nm, 405nm, 436nm, 546nm, 577nm)에서 저지전압을 측정했다. 선형 회귀 분석을 통해 기울기 k = h/e를 구한 결과, 플랑크 상수는 6.58 × 10^-34 J·s로 측정되었으며 상대오차는 약 0.75%로 이론적 예측과 잘 부합했다.\n\n보고서 제출자: 이화\n2026년 9월 11일",
+    "notes": "물리 실험 기록\n\n입사광의 진동수를 바꾸어 저지 전압을 측정하고 선형 회귀로 플랑크 상수를 구했다. 결과는 광전 효과 방정식과 잘 일치했다.\n\n이화\n2026년 9월 11일",
     "reflection": "선생님께:\n\n선생님 안녕하십니까. 오늘 저는 깊은 반성과 뉘우침의 마음으로 이 반성문을 올립니다.\n최근 수업 태도와 과제 제출에 소홀했던 점에 대해 스스로를 깊이 되돌아보았습니다. 학생으로서 정해진 시간에 성실히 임하고, 수업에 집중하며 스스로 성실하게 과제를 수행하는 것은 가장 기본적인 도리입니다. 그러나 최근 해이해진 마음과 불규칙한 생활로 인하여 학습 태도가 흐트러졌고, 학급 분위기에도 좋지 않은 영향을 끼쳤습니다.\n\n선생님과 친구들에게 진심으로 고개 숙여 사과드립니다. 저의 부족함을 가슴 깊이 깨달았습니다. 앞으로는 흐트러진 태도를 바로잡고 성실하게 학업에 전념하겠습니다.\n\n지켜봐 주시기를 부탁드립니다.\n\n반성하는 사람: 장우\n2026년 9월 11일",
     "composition": "그해 한여름의 바람\n\n어느 여름날 오후, 나뭇잎 사이로 부서져 내린 햇살이 돌담길 위에 금빛 조각처럼 흩뿌려지고 있었다. 매미는 나뭇가지 위에서 쉼 없이 울어댔고, 공기 속에는 싱그러운 풀내음과 치자꽃 향기가 은은하게 번졌다.\n\n기억 속의 그 여름은 언제나 끝없이 길고 고요했다. 할머니는 마당 평상에 앉아 부채를 부치시며 옛날이야기를 조용조용 들려주셨다. 처마 끝 풍경이 딸랑일 때마다 그 소리는 아득한 시간의 문을 두드리는 듯했다. 세월은 쏜살같이 흘러 이제는 번화한 도심을 걸어가지만, 가끔 미지근한 바람이 불어올 때면 평화롭던 마당과 따스했던 저녁노을이 문득 떠오른다.",
     "english_notebook": "The Old Man and the Sea\n\nHe was an old man who fished alone in a skiff in the Gulf Stream and he had gone eighty-four days now without taking a fish. In the first forty days a boy had been with him. But after forty days without a fish the boy's parents had told him that the old man was now definitely and finally salao, which is the worst form of unlucky.\n\nEverything about him was old except his eyes and they were the same color as the sea and were cheerful and undefeated. \"Santiago,\" the boy said to him as they climbed the bank from where the skiff was hauled up. \"I could go with you again. We've made some money.\"",
@@ -495,5 +495,36 @@
     "keywords": "손글씨 변환기,텍스트 손글씨,폰트 손글씨,손글씨 문서,손글씨 과제,반성문 손글씨,원고지 손글씨,손글씨 생성기",
     "siteName": "손글씨 문서 생성기",
     "ogLocale": "ko_KR"
+  },
+  "studio": {
+    "brandShort": "손글씨 원고",
+    "look_notes": "노트",
+    "look_composition": "원고지",
+    "look_photo_realism": "촬영본",
+    "look_vintage_letter": "편지지",
+    "customize": "세부 조정",
+    "downloadPng": "PNG 저장",
+    "downloadPdf": "PDF 내보내기",
+    "sampleCue": "예시 글 · 바로 붙여넣거나 입력해 교체하세요",
+    "importShort": "가져오기",
+    "clearedNotice": "본문을 지웠습니다",
+    "undo": "실행 취소",
+    "shuffleShort": "필체 섞기",
+    "tabHandwritingShort": "필체",
+    "tabPaperShort": "용지",
+    "resetStyle": "현재 스타일 초기화",
+    "personaShort": "필기 스타일",
+    "persona_disciplined": "단정",
+    "persona_casual_notes": "일상",
+    "persona_hurried_rush": "속기",
+    "persona_standard_homework": "표준",
+    "manageFonts": "글꼴 관리",
+    "masterRealism": "자연스러움",
+    "finePhysics": "물리 및 흔들림 세부 조정",
+    "texShort_clean": "깨끗함",
+    "texShort_photo": "촬영",
+    "texShort_creased": "접힘",
+    "texShort_vintage": "빈티지",
+    "marginsShort": "여백 조정"
   }
 }

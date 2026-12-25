@@ -4,20 +4,20 @@ import { useTranslation } from 'react-i18next';
 import {
   Plus,
   Minus,
-  Maximize2, 
-  ChevronDown,
-  ChevronLeft, 
-  ChevronRight, 
-  Download, 
+  Maximize2,
+  ChevronLeft,
+  ChevronRight,
   Loader2,
-  SlidersHorizontal,
   PenLine,
   Eraser,
-  Trash2
+  Trash2,
+  Dice5,
+  SlidersHorizontal,
 } from 'lucide-react';
 import type { PaperConfig, HandwritingConfig, PageLayout, DoodleStroke, DoodlePoint } from '../engine/types';
 import { renderHandwritingPageToCanvas, drawMarginGuides } from '../engine/paper';
 import { drawDoodles, eraseStrokesAt } from '../engine/doodle';
+import { QUICK_LOOK_IDS } from '../engine/presets';
 
 interface PreviewPanelProps {
   currentPage: PageLayout | null;
@@ -28,12 +28,17 @@ interface PreviewPanelProps {
   paper: PaperConfig;
   handwriting: HandwritingConfig;
   customImage: HTMLImageElement | null;
-  onExportCurrentPage: (format: 'png' | 'jpeg') => void;
   isExporting: boolean;
   exportProgress?: { current: number; total: number };
-  /** 当前页手绘笔画（纸张坐标系） */
   doodles: DoodleStroke[];
   onDoodlesChange: (strokes: DoodleStroke[]) => void;
+  onShuffleSeed: () => void;
+  showMarginGuides: boolean;
+  isDraggingMargins: boolean;
+  activePresetId: string;
+  onSelectLook: (presetId: string) => void;
+  onToggleInspector: () => void;
+  isInspectorOpen: boolean;
 }
 
 export const PreviewPanel: React.FC<PreviewPanelProps> = ({
@@ -45,43 +50,30 @@ export const PreviewPanel: React.FC<PreviewPanelProps> = ({
   paper,
   handwriting,
   customImage,
-  onExportCurrentPage,
   isExporting,
   exportProgress,
   doodles,
   onDoodlesChange,
+  onShuffleSeed,
+  showMarginGuides,
+  isDraggingMargins,
+  activePresetId,
+  onSelectLook,
+  onToggleInspector,
+  isInspectorOpen,
 }) => {
   const { t } = useTranslation();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
-  const [zoom, setZoom] = useState(0.58); // default comfortable preview zoom
-  const [showMarginGuides, setShowMarginGuides] = useState(false);
-  const [showMoreTools, setShowMoreTools] = useState(false);
-  const moreToolsRef = useRef<HTMLDivElement>(null);
-  const toolsButtonRef = useRef<HTMLButtonElement>(null);
+  const [zoom, setZoom] = useState(0.5);
+  const [showZoomMenu, setShowZoomMenu] = useState(false);
+  const [showPageStrip, setShowPageStrip] = useState(false);
+  const zoomWrapRef = useRef<HTMLDivElement>(null);
+  const thumbnailStripRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    if (!showMoreTools) return;
-    const dismissOutside = (event: PointerEvent) => {
-      if (!moreToolsRef.current?.contains(event.target as Node)) setShowMoreTools(false);
-    };
-    document.addEventListener('pointerdown', dismissOutside);
-    return () => document.removeEventListener('pointerdown', dismissOutside);
-  }, [showMoreTools]);
-
-  const closeMoreTools = () => {
-    if (!showMoreTools) return;
-    setShowMoreTools(false);
-    toolsButtonRef.current?.focus();
-  };
-
-  // 预览位图按设备像素比超采样，高分屏放大不糊。封顶 2 控制位图内存
-  // （A4 1200×1697 ×2 每层约 32MB，预览层与手绘层各一张）。导出分辨率仍由画质档位决定，与此无关。
   const previewDpr = useRef(Math.min(2, Math.max(1, window.devicePixelRatio || 1))).current;
 
-  // 手绘层
   const doodleCanvasRef = useRef<HTMLCanvasElement>(null);
-  const thumbnailStripRef = useRef<HTMLDivElement>(null);
   const [doodleMode, setDoodleMode] = useState<'off' | 'pen' | 'eraser'>('off');
   const activeStrokeRef = useRef<DoodleStroke | null>(null);
   const drawingRef = useRef(false);
@@ -89,12 +81,36 @@ export const PreviewPanel: React.FC<PreviewPanelProps> = ({
   const doodlesRef = useRef(doodles);
   doodlesRef.current = doodles;
 
+  const guidesVisible = showMarginGuides || isDraggingMargins;
+
   useLayoutEffect(() => {
     drawingRef.current = false;
     activeStrokeRef.current = null;
   }, [documentRevision]);
 
-  // 手绘线宽写进笔画数据、导出时复用同一份；橡皮半径只在预览端做删除命中测试
+  useEffect(() => {
+    if (doodles.length === 0 && doodleMode === 'eraser') {
+      setDoodleMode('off');
+    }
+  }, [doodles.length, doodleMode]);
+
+  useEffect(() => {
+    if (!showZoomMenu) return;
+    const dismiss = (event: PointerEvent) => {
+      if (!zoomWrapRef.current?.contains(event.target as Node)) {
+        setShowZoomMenu(false);
+      }
+    };
+    document.addEventListener('pointerdown', dismiss);
+    return () => document.removeEventListener('pointerdown', dismiss);
+  }, [showZoomMenu]);
+
+  useEffect(() => {
+    if (totalPages <= 1 && showPageStrip) {
+      setShowPageStrip(false);
+    }
+  }, [totalPages, showPageStrip]);
+
   const DOODLE_WIDTH = 2.6;
   const ERASER_RADIUS = Math.max(10, paper.width * 0.018);
 
@@ -114,7 +130,6 @@ export const PreviewPanel: React.FC<PreviewPanelProps> = ({
     ctx.restore();
   };
 
-  // 已提交笔画、切页或纸张尺寸变化时重绘
   useEffect(() => {
     redrawDoodles(activeStrokeRef.current);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -158,7 +173,6 @@ export const PreviewPanel: React.FC<PreviewPanelProps> = ({
     const stroke = activeStrokeRef.current;
     if (!stroke) return;
     const last = stroke.points[stroke.points.length - 1];
-    // 纸张坐标下距离 <1px 的采样点丢弃，避免点数爆炸
     if (Math.hypot(p.x - last.x, p.y - last.y) < 1) return;
     stroke.points.push(p);
     redrawDoodles(stroke);
@@ -173,7 +187,6 @@ export const PreviewPanel: React.FC<PreviewPanelProps> = ({
     activeStrokeRef.current = null;
   };
 
-  // Render canvas whenever current page, paper, handwriting, background image, or guides change
   useEffect(() => {
     let active = true;
     const render = () => {
@@ -187,10 +200,7 @@ export const PreviewPanel: React.FC<PreviewPanelProps> = ({
         customImage
       );
 
-      // Draw subtle margin boundary guide lines if enabled.
-      // 渲染函数返回前会 restore 到恒等变换，所以这里要自己再套一次 dpr 缩放，
-      // 否则辅助线会落在未缩放的像素坐标系里、缩在左上角。
-      if (showMarginGuides) {
+      if (guidesVisible) {
         const ctx = canvasRef.current.getContext('2d');
         if (ctx) {
           ctx.save();
@@ -203,8 +213,6 @@ export const PreviewPanel: React.FC<PreviewPanelProps> = ({
 
     render();
 
-    // Drawing can start a font load. Only schedule a second draw if a load
-    // is actually pending after the first one.
     if (document.fonts?.status === 'loading') {
       void document.fonts.ready.then(render);
     }
@@ -212,9 +220,7 @@ export const PreviewPanel: React.FC<PreviewPanelProps> = ({
     return () => {
       active = false;
     };
-    // previewDpr 是挂载时读一次的常量（useRef().current），列进依赖只为满足 exhaustive-deps，
-    // 实际永不变化、不会引起重渲染。
-  }, [currentPage, paper, handwriting, customImage, showMarginGuides, previewDpr]);
+  }, [currentPage, paper, handwriting, customImage, guidesVisible, previewDpr]);
 
   const handleAutoFit = useCallback(() => {
     const container = containerRef.current;
@@ -230,13 +236,11 @@ export const PreviewPanel: React.FC<PreviewPanelProps> = ({
     const container = containerRef.current;
     if (!container) return;
     handleAutoFit();
-    // The preview can resize when the mobile view or page strip changes without a window resize.
     const observer = new ResizeObserver(handleAutoFit);
     observer.observe(container, { box: 'border-box' });
     return () => observer.disconnect();
   }, [handleAutoFit]);
 
-  // 页码多时缩略图条会横向滚动；用上一页/下一页切页后，让当前页始终留在可视区。
   useEffect(() => {
     const strip = thumbnailStripRef.current;
     if (!strip) return;
@@ -250,114 +254,64 @@ export const PreviewPanel: React.FC<PreviewPanelProps> = ({
       (strip.clientWidth - activeRect.width) / 2;
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     strip.scrollTo({ left: centered, behavior: reduceMotion ? 'auto' : 'smooth' });
-  }, [currentPageIndex, totalPages]);
+  }, [currentPageIndex, totalPages, showPageStrip]);
 
-  const handleZoomIn = () => setZoom(prev => Math.min(1.5, Math.round((prev + 0.1) * 100) / 100));
-  const handleZoomOut = () => setZoom(prev => Math.max(0.01, Math.round((prev - 0.1) * 100) / 100));
+  const handleZoomIn = () => setZoom((prev) => Math.min(1.5, Math.round((prev + 0.1) * 100) / 100));
+  const handleZoomOut = () => setZoom((prev) => Math.max(0.15, Math.round((prev - 0.1) * 100) / 100));
+
+  const showDoodleExtras = doodleMode !== 'off' || doodles.length > 0;
 
   return (
     <main className="preview-viewport">
-      {/* Top Preview Toolbar */}
-      <div className="preview-toolbar">
-        <h2>{t('preview.title')}</h2>
-        <div className="preview-tools">
-          <div className="tool-set zoom-tools">
-            <button className="btn btn-secondary btn-sm" onClick={handleZoomOut} disabled={zoom <= 0.01} title={t('preview.zoomOut')}>
-              <Minus size={16} aria-hidden="true" />
-            </button>
-            <span className="preview-zoom">{Math.round(zoom * 100)}%</span>
-            <button className="btn btn-secondary btn-sm" onClick={handleZoomIn} disabled={zoom >= 1.5} title={t('preview.zoomIn')}>
-              <Plus size={16} aria-hidden="true" />
-            </button>
-          </div>
-          <button className="btn btn-secondary btn-sm preview-fit" onClick={handleAutoFit} title={t('preview.resetZoom')}>
-            <Maximize2 size={14} aria-hidden="true" />
-            <span>{t('preview.fitPage')}</span>
-          </button>
-          <button
-            className={`btn btn-sm ${doodleMode === 'pen' ? 'btn-primary' : 'btn-secondary'}`}
-            aria-label={t('preview.doodlePen')}
-            aria-pressed={doodleMode === 'pen'}
-            onClick={() => setDoodleMode(m => (m === 'pen' ? 'off' : 'pen'))}
-            title={t('preview.doodlePen')}
-          >
-            <PenLine size={14} aria-hidden="true" />
-            <span>{t('preview.pen')}</span>
-          </button>
-          <div
-            className="preview-more"
-            ref={moreToolsRef}
-            onKeyDown={event => {
-              if (event.key === 'Escape') closeMoreTools();
-            }}
-          >
-            <button
-              type="button"
-              ref={toolsButtonRef}
-              className={`btn btn-sm preview-more-toggle ${doodleMode === 'eraser' ? 'btn-primary' : 'btn-secondary'}`}
-              aria-expanded={showMoreTools}
-              aria-controls="preview-more-tools"
-              onClick={() => setShowMoreTools(open => !open)}
-            >
-              <span>{t(doodleMode === 'eraser' ? 'preview.eraser' : 'preview.tools')}</span>
-              <ChevronDown size={13} aria-hidden="true" />
-            </button>
-            <div id="preview-more-tools" className="tool-set preview-more-tools" data-open={showMoreTools}>
+      {/* Narrow-screen quick style bar (hidden on desktop where top header owns it) */}
+      <div className="mobile-looks-bar" role="region" aria-label={t('header.presets')}>
+        <div className="mobile-looks-scroll">
+          {QUICK_LOOK_IDS.map((id) => {
+            const isActive = activePresetId === id;
+            return (
               <button
-                className={`btn btn-sm ${doodleMode === 'eraser' ? 'btn-primary' : 'btn-secondary'}`}
-                aria-label={t('preview.doodleEraser')}
-                aria-pressed={doodleMode === 'eraser'}
-                onClick={() => {
-                  setDoodleMode(m => (m === 'eraser' ? 'off' : 'eraser'));
-                  closeMoreTools();
-                }}
-                disabled={doodles.length === 0 && doodleMode !== 'eraser'}
-                title={t('preview.doodleEraser')}
+                key={id}
+                type="button"
+                className={`look-pill ${isActive ? 'active' : ''}`}
+                aria-pressed={isActive}
+                onClick={() => onSelectLook(id)}
               >
-                <Eraser size={14} aria-hidden="true" />
-                <span>{t('preview.eraser')}</span>
+                {t(`studio.look_${id}`)}
               </button>
-              <button
-                className="btn btn-secondary btn-sm"
-                onClick={() => {
-                  onDoodlesChange([]);
-                  setDoodleMode(m => m === 'eraser' ? 'off' : m);
-                  closeMoreTools();
-                }}
-                disabled={doodles.length === 0}
-                title={t('preview.doodleClear')}
-              >
-                <Trash2 size={14} aria-hidden="true" />
-                <span>{t('preview.doodleClear')}</span>
-              </button>
-              <button
-                className={`btn btn-sm ${showMarginGuides ? 'btn-primary' : 'btn-secondary'}`}
-                aria-label={t('preview.marginGuides')}
-                aria-pressed={showMarginGuides}
-                onClick={() => {
-                  setShowMarginGuides(!showMarginGuides);
-                  closeMoreTools();
-                }}
-                title={t('preview.marginGuidesTitle')}
-              >
-                <SlidersHorizontal size={14} aria-hidden="true" />
-                <span>{t('preview.marginGuides')}</span>
-              </button>
-            </div>
-          </div>
+            );
+          })}
         </div>
+        <button
+          type="button"
+          className={`btn btn-secondary btn-sm mobile-customize-btn ${isInspectorOpen ? 'active' : ''}`}
+          aria-expanded={isInspectorOpen}
+          aria-controls="inspector-drawer"
+          onClick={onToggleInspector}
+        >
+          <SlidersHorizontal size={13} aria-hidden="true" />
+          <span>{t('studio.customize')}</span>
+        </button>
       </div>
 
-      {/* Drawings are session-only, so leave the reminder visible while they can be lost. */}
-      {(doodleMode !== 'off' || doodles.length > 0) && (
+      {/* Drawings are session-only, so show reminder only while drawing or marks exist */}
+      {showDoodleExtras && (
         <div className="doodle-session-hint" role="note">
           {t('preview.doodleSessionHint')}
         </div>
       )}
 
-      {/* Main Canvas Viewport */}
-      <div className="preview-canvas-container" ref={containerRef}>
-        <div 
+      {/* Full-height quiet desk canvas */}
+      <div
+        className="preview-canvas-container"
+        ref={containerRef}
+        onWheel={(e) => {
+          if (!e.ctrlKey && !e.metaKey) return;
+          e.preventDefault();
+          if (e.deltaY < 0) handleZoomIn();
+          else handleZoomOut();
+        }}
+      >
+        <div
           className="paper-canvas-wrapper"
           style={{
             width: paper.width * zoom,
@@ -370,7 +324,6 @@ export const PreviewPanel: React.FC<PreviewPanelProps> = ({
             width={paper.width}
             height={paper.height}
           />
-          {/* 手绘批注层：覆盖在纸面上方，坐标系与纸张一致 */}
           <canvas
             ref={doodleCanvasRef}
             className="doodle-canvas"
@@ -387,88 +340,182 @@ export const PreviewPanel: React.FC<PreviewPanelProps> = ({
         </div>
       </div>
 
-      {/* Bottom Thumbnail Strip for Multi-page Navigation */}
-      {totalPages > 1 && (
-        <div className="thumbnail-strip" ref={thumbnailStripRef}>
+      {/* Expandable page jump strip (only when multi-page & toggled) */}
+      {totalPages > 1 && showPageStrip && (
+        <div className="floating-page-strip" ref={thumbnailStripRef}>
           {Array.from({ length: totalPages }).map((_, index) => (
-            <div 
-              key={index} 
+            <button
+              key={index}
+              type="button"
               className={`thumb-item ${currentPageIndex === index ? 'active' : ''}`}
-              role="button"
-              tabIndex={0}
               aria-current={currentPageIndex === index ? 'page' : undefined}
               onClick={() => onPageChange(index)}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                  e.preventDefault();
-                  onPageChange(index);
-                }
-              }}
               title={t('preview.gotoPage', { page: index + 1 })}
             >
-              <span>{index + 1}</span>
-            </div>
+              {index + 1}
+            </button>
           ))}
         </div>
       )}
 
-      <div className="preview-footer">
-        <div className="preview-pagination">
-          <button
-            className="btn btn-secondary btn-sm"
-            onClick={() => onPageChange(Math.max(0, currentPageIndex - 1))}
-            disabled={currentPageIndex <= 0}
-            title={t('preview.prevPage')}
-          >
-            <ChevronLeft size={14} />
-          </button>
-
-          <span aria-live="polite">
-            {t('preview.pageIndicator', { current: currentPageIndex + 1, total: totalPages || 1 })}
-          </span>
-
-          <button
-            className="btn btn-secondary btn-sm"
-            onClick={() => onPageChange(Math.min(totalPages - 1, currentPageIndex + 1))}
-            disabled={currentPageIndex >= totalPages - 1}
-            title={t('preview.nextPage')}
-          >
-            <ChevronRight size={14} />
-          </button>
-        </div>
+      {/* Minimal translucent floating desk dock: zero disabled dead buttons on 1-page resting state */}
+      <div className="desk-dock" role="toolbar" aria-label={t('preview.tools')}>
+        {totalPages > 1 && (
+          <div className="dock-group dock-pagination">
+            <button
+              type="button"
+              className="dock-btn"
+              onClick={() => onPageChange(Math.max(0, currentPageIndex - 1))}
+              disabled={currentPageIndex <= 0}
+              aria-label={t('preview.prevPage')}
+              title={t('preview.prevPage')}
+            >
+              <ChevronLeft size={14} aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              className="dock-page-btn"
+              aria-live="polite"
+              aria-expanded={showPageStrip}
+              onClick={() => setShowPageStrip((open) => !open)}
+              title={t('preview.pageIndicator', { current: currentPageIndex + 1, total: totalPages })}
+            >
+              {t('preview.pageIndicator', { current: currentPageIndex + 1, total: totalPages })}
+            </button>
+            <button
+              type="button"
+              className="dock-btn"
+              onClick={() => onPageChange(Math.min(totalPages - 1, currentPageIndex + 1))}
+              disabled={currentPageIndex >= totalPages - 1}
+              aria-label={t('preview.nextPage')}
+              title={t('preview.nextPage')}
+            >
+              <ChevronRight size={14} aria-hidden="true" />
+            </button>
+          </div>
+        )}
 
         <button
-          className="btn btn-secondary btn-sm"
-          onClick={() => onExportCurrentPage('png')}
-          disabled={isExporting}
-          title={isExporting ? t('preview.exporting') : t('preview.savePage')}
-          aria-label={isExporting ? t('preview.exporting') : t('preview.savePage')}
+          type="button"
+          className="dock-btn dock-btn-label"
+          onClick={onShuffleSeed}
+          title={t('header.shuffleTitle')}
+          aria-label={t('header.shuffle')}
         >
-          <Download size={13} />
-          <span className="preview-save-format">{isExporting ? t('preview.exporting') : 'PNG'}</span>
-          <span className="preview-save-label">{isExporting ? t('preview.exporting') : `${t('preview.savePage')} (PNG)`}</span>
+          <Dice5 size={14} aria-hidden="true" />
+          <span>{t('studio.shuffleShort')}</span>
         </button>
+
+        <button
+          type="button"
+          className={`dock-btn dock-btn-label ${doodleMode === 'pen' ? 'active' : ''}`}
+          aria-label={t('preview.doodlePen')}
+          aria-pressed={doodleMode === 'pen'}
+          onClick={() => setDoodleMode((m) => (m === 'pen' ? 'off' : 'pen'))}
+          title={t('preview.doodlePen')}
+        >
+          <PenLine size={14} aria-hidden="true" />
+          <span>{t('preview.pen')}</span>
+        </button>
+
+        {/* Eraser & Clear appear dynamically ONLY when pen is active or strokes exist */}
+        {showDoodleExtras && doodles.length > 0 && (
+          <>
+            <button
+              type="button"
+              className={`dock-btn ${doodleMode === 'eraser' ? 'active' : ''}`}
+              aria-label={t('preview.doodleEraser')}
+              aria-pressed={doodleMode === 'eraser'}
+              onClick={() => setDoodleMode((m) => (m === 'eraser' ? 'off' : 'eraser'))}
+              title={t('preview.doodleEraser')}
+            >
+              <Eraser size={14} aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              className="dock-btn"
+              aria-label={t('preview.doodleClear')}
+              onClick={() => {
+                onDoodlesChange([]);
+                if (doodleMode === 'eraser') setDoodleMode('off');
+              }}
+              title={t('preview.doodleClear')}
+            >
+              <Trash2 size={14} aria-hidden="true" />
+            </button>
+          </>
+        )}
+
+        <div
+          className="dock-zoom-wrap"
+          ref={zoomWrapRef}
+          onKeyDown={(e) => {
+            if (e.key === 'Escape') setShowZoomMenu(false);
+          }}
+        >
+          <button
+            type="button"
+            className="dock-btn dock-zoom-trigger"
+            aria-expanded={showZoomMenu}
+            aria-label={t('preview.resetZoom')}
+            onClick={() => setShowZoomMenu((open) => !open)}
+            title={t('preview.resetZoom')}
+          >
+            {Math.round(zoom * 100)}%
+          </button>
+
+          {showZoomMenu && (
+            <div className="zoom-popover" role="group" aria-label={t('preview.resetZoom')}>
+              <button
+                type="button"
+                className="dock-btn"
+                onClick={handleZoomOut}
+                disabled={zoom <= 0.15}
+                aria-label={t('preview.zoomOut')}
+                title={t('preview.zoomOut')}
+              >
+                <Minus size={14} aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                className="dock-btn dock-btn-label"
+                onClick={() => {
+                  handleAutoFit();
+                  setShowZoomMenu(false);
+                }}
+                title={t('preview.resetZoom')}
+              >
+                <Maximize2 size={13} aria-hidden="true" />
+                <span>{t('preview.fitPage')}</span>
+              </button>
+              <button
+                type="button"
+                className="dock-btn"
+                onClick={handleZoomIn}
+                disabled={zoom >= 1.5}
+                aria-label={t('preview.zoomIn')}
+                title={t('preview.zoomIn')}
+              >
+                <Plus size={14} aria-hidden="true" />
+              </button>
+            </div>
+          )}
+        </div>
       </div>
 
       {/* Exporting Progress Overlay */}
       {isExporting && exportProgress && createPortal(
         <div className="modal-backdrop">
-          <div className="modal-card" style={{ width: '380px', padding: '24px', alignItems: 'center', textAlign: 'center', gap: '16px' }}>
-            <Loader2 size={36} className="animate-spin" color="var(--primary)" />
+          <div className="modal-card progress-modal">
+            <Loader2 size={34} className="animate-spin" color="var(--primary)" />
             <div>
-              <h4 style={{ fontSize: '16px', color: 'var(--text-main)', marginBottom: '6px' }}>{t('preview.generatingTitle')}</h4>
-              <p style={{ fontSize: '13px', color: 'var(--text-muted)' }}>
-                {t('preview.progress', { current: exportProgress.current, total: exportProgress.total })}
-              </p>
+              <h4>{t('preview.generatingTitle')}</h4>
+              <p>{t('preview.progress', { current: exportProgress.current, total: exportProgress.total })}</p>
             </div>
-            <div style={{ width: '100%', height: '6px', background: 'var(--border-color)', borderRadius: '3px', overflow: 'hidden' }}>
-              <div 
-                style={{ 
-                  width: `${(exportProgress.current / exportProgress.total) * 100}%`, 
-                  height: '100%', 
-                  background: 'var(--primary)',
-                  transition: 'width 0.2s ease'
-                }} 
+            <div className="progress-track">
+              <div
+                className="progress-fill"
+                style={{ width: `${(exportProgress.current / exportProgress.total) * 100}%` }}
               />
             </div>
           </div>

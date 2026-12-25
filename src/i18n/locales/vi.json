@@ -482,7 +482,7 @@
     }
   },
   "samples": {
-    "notes": "Báo Cáo Thí Nghiệm Vật Lý: Hiệu Ứng Quang Điện và Xác Định Hằng Số Planck\n\n1. Mục đích thí nghiệm\n1. Quan sát các quy luật cơ bản của hiệu ứng quang điện và kiểm chứng phương trình Einstein.\n2. Đo hiệu điện thế hãm dưới các tần số ánh sáng khác nhau và tính hằng số Planck h.\n\n2. Cơ sở lý thuyết\nHiệu ứng quang điện là hiện tượng các electron bị bật ra khỏi bề mặt kim loại khi bị chiếu sáng bởi các photon. Einstein đã đề xuất thuyết lượng tử ánh sáng, trong đó mỗi photon mang năng lượng E = hν. Khi chiếu vào quang catot có công thoát W0, động năng ban đầu cực đại của quang electron tuân theo phương trình:\nEk = hν − W0 = eUc\n\n3. Thu thập và xử lý số liệu\nĐo hiệu điện thế hãm ở năm bước sóng đơn sắc (365 nm, 405 nm, 436 nm, 546 nm và 577 nm). Khớp tuyến tính cho độ dốc k = h/e, từ đó tính được hằng số Planck là 6,58 × 10^-34 J·s với sai số tương đối khoảng 0,75%. Kết quả hoàn toàn phù hợp với lý thuyết.\n\nSinh viên thực hiện: Nguyễn Văn An\nNgày 11 tháng 9 năm 2026",
+    "notes": "Ghi chép thí nghiệm vật lý\n\nĐo điện áp hãm ở năm bước sóng và khớp tuyến tính để tính hằng số Planck. Kết quả khớp tốt với phương trình Einstein.\n\nLý Hoa\n11 tháng 9, 2026",
     "reflection": "Kính gửi Cô giáo chủ nhiệm,\n\nEm viết bức thư này với sự ân hận chân thành và mong muốn nhìn nhận lại bản thân sau những thiếu sót vừa qua.\n\nEm đã suy nghĩ rất nhiều về những lần đi học muộn, chưa tập trung nghe giảng và nộp bài tập trễ hạn gần đây. Là một học sinh, việc đi học đúng giờ, chăm chú lắng nghe và hoàn thành đầy đủ bài tập là trách nhiệm cơ bản của em. Tuy nhiên, vì thiếu tính kỷ luật và sắp xếp thời gian chưa hợp lý, việc học của em đã bị sa sút.\n\nEm xin gửi lời xin lỗi chân thành nhất đến Cô và cả lớp. Em đã nhận thức sâu sắc lỗi lầm của mình và xin hứa sẽ chấn chỉnh thái độ, rèn luyện tính tự giác và chăm chỉ hơn kể từ ngày hôm nay.\n\nKính thư,\nTrần Minh Đức\nNgày 11 tháng 9 năm 2026",
     "composition": "Cơn Gió Mùa Hè Năm Ấy\n\nMột buổi chiều mùa hạ, ánh nắng dịu dàng xuyên qua những tán lá bàng xanh mướt, rải những đốm vàng lấp lánh trên con ngõ nhỏ lát đá xanh. Trên cành cây, tiếng ve ngân vang râm ran không ngớt hòa cùng làn gió thoang thoảng hương cỏ mật và hoa dành dành thơm ngát.\n\nMùa hè trong ký ức tuổi thơ luôn dài bất tận và bình yên đến lạ. Bà thường ngồi trên chiếc ghế đu mây ngoài hiên nhà, tay phe phẩy chiếc quạt nan và khe khẽ kể những câu chuyện cổ tích ngày xưa. Dưới mái hiên, chiếc chuông gió khẽ ngân vang theo từng cơn gió như tiếng vọng dịu dàng của thời gian. Năm tháng trôi qua; dẫu giờ đây bước đi trên những con phố nhộn nhịp nơi đô thị, một làn gió ấm thoảng qua vẫn đủ sức đưa tôi trở về khoảng sân nhà bình yên ngập tràn ánh hoàng hôn năm nào.",
     "english_notebook": "The Old Man and the Sea\n\nHe was an old man who fished alone in a skiff in the Gulf Stream and he had gone eighty-four days now without taking a fish. In the first forty days a boy had been with him. But after forty days without a fish the boy's parents had told him that the old man was now definitely and finally salao, which is the worst form of unlucky.\n\nEverything about him was old except his eyes and they were the same color as the sea and were cheerful and undefeated. \"Santiago,\" the boy said to him as they climbed the bank from where the skiff was hauled up. \"I could go with you again. We've made some money.\"",
@@ -495,5 +495,36 @@
     "keywords": "chuyển văn bản thành chữ viết tay,tạo chữ viết tay,bài tập viết tay,thư viết tay,phần mềm viết tay",
     "siteName": "Chuyển Văn Bản Thành Chữ Viết Tay",
     "ogLocale": "vi_VN"
+  },
+  "studio": {
+    "brandShort": "Chữ viết tay",
+    "look_notes": "Ghi chú",
+    "look_composition": "Ô ly",
+    "look_photo_realism": "Chụp thật",
+    "look_vintage_letter": "Thư tay",
+    "customize": "Tùy chỉnh",
+    "downloadPng": "Tải PNG",
+    "downloadPdf": "Xuất PDF",
+    "sampleCue": "Văn bản mẫu · Dán hoặc nhập để thay thế",
+    "importShort": "Nhập",
+    "clearedNotice": "Đã xóa nội dung",
+    "undo": "Hoàn tác",
+    "shuffleShort": "Đổi nét",
+    "tabHandwritingShort": "Nét chữ",
+    "tabPaperShort": "Giấy",
+    "resetStyle": "Đặt lại kiểu mặc định",
+    "personaShort": "Phong cách viết",
+    "persona_disciplined": "Ngay ngắn",
+    "persona_casual_notes": "Tự nhiên",
+    "persona_hurried_rush": "Viết nhanh",
+    "persona_standard_homework": "Tiêu chuẩn",
+    "manageFonts": "Quản lý",
+    "masterRealism": "Độ tự nhiên",
+    "finePhysics": "Tinh chỉnh vật lý & độ lệch",
+    "texShort_clean": "Sạch",
+    "texShort_photo": "Ảnh chụp",
+    "texShort_creased": "Nếp gấp",
+    "texShort_vintage": "Cổ điển",
+    "marginsShort": "Căn lề"
   }
 }

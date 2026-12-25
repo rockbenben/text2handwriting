@@ -482,7 +482,7 @@
     }
   },
   "samples": {
-    "notes": "大学物理实验报告：光电效应与普朗克常数测定\n\n一、实验目的\n1. 观察光电效应的基本规律，验证爱因斯坦光电效应方程。\n2. 测量不同频率光照射下的截止电压，计算普朗克常数 h。\n\n二、实验原理\n光电效应是指光线照射在金属表面时，金属内部电子吸收光子能量逸出金属表面的物理现象。爱因斯坦提出光量子假说，光子的能量为 E = hν。当入射光照射在光电管阴极时，逸出功为 W0，光电子的最大初动能遵循方程：\nEk = hν - W0 = eUc\n\n三、数据记录与分析\n实验测量了五种不同单色光波长（365nm、405nm、436nm、546nm、577nm）下的截止电压。通过线性拟合得到斜率 k = h/e，测得普朗克常数为 6.58 × 10^-34 J·s，相对误差约为 0.75%。实验数据良好，符合理论预期。\n\n实验报告提交人：李华\n2026年9月11日",
+    "notes": "大学物理实验记录\n\n调节入射光频率并测得截止电压，经线性拟合得到普朗克常数近似值，实验数据与爱因斯坦光电效应方程吻合。\n\n李华\n2026年9月11日",
     "reflection": "尊敬的老师：\n\n您好！今天我怀着无比愧疚与懊悔的心情，写下这份深刻的检讨书。\n关于近期我在课堂纪律与作业完成情况上的松懈，我进行了深刻的自我反省。作为一名学生，按时上课、专心听讲、独立思考并认真完成各项作业是基本的本分。然而由于近期自控力不足、作息不规律，导致学习状态出现滑坡，甚至影响了班级学习氛围。\n\n在此，我向您以及全体同学做出诚恳的道歉。我已经深刻认识到了自己的错误。今后我将端正学习态度，严格遵守纪律，制定合理的学习计划，保证以最饱满的精神状态投入到每一节课中。\n\n请老师和同学们监督我接下来的表现！\n\n检讨人：张宇\n2026年9月11日",
     "composition": "那年盛夏的微风\n\n夏日的午后，阳光透过斑驳的梧桐树叶，在青石板路上洒下碎金般的碎影。蝉鸣在枝头不知疲倦地喧嚣着，空气中弥漫着青草与栀子花的清香。\n\n记忆里的那个夏天总是漫长而宁静。外婆摇着蒲扇，坐在院子里的竹椅上，轻声讲述着过去的传说。风铃在屋檐下叮咚作响，每一声都像是敲在时光深处的回音。时光如白驹过隙，如今漫步在喧闹的都市街头，偶尔吹过一阵温热的风，总会不由自主地想起那片宁静的院落与那一抹温柔的夕阳。",
     "english_notebook": "The Old Man and the Sea\n\nHe was an old man who fished alone in a skiff in the Gulf Stream and he had gone eighty-four days now without taking a fish. In the first forty days a boy had been with him. But after forty days without a fish the boy's parents had told him that the old man was now definitely and finally salao, which is the worst form of unlucky.\n\nEverything about him was old except his eyes and they were the same color as the sea and were cheerful and undefeated. \"Santiago,\" the boy said to him as they climbed the bank from where the skiff was hauled up. \"I could go with you again. We've made some money.\"",
@@ -495,5 +495,36 @@
     "keywords": "手写文稿生成器,文字转手写,字体转手写,手写文稿,手写笔记生成,仿真手写字,打印手写,检讨书,作文纸,作业手写,手稿生成",
     "siteName": "手写文稿生成器",
     "ogLocale": "zh_CN"
+  },
+  "studio": {
+    "brandShort": "手写文稿",
+    "look_notes": "笔记",
+    "look_composition": "作文格",
+    "look_photo_realism": "实拍",
+    "look_vintage_letter": "信笺",
+    "customize": "微调",
+    "downloadPng": "下载 PNG",
+    "downloadPdf": "导出 PDF",
+    "sampleCue": "示例内容 · 直接粘贴或输入即可替换",
+    "importShort": "导入",
+    "clearedNotice": "已清空正文",
+    "undo": "撤销",
+    "shuffleShort": "换笔迹",
+    "tabHandwritingShort": "笔迹",
+    "tabPaperShort": "纸张",
+    "resetStyle": "恢复当前风格默认",
+    "personaShort": "书写风格",
+    "persona_disciplined": "工整",
+    "persona_casual_notes": "日常",
+    "persona_hurried_rush": "赶工",
+    "persona_standard_homework": "规范",
+    "manageFonts": "管理字体",
+    "masterRealism": "手写自然度",
+    "finePhysics": "单项物理与扰动微调",
+    "texShort_clean": "纯净",
+    "texShort_photo": "实拍",
+    "texShort_creased": "折痕",
+    "texShort_vintage": "复古",
+    "marginsShort": "页边距微调"
   }
 }

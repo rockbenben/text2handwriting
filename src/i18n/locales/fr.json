@@ -482,7 +482,7 @@
     }
   },
   "samples": {
-    "notes": "Rapport de travaux pratiques de physique : Effet photoélectrique et mesure de la constante de Planck\n\n1. Objectif\n1. Observer les lois fondamentales de l'effet photoélectrique et vérifier l'équation d'Einstein.\n2. Mesurer la tension d'arrêt pour différentes fréquences lumineuses et calculer la constante de Planck h.\n\n2. Principe théorique\nL'effet photoélectrique correspond à l'éjection d'électrons d'un métal sous l'impact de photons incidents. Einstein a proposé l'hypothèse du quantum de lumière, donnant à chaque photon l'énergie E = hν. Lorsque la lumière frappe la photocathode avec un travail d'extraction W0, l'énergie cinétique maximale s'écrit :\nEk = hν − W0 = eUc\n\n3. Données expérimentales et analyse\nNous avons mesuré la tension d'arrêt sur cinq longueurs d'onde monochromatiques (365 nm, 405 nm, 436 nm, 546 nm et 577 nm). La régression linéaire donne la pente k = h/e, d'où h = 6,58 × 10^-34 J·s, avec une erreur relative d'environ 0,75 %. Les résultats concordent de façon satisfaisante avec les prédictions théoriques.\n\nPrésenté par : Jean Dupont\n11 septembre 2026",
+    "notes": "Notes de laboratoire de physique\n\nNous avons mesuré la tension d’arrêt pour cinq longueurs d’onde et estimé la constante de Planck. Les données concordent avec l’équation d’Einstein.\n\nLi Hua\n11 septembre 2026",
     "reflection": "Madame / Monsieur le Professeur,\n\nJe vous adresse cette lettre avec toute ma sincérité et de profonds regrets au sujet de mon comportement récent.\n\nJ'ai longuement réfléchi à mon manque de rigueur et à mes retards répétés dans la remise des devoirs. En tant qu'élève, être ponctuel, écouter attentivement en classe et accomplir son travail avec soin constituent des devoirs élémentaires. Malheureusement, faute de discipline et en raison d'un emploi du temps désorganisé, mon niveau d'attention s'est relâché.\n\nJe vous présente mes excuses les plus sincères, ainsi qu'à l'ensemble de mes camarades. J'ai pris toute la mesure de mes erreurs et je m'engage résolument à faire preuve d'un sérieux exemplaire à compter d'aujourd'hui.\n\nAvec toute ma considération,\nAlexandre Bernard\n11 septembre 2026",
     "composition": "La brise de cet été-là\n\nPar un bel après-midi d'été, les rayons du soleil perçaient à travers le feuillage des platanes, semant de délicates taches dorées sur les pavés bleutés de la ruelle. Dans les branches, le chant infatigable des cigales berçait l'atmosphère, tandis que l'air tiède portait des effluves d'herbe coupée et de gardénia.\n\nCet été-là dans mes souvenirs semblait infini et serein. Ma grand-mère s'installait dans son fauteuil en bambou au milieu de la cour, agitant doucement son éventail tout en murmurant des légendes d'autrefois. Sous le toit, un carillon tintait au gré du vent comme un écho lointain. Bien des années ont passé ; aujourd'hui, lorsque je marche sur les grands boulevards de la ville, une bouffée d'air chaud suffit à me transporter dans cette cour paisible aux teintes du couchant.",
     "english_notebook": "The Old Man and the Sea\n\nHe was an old man who fished alone in a skiff in the Gulf Stream and he had gone eighty-four days now without taking a fish. In the first forty days a boy had been with him. But after forty days without a fish the boy's parents had told him that the old man was now definitely and finally salao, which is the worst form of unlucky.\n\nEverything about him was old except his eyes and they were the same color as the sea and were cheerful and undefeated. \"Santiago,\" the boy said to him as they climbed the bank from where the skiff was hauled up. \"I could go with you again. We've made some money.\"",
@@ -495,5 +495,36 @@
     "keywords": "texte en manuscrit,générateur d'écriture manuscrite,devoir manuscrit,lettre manuscrite,imitation écriture",
     "siteName": "Texte en Écriture Manuscrite",
     "ogLocale": "fr_FR"
+  },
+  "studio": {
+    "brandShort": "Manuscrit",
+    "look_notes": "Notes",
+    "look_composition": "Grille",
+    "look_photo_realism": "Photo",
+    "look_vintage_letter": "Lettre",
+    "customize": "Ajuster",
+    "downloadPng": "Télécharger PNG",
+    "downloadPdf": "Exporter PDF",
+    "sampleCue": "Texte exemple · Collez ou tapez pour remplacer",
+    "importShort": "Importer",
+    "clearedNotice": "Texte effacé",
+    "undo": "Annuler",
+    "shuffleShort": "Varier",
+    "tabHandwritingShort": "Écriture",
+    "tabPaperShort": "Papier",
+    "resetStyle": "Réinitialiser le style",
+    "personaShort": "Style d’écriture",
+    "persona_disciplined": "Soigné",
+    "persona_casual_notes": "Courant",
+    "persona_hurried_rush": "Rapide",
+    "persona_standard_homework": "Standard",
+    "manageFonts": "Gérer",
+    "masterRealism": "Naturel",
+    "finePhysics": "Réglages fins physique & variation",
+    "texShort_clean": "Net",
+    "texShort_photo": "Photo",
+    "texShort_creased": "Froissé",
+    "texShort_vintage": "Vintage",
+    "marginsShort": "Marges"
   }
 }

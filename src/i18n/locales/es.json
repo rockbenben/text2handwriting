@@ -482,7 +482,7 @@
     }
   },
   "samples": {
-    "notes": "Informe de laboratorio de física: Efecto fotoeléctrico y determinación de la constante de Planck\n\n1. Objetivo\n1. Observar las leyes fundamentales del efecto fotoeléctrico y verificar la ecuación de Einstein.\n2. Medir el voltaje de corte bajo diferentes frecuencias de luz y calcular la constante de Planck h.\n\n2. Fundamento teórico\nEl efecto fotoeléctrico es el fenómeno en el que los electrones de un metal absorben energía lumínica y son emitidos desde su superficie. Einstein propuso que la energía de cada fotón es E = hν. Al incidir sobre el cátodo con función de trabajo W0, la energía cinética máxima de los fotoelectrones sigue la ecuación:\nEk = hν - W0 = eUc\n\n3. Registro de datos y análisis\nSe midió el voltaje de corte para cinco longitudes de onda monocromáticas (365 nm, 405 nm, 436 nm, 546 nm y 577 nm). Mediante un ajuste lineal se obtuvo la pendiente k = h/e, determinando la constante de Planck en 6.58 × 10^-34 J·s, con un error relativo de aprox. 0.75%. Los resultados concuerdan satisfactoriamente con las predicciones teóricas.\n\nPresentado por: Juan Pérez\n11 de septiembre de 2026",
+    "notes": "Apuntes de laboratorio de física\n\nMedimos el voltaje de frenado en cinco longitudes de onda y ajustamos la constante de Planck. Los datos coinciden con la ecuación de Einstein.\n\nLi Hua\n11 de septiembre de 2026",
     "reflection": "Estimado/a profesor/a:\n\nLe escribo estas líneas con sincero arrepentimiento y ánimo de reflexión sobre mi desempeño reciente.\n\nHe meditado con seriedad sobre mi falta de constancia y atención en las últimas clases. Como estudiante, asistir puntualmente, mantener la concentración y cumplir diligentemente con las tareas encomendadas son deberes esenciales. Sin embargo, debido a una mala organización y horarios irregulares, mi rendimiento ha decaído.\n\nPido sinceras disculpas a usted y a mis compañeros. He comprendido la importancia de corregir mi actitud y me comprometo a esforzarme con renovada disciplina.\n\nAtentamente,\nCarlos Mendoza\n11 de septiembre de 2026",
     "composition": "La brisa de aquel verano\n\nEn aquella tarde estival, la luz del sol se filtraba a través de las hojas de los plátanos, sembrando el suelo empedrado de destellos dorados. El canto incansable de las cigarras colmaba el ambiente, mientras el aire traía consigo el aroma fresco de la hierba y las gardenias.\n\nAquel verano en mi recuerdo siempre pareció infinito y apacible. Mi abuela descansaba en su mecedora de mimbre en el patio, relatando con voz suave historias de tiempos lejanos. Las campanillas bajo el alero sonaban con cada ráfaga como un eco lejano. Aunque hoy camine por las bulliciosas avenidas de la ciudad, un soplo de viento cálido basta para devolverme a aquel tranquilo patio de mi niñez.",
     "english_notebook": "The Old Man and the Sea\n\nHe was an old man who fished alone in a skiff in the Gulf Stream and he had gone eighty-four days now without taking a fish. In the first forty days a boy had been with him. But after forty days without a fish the boy's parents had told him that the old man was now definitely and finally salao, which is the worst form of unlucky.\n\nEverything about him was old except his eyes and they were the same color as the sea and were cheerful and undefeated. \"Santiago,\" the boy said to him as they climbed the bank from where the skiff was hauled up. \"I could go with you again. We've made some money.\"",
@@ -495,5 +495,36 @@
     "keywords": "generador de letra a mano,texto a manuscrito,convertir texto a caligrafia,apuntes a mano,carta escrita a mano,generador caligrafico",
     "siteName": "Generador de Manuscritos",
     "ogLocale": "es_ES"
+  },
+  "studio": {
+    "brandShort": "Manuscrito",
+    "look_notes": "Apuntes",
+    "look_composition": "Cuadrícula",
+    "look_photo_realism": "Foto",
+    "look_vintage_letter": "Carta",
+    "customize": "Ajustar",
+    "downloadPng": "Descargar PNG",
+    "downloadPdf": "Exportar PDF",
+    "sampleCue": "Texto de ejemplo · Pega o escribe para reemplazar",
+    "importShort": "Importar",
+    "clearedNotice": "Texto borrado",
+    "undo": "Deshacer",
+    "shuffleShort": "Variar",
+    "tabHandwritingShort": "Letra",
+    "tabPaperShort": "Papel",
+    "resetStyle": "Restablecer estilo",
+    "personaShort": "Estilo de escritura",
+    "persona_disciplined": "Pulcro",
+    "persona_casual_notes": "Casual",
+    "persona_hurried_rush": "Rápido",
+    "persona_standard_homework": "Estándar",
+    "manageFonts": "Gestionar",
+    "masterRealism": "Naturalidad",
+    "finePhysics": "Ajuste fino de física y variación",
+    "texShort_clean": "Limpio",
+    "texShort_photo": "Foto",
+    "texShort_creased": "Arrugado",
+    "texShort_vintage": "Vintage",
+    "marginsShort": "Márgenes"
   }
 }

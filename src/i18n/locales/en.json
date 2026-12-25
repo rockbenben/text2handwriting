@@ -482,7 +482,7 @@
     }
   },
   "samples": {
-    "notes": "University Physics Lab Report: The Photoelectric Effect and Determination of Planck's Constant\n\n1. Objective\n1. To observe the basic laws of the photoelectric effect and verify Einstein's photoelectric equation.\n2. To measure the stopping voltage under light of different frequencies and calculate Planck's constant h.\n\n2. Principle\nThe photoelectric effect is the physical phenomenon in which electrons inside a metal absorb photon energy and escape from the metal surface when light shines on it. Einstein proposed the light-quantum hypothesis, giving each photon an energy E = hν. When incident light strikes the cathode of a phototube with work function W0, the maximum initial kinetic energy of the photoelectrons follows:\nEk = hν − W0 = eUc\n\n3. Data and Analysis\nWe measured the stopping voltage at five monochromatic wavelengths (365 nm, 405 nm, 436 nm, 546 nm, and 577 nm). A linear fit gave the slope k = h/e, yielding Planck's constant as 6.58 × 10^-34 J·s, a relative error of about 0.75%. The data agree well with the theoretical prediction.\n\nSubmitted by: Li Hua\nSeptember 11, 2026",
+    "notes": "Physics Lab Notes\n\nMeasured the stopping voltage across five wavelengths and ran a linear fit for Planck’s constant. The results agree closely with Einstein’s photoelectric equation.\n\nLi Hua\nSeptember 11, 2026",
     "reflection": "Dear Teacher,\n\nHello. Today, with deep guilt and regret, I am writing this sincere letter of self-criticism.\n\nI have reflected carefully on my recent laxness with classroom discipline and homework. As a student, attending class on time, listening attentively, thinking independently, and completing every assignment carefully are my basic duties. Yet because of weak self-control and an irregular schedule lately, my study habits have slipped, and this may even have affected the atmosphere of the whole class.\n\nHere I offer a sincere apology to you and to all my classmates. I have truly recognized my mistake. From now on I will correct my attitude, follow the rules strictly, and make a sensible study plan, bringing my fullest energy to every single class.\n\nPlease, teacher and classmates, watch how I do from here on.\n\nApologetically,\nZhang Yu\nSeptember 11, 2026",
     "composition": "The Breeze of That Midsummer\n\nOn a summer afternoon, sunlight filtered through the mottled leaves of the plane trees, scattering flecks of broken gold across the bluestone path. Cicadas called tirelessly from the branches, and the air was filled with the fresh scent of grass and gardenias.\n\nThat summer in memory always felt long and quiet. Grandma rocked her palm fan in the bamboo chair of the courtyard, softly telling old legends. A wind chime tinkled beneath the eaves, each note like an echo struck deep in time. Time has flown; now, walking the noisy city streets, an occasional warm breeze always carries me back to that quiet courtyard and that gentle, lingering sunset.",
     "english_notebook": "The Old Man and the Sea\n\nHe was an old man who fished alone in a skiff in the Gulf Stream and he had gone eighty-four days now without taking a fish. In the first forty days a boy had been with him. But after forty days without a fish the boy's parents had told him that the old man was now definitely and finally salao, which is the worst form of unlucky.\n\nEverything about him was old except his eyes and they were the same color as the sea and were cheerful and undefeated. \"Santiago,\" the boy said to him as they climbed the bank from where the skiff was hauled up. \"I could go with you again. We've made some money.\"",
@@ -495,5 +495,36 @@
     "keywords": "text to handwriting,handwriting generator,handwritten notes,handwritten assignment,essay paper,print handwriting",
     "siteName": "Text to Handwriting",
     "ogLocale": "en_US"
+  },
+  "studio": {
+    "brandShort": "Handwriting",
+    "look_notes": "Notes",
+    "look_composition": "Grid",
+    "look_photo_realism": "Photo",
+    "look_vintage_letter": "Letter",
+    "customize": "Customize",
+    "downloadPng": "Download PNG",
+    "downloadPdf": "Export PDF",
+    "sampleCue": "Sample text · Paste or type to replace",
+    "importShort": "Import",
+    "clearedNotice": "Document cleared",
+    "undo": "Undo",
+    "shuffleShort": "Shuffle",
+    "tabHandwritingShort": "Handwriting",
+    "tabPaperShort": "Paper",
+    "resetStyle": "Reset style defaults",
+    "personaShort": "Writing style",
+    "persona_disciplined": "Neat",
+    "persona_casual_notes": "Casual",
+    "persona_hurried_rush": "Rushed",
+    "persona_standard_homework": "Standard",
+    "manageFonts": "Manage",
+    "masterRealism": "Naturalness",
+    "finePhysics": "Fine-tune physics & jitter",
+    "texShort_clean": "Clean",
+    "texShort_photo": "Photo",
+    "texShort_creased": "Creased",
+    "texShort_vintage": "Vintage",
+    "marginsShort": "Margins"
   }
 }

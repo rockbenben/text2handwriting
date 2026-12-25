@@ -18,11 +18,11 @@ EdgeOne Pages 通过构建产物中的 `404.html` 为缺失路径返回 404，�
 
 构建会通过 `vite.config.ts` 中的 `offlineShell` 插件，把 `public/sw.js` 源码、入口 HTML、静态 import 依赖的 JS/CSS 清单与全部产物文件名集合一起计算版本哈希，再注入 `dist/sw.js`。首次访问完成后外壳完全离线可用，语言包、字体与导出模块按需缓存。新版 Service Worker 等旧页面关闭后激活；若出现回滚，能保证同一构建的 HTML、静态资源与 Service Worker 一起恢复。
 
-运行 `npm run build` 后，可用已安装 Playwright 和 Chromium 的 Python 环境运行 `python scripts/test-browser-persistence.py`。使用系统 Chrome 时加 `--chrome <Chrome 可执行文件路径>`。测试脚本（27 个用例）覆盖多标签页保存与冲突检测、存储被禁/配额降级、整篇导入/预设/示例替换、TXT 缩进与 GB18030 兜底、移动端编辑/预览切换与 PNG 下载、纸纹与暗角、命名滑块、语言切换竞态、导出快照与打印预览、阿拉伯语排版、PWA 离线/更新/缓存隔离及长文性能冒烟。用 `--case <测试名称片段>` 可单独运行指定用例。
+运行 `npm run build` 后，可用已安装 Playwright 和 Chromium 的 Python 环境运行 `python scripts/test-browser-persistence.py`。使用系统 Chrome 时加 `--chrome <Chrome 可执行文件路径>`。测试脚本（26 个用例）覆盖首屏精简控件数/无置灰态/风格切换不覆写正文/清空可撤销与划词标记、多标签页保存与冲突检测、存储被禁/配额降级、导入与示例替换、TXT 缩进与 GB18030 兜底、移动端编辑/预览切换与 PNG 下载、纸纹与暗角、命名滑块、语言切换竞态、导出快照与打印预览、阿拉伯语排版、PWA 离线/更新/缓存隔离及长文性能冒烟。用 `--case <测试名称片段>` 可单独运行指定用例。
 
 ## 分包策略
 
-首屏只加载主 chunk（约 501 kB / gzip 160 kB）与 16.9 kB（gzip 4.2 kB）的 CSS，
+首屏只加载主 chunk（约 486 kB / gzip 158 kB）与 23.6 kB（gzip 5.1 kB）的 CSS，
 外加 1.3 kB 的运行时预加载（入口 HTML 只为 `rolldown-runtime` 生成一条
 `modulepreload`，其余模块仍按需加载）。所有重依赖均在用户触发特定操作时按需
 动态加载，不增加首屏初始加载耗时：
@@ -61,17 +61,16 @@ src/
 │   ├── storage.ts          # localStorage 持久化、旧键迁移、配额保护与会话字体过滤
 │   └── __tests__/          # 单元测试集（engine 39 套件 / 179 tests；全仓 40 / 183）
 ├── components/
-│   ├── Header.tsx          # 顶栏：品牌与统计、语言/预设/GitHub（窄屏收进「更多」菜单）、画质与导出下拉
-│   ├── EditorPanel.tsx     # 左侧面板外壳：Tab 切换、文档导入与覆盖确认、字体扫描/上传、底图压缩
-│   ├── editor/             # 四个设置 Tab（从 EditorPanel 拆出）
-│   │   ├── TextTab.tsx         # 正文、示例、标记语法、文档导入、一键清空
-│   │   ├── HandwritingTab.tsx  # 笔迹：人格 / 字体 / 笔 / 排版 + 高级折叠（扰动 / 物理 / 涂改 / 标注 / 粗糙度）
-│   │   ├── PaperTab.tsx        # 纸张：类型、尺寸、纹理、页边距、方格列数联动
-│   │   ├── PhotoTab.tsx        # 实拍质感（环境光、泛黄、折痕、暗角）与自定义背景
-│   │   └── sections/           # 9 个设置分组；前 4 组常显，后 5 组收进「高级笔迹设置」折叠区
-│   ├── PreviewPanel.tsx    # 右侧实时 Canvas 预览：缩放 / 整页、画笔与橡皮、边距参考线、分页缩略图
-│   ├── PresetModal.tsx     # 预设模板选择弹窗
-│   └── ErrorBoundary.tsx   # 渲染崩溃兜底（保留已存文稿与设置）
+│   ├── Header.tsx              # 唯一 52px 顶栏：品牌、4 个一键风格胶囊 + 微调抽屉开关、分段主导出与更多菜单（语言/示例/GitHub）
+│   ├── WritingPane.tsx         # 左侧纯写稿区：整区拖拽导入、首访轻提示、划词标记气泡与安静底部统计
+│   ├── PreviewPanel.tsx        # 右侧纸面舞台：全高 Canvas 预览、边距参考线、右下透明浮岛（换笔迹/画笔/缩放/多页翻页）
+│   ├── InspectorDrawer.tsx     # 右侧按需微调抽屉（窄屏底部抽屉）：字体扫描/导入、底图压缩、单入口风格重置
+│   ├── inspector/              # 抽屉内两个分段面板
+│   │   ├── HandwritingInspector.tsx  # 笔迹：四档风格力度、字体管理、笔型墨色、字号排版、自然度与高级折叠
+│   │   └── PaperInspector.tsx        # 纸张与实拍：可视化纸样网格、实拍底纸、自定义拍纸、光影质感与页边距（拖动自动亮边距线）
+│   ├── editor/sections/        # 高级折叠区复用的 5 个细分参数区块（扰动 / 物理 / 涂改 / 批注 / 粗糙度）
+│   ├── UndoToast.tsx           # 非阻塞清空撤销提示条（替代原生 confirm）
+│   └── ErrorBoundary.tsx       # 渲染崩溃兜底（保留已存文稿与设置）
 ├── i18n/
 │   ├── index.ts            # i18next 初始化、语言切换、<head> 元信息与 HTML dir/lang 同步
 │   ├── languages.ts        # 语言清单、RTL 标记、FULLY_TRANSLATED 集合

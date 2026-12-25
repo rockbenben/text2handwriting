@@ -10,6 +10,8 @@ export interface PresetTemplate {
   sampleText: string;
 }
 
+export const QUICK_LOOK_IDS = ['notes', 'composition', 'photo_realism', 'vintage_letter'] as const;
+
 export const PRESET_TEMPLATES: PresetTemplate[] = [
   {
     id: 'notes',
@@ -63,20 +65,11 @@ export const PRESET_TEMPLATES: PresetTemplate[] = [
       inkBleed: 0.4,
       wristArc: 0.15,
     },
-    sampleText: `大学物理实验报告：光电效应与普朗克常数测定
+    sampleText: `大学物理实验记录
 
-一、实验目的
-1. 观察光电效应的基本规律，验证爱因斯坦光电效应方程。
-2. 测量不同频率光照射下的截止电压，计算普朗克常数 h。
+调节入射光频率并测得截止电压，经线性拟合得到普朗克常数近似值，实验数据与爱因斯坦光电效应方程吻合。
 
-二、实验原理
-光电效应是指光线照射在金属表面时，金属内部电子吸收光子能量逸出金属表面的物理现象。爱因斯坦提出光量子假说，光子的能量为 E = hν。当入射光照射在光电管阴极时，逸出功为 W0，光电子的最大初动能遵循方程：
-Ek = hν - W0 = eUc
-
-三、数据记录与分析
-实验测量了五种不同单色光波长（365nm、405nm、436nm、546nm、577nm）下的截止电压。通过线性拟合得到斜率 k = h/e，测得普朗克常数为 6.58 × 10^-34 J·s，相对误差约为 0.75%。实验数据良好，符合理论预期。
-
-实验报告提交人：李华
+李华
 2026年9月11日`,
   },
   {

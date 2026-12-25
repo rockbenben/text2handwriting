@@ -482,7 +482,7 @@
     }
   },
   "samples": {
-    "notes": "Relatório de laboratório de física: Efeito fotoelétrico e determinação da constante de Planck\n\n1. Objetivo\n1. Observar as leis fundamentais do efeito fotoelétrico e verificar a equação de Einstein.\n2. Medir a tensão de corte sob diferentes frequências de luz e calcular a constante de Planck h.\n\n2. Fundamentação teórica\nO efeito fotoelétrico consiste na ejeção de elétrons da superfície de um metal quando iluminado por fótons. Einstein propôs a hipótese do quantum de luz, atribuindo a cada fóton a energia E = hν. Ao incidir no fotocátodo com função trabalho W0, a energia cinética máxima dos fotoelétrons é dada por:\nEk = hν − W0 = eUc\n\n3. Registro e análise de dados\nMediu-se a tensão de corte em cinco comprimentos de onda monocromáticos (365 nm, 405 nm, 436 nm, 546 nm e 577 nm). Pela regressão linear obtém-se a inclinação k = h/e, resultando em h = 6,58 × 10^-34 J·s, com erro relativo de aproximadamente 0,75%. Os dados concordam satisfatoriamente com as previsões teóricas.\n\nAluno: Lucas Rodrigues\n11 de setembro de 2026",
+    "notes": "Notas de laboratório de física\n\nMedimos a tensão de corte em cinco comprimentos de onda e ajustamos a constante de Planck. Os dados concordam com a equação de Einstein.\n\nLi Hua\n11 de setembro de 2026",
     "reflection": "Prezada professora,\n\nEscrevo esta carta com sincero arrependimento e disposição para refletir sobre meu desempenho recente.\n\nRefleti profundamente sobre minhas recentes faltas de pontualidade e desatenção durante as aulas, bem como os atrasos na entrega dos trabalhos. Como estudante, assistir às aulas com atenção, respeitar as normas e cumprir com dedicação as tarefas passadas são deveres básicos. Infelizmente, por desorganização pessoal e horários irregulares, meu rendimento caiu.\n\nPeço sinceras desculpas à senhora e a todos os meus colegas. Reconheço plenamente meu erro e me comprometo com uma postura muito mais dedicada a partir de hoje.\n\nCom respeito e consideração,\nGabriel Fernandes\n11 de setembro de 2026",
     "composition": "A brisa daquele verão\n\nNuma tarde ensolarada de verão, os raios de sol infiltravam-se pelas folhas frondosas dos plátanos, salpicando o calçamento de pedras de reflexos dourados. Por entre os galhos, as cigarras cantavam sem parar enquanto o ar morno trazia o aroma de grama fresca e jasmins.\n\nAquele verão na minha memória sempre pareceu infindo e tranquilo. Minha avó sentava-se na cadeira de balanço de bambu no quintal, abanando-se com calma e contando velhas lendas. Sob o beiral, um sino de vento soava com a brisa como um eco distante no tempo. Muitos anos se passaram; hoje, ao caminhar pelas avenidas movimentadas da cidade, uma brisa tépida basta para me transportar de volta àquele pátio sereno tingido pelo pôr do sol.",
     "english_notebook": "The Old Man and the Sea\n\nHe was an old man who fished alone in a skiff in the Gulf Stream and he had gone eighty-four days now without taking a fish. In the first forty days a boy had been with him. But after forty days without a fish the boy's parents had told him that the old man was now definitely and finally salao, which is the worst form of unlucky.\n\nEverything about him was old except his eyes and they were the same color as the sea and were cheerful and undefeated. \"Santiago,\" the boy said to him as they climbed the bank from where the skiff was hauled up. \"I could go with you again. We've made some money.\"",
@@ -495,5 +495,36 @@
     "keywords": "texto para manuscrito,gerador de caligrafia,tarefas a mao,carta escrita a mao,imitador de letra a mao",
     "siteName": "Texto para Manuscrito",
     "ogLocale": "pt_BR"
+  },
+  "studio": {
+    "brandShort": "Manuscrito",
+    "look_notes": "Notas",
+    "look_composition": "Grade",
+    "look_photo_realism": "Foto",
+    "look_vintage_letter": "Carta",
+    "customize": "Ajustar",
+    "downloadPng": "Baixar PNG",
+    "downloadPdf": "Exportar PDF",
+    "sampleCue": "Texto de exemplo · Cole ou digite para substituir",
+    "importShort": "Importar",
+    "clearedNotice": "Texto limpo",
+    "undo": "Desfazer",
+    "shuffleShort": "Variar",
+    "tabHandwritingShort": "Caligrafia",
+    "tabPaperShort": "Papel",
+    "resetStyle": "Restaurar estilo",
+    "personaShort": "Estilo de escrita",
+    "persona_disciplined": "Caprichado",
+    "persona_casual_notes": "Casual",
+    "persona_hurried_rush": "Rápido",
+    "persona_standard_homework": "Padrão",
+    "manageFonts": "Gerenciar",
+    "masterRealism": "Naturalidade",
+    "finePhysics": "Ajuste fino de física e variação",
+    "texShort_clean": "Limpo",
+    "texShort_photo": "Foto",
+    "texShort_creased": "Amassado",
+    "texShort_vintage": "Vintage",
+    "marginsShort": "Margens"
   }
 }

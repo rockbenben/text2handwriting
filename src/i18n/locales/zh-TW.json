@@ -482,7 +482,7 @@
     }
   },
   "samples": {
-    "notes": "大學物理實驗報告：光電效應與普朗克常數測定\n\n一、實驗目的\n1. 觀察光電效應的基本規律，驗證愛因斯坦光電效應方程。\n2. 測量不同頻率光照射下的截止電壓，計算普朗克常數 h。\n\n二、實驗原理\n光電效應是指光線照射在金屬表面時，金屬內部電子吸收光子能量逸出金屬表面的物理現象。愛因斯坦提出光量子假說，光子的能量為 E = hν。當入射光照射在光電管陰極時，逸出功為 W0，光電子的最大初動能遵循方程：\nEk = hν - W0 = eUc\n\n三、資料記錄與分析\n實驗測量了五種不同單色光波長（365nm、405nm、436nm、546nm、577nm）下的截止電壓。通過線性擬合得到斜率 k = h/e，測得普朗克常數為 6.58 × 10^-34 J·s，相對誤差約為 0.75%。實驗資料良好，符合理論預期。\n\n實驗報告提交人：李華\n2026年9月11日",
+    "notes": "大學物理實驗紀錄\n\n調節入射光頻率並測得截止電壓，經線性擬合得到普朗克常數近似值，實驗數據與愛因斯坦光電效應方程吻合。\n\n李華\n2026年9月11日",
     "reflection": "尊敬的老師：\n\n您好！今天我懷著無比愧疚與懊悔的心情，寫下這份深刻的檢討書。\n關於近期我在課堂紀律與作業完成情況上的鬆懈，我進行了深刻的自我反省。作為一名學生，按時上課、專心聽講、獨立思考並認真完成各項作業是基本的本分。然而由於近期自控力不足、作息不規律，導致學習狀態出現滑坡，甚至影響了班級學習氛圍。\n\n在此，我向您以及全體同學做出誠懇的道歉。我已經深刻認識到了自己的錯誤。今後我將端正學習態度，嚴格遵守紀律，制定合理的學習計劃，保證以最飽滿的精神狀態投入到每一節課中。\n\n請老師和同學們監督我接下來的表現！\n\n檢討人：張宇\n2026年9月11日",
     "composition": "那年盛夏的微風\n\n夏日的午後，陽光透過斑駁的梧桐樹葉，在青石板路上灑下碎金般的碎影。蟬鳴在枝頭不知疲倦地喧囂著，空氣中瀰漫著青草與梔子花的清香。\n\n記憶裡的那個夏天總是漫長而寧靜。外婆搖著蒲扇，坐在院子裡的竹椅上，輕聲講述著過去的傳說。風鈴在屋簷下叮咚作響，每一聲都像是敲在時光深處的迴音。時光如白駒過隙，如今漫步在喧鬧的都市街頭，偶爾吹過一陣溫熱的風，總會不由自主地想起那片寧靜的院落與那一抹溫柔的夕陽。",
     "english_notebook": "The Old Man and the Sea\n\nHe was an old man who fished alone in a skiff in the Gulf Stream and he had gone eighty-four days now without taking a fish. In the first forty days a boy had been with him. But after forty days without a fish the boy's parents had told him that the old man was now definitely and finally salao, which is the worst form of unlucky.\n\nEverything about him was old except his eyes and they were the same color as the sea and were cheerful and undefeated. \"Santiago,\" the boy said to him as they climbed the bank from where the skiff was hauled up. \"I could go with you again. We've made some money.\"",
@@ -495,5 +495,36 @@
     "keywords": "手寫文稿產生器,文字轉手寫,字體轉手寫,手寫文稿,手寫筆記產生,擬真手寫字,列印手寫,方格紙,作業手寫,手稿產生",
     "siteName": "手寫文稿產生器",
     "ogLocale": "zh_TW"
+  },
+  "studio": {
+    "brandShort": "手寫文稿",
+    "look_notes": "筆記",
+    "look_composition": "作文格",
+    "look_photo_realism": "實拍",
+    "look_vintage_letter": "信箋",
+    "customize": "微調",
+    "downloadPng": "下載 PNG",
+    "downloadPdf": "匯出 PDF",
+    "sampleCue": "範例內容 · 直接貼上或輸入即可替換",
+    "importShort": "匯入",
+    "clearedNotice": "已清空內文",
+    "undo": "復原",
+    "shuffleShort": "換筆跡",
+    "tabHandwritingShort": "筆跡",
+    "tabPaperShort": "紙張",
+    "resetStyle": "恢復目前風格預設",
+    "personaShort": "書寫風格",
+    "persona_disciplined": "工整",
+    "persona_casual_notes": "日常",
+    "persona_hurried_rush": "趕工",
+    "persona_standard_homework": "規範",
+    "manageFonts": "管理字體",
+    "masterRealism": "手寫自然度",
+    "finePhysics": "單項物理與擾動微調",
+    "texShort_clean": "純淨",
+    "texShort_photo": "實拍",
+    "texShort_creased": "摺痕",
+    "texShort_vintage": "復古",
+    "marginsShort": "頁邊距微調"
   }
 }

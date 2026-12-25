@@ -8,27 +8,20 @@ import {
   FileText,
   Archive,
   Printer,
-  LayoutTemplate,
   Image as ImageIcon,
-  Languages
+  Languages,
+  SlidersHorizontal,
+  RotateCcw,
+  PenLine,
+  Eye,
 } from 'lucide-react';
 import { SUPPORTED_LANGUAGES, FULLY_TRANSLATED } from '../i18n/languages';
 import { setAppLanguage } from '../i18n';
+import { QUICK_LOOK_IDS } from '../engine/presets';
 
-/** 开源仓库地址，供顶栏 GitHub 入口使用（宽屏内联在操作区，窄屏收进「更多」菜单） */
 const REPO_URL = 'https://github.com/rockbenben/text2handwriting';
 
-/**
- * 品牌标识：与 public/favicon.svg 是【同一份图形】。
- *
- * 这里原本用的是通用 lucide 钢笔图标套一个蓝紫渐变方块，跟品牌图形毫无关系 ——
- * 于是「标签页图标」和「界面 logo」是两个不同的东西，改了 favicon 界面不会跟着变。
- * 直接内联同一份 SVG 就不会再漂移。
- *
- * 图形自带米白纸底（#fdf6e9），可与顶栏区分，
- * 所以不要再套背景色或渐变。
- */
-const BrandMark: React.FC<{ size?: number }> = ({ size = 34 }) => (
+const BrandMark: React.FC<{ size?: number }> = ({ size = 30 }) => (
   <svg
     className="brand-mark"
     width={size}
@@ -60,14 +53,7 @@ const BrandMark: React.FC<{ size?: number }> = ({ size = 34 }) => (
   </svg>
 );
 
-/**
- * lucide-react 自 v1 起移除了品牌图标（没有 Github 可用），所以内联 GitHub 官方
- * mark 的 path，不为此单独引入图标依赖。
- * 路径逐字符取自 GitHub 自家的图标库 primer/octicons：icons/mark-github-16.svg
- * （注意 GitHub 后来改过这个矢量，网上流传的旧版 path 与本仓库用的不是同一份）。
- * fill="currentColor" 让它跟随 .btn-secondary 的文字色（--text-main），不必写死填充色。
- */
-const GithubMark: React.FC<{ size?: number }> = ({ size = 16 }) => (
+const GithubMark: React.FC<{ size?: number }> = ({ size = 15 }) => (
   <svg
     width={size}
     height={size}
@@ -81,42 +67,54 @@ const GithubMark: React.FC<{ size?: number }> = ({ size = 16 }) => (
 );
 
 interface HeaderProps {
-  onOpenPresets: () => void;
+  activePresetId: string;
+  onSelectLook: (presetId: string) => void;
+  isInspectorOpen: boolean;
+  onToggleInspector: () => void;
+  inspectorButtonRef: React.RefObject<HTMLButtonElement | null>;
   exportScale: number;
   onSetExportScale: (scale: number) => void;
   onExportCurrentPage: (format: 'png' | 'jpeg') => void;
   onExportAllZip: () => void;
   onExportAllPdf: () => void;
   onPrint: () => void;
+  onLoadSample: () => void;
   isExporting: boolean;
-  totalChars: number;
   totalPages: number;
+  mobilePreview: boolean;
+  onSetMobilePreview: (preview: boolean) => void;
 }
 
 export const Header: React.FC<HeaderProps> = ({
-  onOpenPresets,
+  activePresetId,
+  onSelectLook,
+  isInspectorOpen,
+  onToggleInspector,
+  inspectorButtonRef,
   exportScale,
   onSetExportScale,
   onExportCurrentPage,
   onExportAllZip,
   onExportAllPdf,
   onPrint,
+  onLoadSample,
   isExporting,
-  totalChars,
   totalPages,
+  mobilePreview,
+  onSetMobilePreview,
 }) => {
   const { t, i18n } = useTranslation();
   const [pendingLanguage, setPendingLanguage] = useState<{ code: string } | null>(null);
-  const [openPanel, setOpenPanel] = useState<'utilities' | 'export' | null>(null);
+  const [openPanel, setOpenPanel] = useState<'more' | 'export' | null>(null);
   const showExportMenu = openPanel === 'export';
-  const showUtilities = openPanel === 'utilities';
-  const utilitiesButtonRef = useRef<HTMLButtonElement>(null);
-  const exportButtonRef = useRef<HTMLButtonElement>(null);
+  const showMoreMenu = openPanel === 'more';
+  const moreButtonRef = useRef<HTMLButtonElement>(null);
+  const exportMenuButtonRef = useRef<HTMLButtonElement>(null);
   const actionsRef = useRef<HTMLDivElement>(null);
 
+  const primaryFormat = totalPages > 1 ? 'pdf' : 'png';
+
   const handleLanguageChange = async (code: string) => {
-    // 语言包是异步取回的：先记下用户点选的项顶住受控 select 的 value，
-    // 否则 await 期间 select 会回弹到旧语言，看起来像没生效，也没法立刻改选另一种。
     const selection = { code };
     setPendingLanguage(selection);
     try {
@@ -124,7 +122,7 @@ export const Header: React.FC<HeaderProps> = ({
     } catch (error) {
       console.error('Could not change language:', error);
     } finally {
-      setPendingLanguage(current => current === selection ? null : current);
+      setPendingLanguage((current) => (current === selection ? null : current));
     }
   };
 
@@ -138,145 +136,255 @@ export const Header: React.FC<HeaderProps> = ({
     return () => document.removeEventListener('pointerdown', handleClickOutside);
   }, []);
 
+  const handlePrimaryExport = () => {
+    setOpenPanel(null);
+    if (primaryFormat === 'pdf') {
+      onExportAllPdf();
+    } else {
+      onExportCurrentPage('png');
+    }
+  };
+
   return (
     <header className="app-header">
       <div className="header-brand">
-        <BrandMark size={34} />
-        <div className="brand-copy">
-          <h1 className="brand-title">{t('app.brand')}</h1>
-          <span className="brand-local"><ShieldCheck size={12} aria-hidden="true" />{t('app.badge')}</span>
-        </div>
-        <span className="brand-stats">{t('app.stats', { chars: totalChars, pages: totalPages })}</span>
+        <BrandMark size={28} />
+        <h1 className="brand-title">{t('studio.brandShort')}</h1>
       </div>
 
+      {/* Narrow screens (<=900px) switch between writing and preview in the same single header */}
+      <div className="mobile-view-switch" role="group" aria-label={t('editor.workspaceEdit')}>
+        <button
+          type="button"
+          className={`segment-btn ${!mobilePreview ? 'active' : ''}`}
+          aria-pressed={!mobilePreview}
+          onClick={() => onSetMobilePreview(false)}
+        >
+          <PenLine size={14} aria-hidden="true" />
+          <span>{t('editor.workspaceEdit')}</span>
+        </button>
+        <button
+          type="button"
+          className={`segment-btn ${mobilePreview ? 'active' : ''}`}
+          aria-pressed={mobilePreview}
+          onClick={() => onSetMobilePreview(true)}
+        >
+          <Eye size={14} aria-hidden="true" />
+          <span>{t('preview.title')}</span>
+        </button>
+      </div>
+
+      {/* Center: 4 one-click style looks + Customize drawer toggle */}
+      <nav className="header-looks" aria-label={t('header.presets')}>
+        <div className="look-pills" role="group" aria-label={t('header.presets')}>
+          {QUICK_LOOK_IDS.map((id) => {
+            const isActive = activePresetId === id;
+            return (
+              <button
+                key={id}
+                type="button"
+                className={`look-pill ${isActive ? 'active' : ''}`}
+                aria-pressed={isActive}
+                onClick={() => onSelectLook(id)}
+                title={t(`presetData.${id}.description`)}
+              >
+                {t(`studio.look_${id}`)}
+              </button>
+            );
+          })}
+        </div>
+        <button
+          ref={inspectorButtonRef}
+          type="button"
+          className={`btn btn-secondary customize-trigger ${isInspectorOpen ? 'active' : ''}`}
+          aria-expanded={isInspectorOpen}
+          aria-controls="inspector-drawer"
+          onClick={onToggleInspector}
+        >
+          <SlidersHorizontal size={14} aria-hidden="true" />
+          <span>{t('studio.customize')}</span>
+        </button>
+      </nav>
+
+      {/* Right: Split Primary Export CTA + Overflow menu */}
       <div
         className="header-actions"
         ref={actionsRef}
         onKeyDown={(event) => {
           if (event.key !== 'Escape' || !openPanel) return;
           setOpenPanel(null);
-          (showExportMenu ? exportButtonRef : utilitiesButtonRef).current?.focus();
+          (showExportMenu ? exportMenuButtonRef : moreButtonRef).current?.focus();
         }}
       >
-        <div className="header-utilities-wrap">
+        <div className="split-export">
           <button
             type="button"
-            ref={utilitiesButtonRef}
-            className="btn btn-secondary btn-icon header-more"
-            aria-label={t('common.more')}
-            aria-expanded={showUtilities}
-            aria-controls="header-utilities"
-            onClick={() => setOpenPanel(showUtilities ? null : 'utilities')}
+            className="btn btn-primary split-export-main"
+            onClick={handlePrimaryExport}
+            disabled={isExporting}
+            title={
+              isExporting
+                ? t('header.exporting')
+                : primaryFormat === 'pdf'
+                  ? t('header.exportPdf')
+                  : t('preview.savePage')
+            }
           >
-            <Ellipsis size={18} aria-hidden="true" />
+            <Download size={14} aria-hidden="true" />
+            <span>
+              {isExporting
+                ? t('header.exporting')
+                : primaryFormat === 'pdf'
+                  ? t('studio.downloadPdf')
+                  : t('studio.downloadPng')}
+            </span>
           </button>
-          <div id="header-utilities" className="header-utilities" data-open={showUtilities}>
-            {/* 语言切换：记住选择，刷新保持 */}
-            <label className="header-language">
-              <Languages size={16} aria-hidden="true" />
-              <span className="header-language-label">{t('header.languageTitle')}</span>
-              <select
-                value={pendingLanguage?.code ?? i18n.language}
-                onChange={(e) => void handleLanguageChange(e.target.value)}
-                title={t('header.languageTitle')}
-                aria-label={t('header.languageTitle')}
-              >
-                {SUPPORTED_LANGUAGES.map(l => (
-                  <option key={l.code} value={l.code}>
-                    {l.label}{FULLY_TRANSLATED.has(l.code) ? '' : ' (EN)'}
-                  </option>
-                ))}
-              </select>
-            </label>
-
-            {/* Preset Templates */}
-            <button className="btn btn-secondary" onClick={() => {
-              if (showUtilities) utilitiesButtonRef.current?.focus();
-              setOpenPanel(null);
-              onOpenPresets();
-            }} title={t('header.presetsTitle')}>
-              <LayoutTemplate size={15} />
-              <span>{t('header.presets')}</span>
-            </button>
-
-            {/* 开源仓库入口：宽屏纯图标、窄屏带文字；新标签打开，不打断用户正在编辑的文稿 */}
-            <a
-              className="btn btn-secondary header-source"
-              href={REPO_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              title={t('header.githubTitle')}
-              aria-label={t('header.githubTitle')}
-            >
-              <GithubMark size={16} />
-              <span>{t('header.githubTitle')}</span>
-            </a>
-          </div>
-        </div>
-
-        {/* Export Dropdown */}
-        <div className="header-output">
           <button
-            ref={exportButtonRef}
-            className="btn btn-primary"
+            ref={exportMenuButtonRef}
+            type="button"
+            className="btn btn-primary split-export-toggle"
+            aria-label={t('header.export')}
             aria-expanded={showExportMenu}
             aria-controls="export-options"
             onClick={() => setOpenPanel(showExportMenu ? null : 'export')}
             disabled={isExporting}
-            title={isExporting ? t('header.exporting') : t('header.export')}
-            aria-label={isExporting ? t('header.exporting') : t('header.export')}
+            title={t('header.export')}
           >
-            <Download size={15} />
-            <span>{isExporting ? t('header.exporting') : t('header.export')}</span>
-            <ChevronDown size={14} />
+            <ChevronDown size={14} aria-hidden="true" />
           </button>
 
           <div id="export-options" className="dropdown-menu" hidden={!showExportMenu}>
             <label className="export-quality">
               <span>{t('header.quality')}</span>
-              <select value={exportScale} onChange={(e) => onSetExportScale(Number(e.target.value))}>
+              <select
+                aria-label={t('header.quality')}
+                value={exportScale}
+                onChange={(e) => onSetExportScale(Number(e.target.value))}
+              >
                 <option value="1">{t('header.qualityStandard')}</option>
                 <option value="2">{t('header.qualityHigh')}</option>
                 <option value="3">{t('header.qualityUltra')}</option>
               </select>
             </label>
             <button
+              type="button"
               className="dropdown-item"
-              onClick={() => { setOpenPanel(null); onExportCurrentPage('png'); }}
+              onClick={() => {
+                setOpenPanel(null);
+                onExportCurrentPage('png');
+              }}
             >
-              <ImageIcon size={14} />
+              <ImageIcon size={14} aria-hidden="true" />
               <span>{t('header.exportPng')}</span>
             </button>
             <button
+              type="button"
               className="dropdown-item"
-              onClick={() => { setOpenPanel(null); onExportCurrentPage('jpeg'); }}
+              onClick={() => {
+                setOpenPanel(null);
+                onExportCurrentPage('jpeg');
+              }}
             >
-              <ImageIcon size={14} />
+              <ImageIcon size={14} aria-hidden="true" />
               <span>{t('header.exportJpg')}</span>
             </button>
             <hr className="dropdown-divider" />
             <button
+              type="button"
               className="dropdown-item"
-              onClick={() => { setOpenPanel(null); onExportAllPdf(); }}
+              onClick={() => {
+                setOpenPanel(null);
+                onExportAllPdf();
+              }}
             >
-              <FileText size={14} />
+              <FileText size={14} aria-hidden="true" />
               <span>{t('header.exportPdf')}</span>
             </button>
             <button
+              type="button"
               className="dropdown-item"
-              onClick={() => { setOpenPanel(null); onExportAllZip(); }}
+              onClick={() => {
+                setOpenPanel(null);
+                onExportAllZip();
+              }}
             >
-              <Archive size={14} />
+              <Archive size={14} aria-hidden="true" />
               <span>{t('header.exportZip')}</span>
             </button>
             <hr className="dropdown-divider" />
             <button
+              type="button"
               className="dropdown-item"
-              onClick={() => { setOpenPanel(null); onPrint(); }}
+              onClick={() => {
+                setOpenPanel(null);
+                onPrint();
+              }}
             >
-              <Printer size={14} />
+              <Printer size={14} aria-hidden="true" />
               <span>{t('header.printPage')}</span>
             </button>
+          </div>
+        </div>
+
+        <div className="header-more-wrap">
+          <button
+            type="button"
+            ref={moreButtonRef}
+            className="btn btn-secondary btn-icon"
+            aria-label={t('common.more')}
+            aria-expanded={showMoreMenu}
+            aria-controls="header-more-menu"
+            onClick={() => setOpenPanel(showMoreMenu ? null : 'more')}
+            title={t('common.more')}
+          >
+            <Ellipsis size={17} aria-hidden="true" />
+          </button>
+
+          <div id="header-more-menu" className="dropdown-menu more-menu" hidden={!showMoreMenu}>
+            <label className="more-language">
+              <span className="more-language-head">
+                <Languages size={14} aria-hidden="true" />
+                <span>{t('header.languageTitle')}</span>
+              </span>
+              <select
+                value={pendingLanguage?.code ?? i18n.language}
+                onChange={(e) => void handleLanguageChange(e.target.value)}
+                aria-label={t('header.languageTitle')}
+              >
+                {SUPPORTED_LANGUAGES.map((l) => (
+                  <option key={l.code} value={l.code}>
+                    {l.label}
+                    {FULLY_TRANSLATED.has(l.code) ? '' : ' (EN)'}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <hr className="dropdown-divider" />
+            <button
+              type="button"
+              className="dropdown-item"
+              onClick={() => {
+                setOpenPanel(null);
+                onLoadSample();
+              }}
+            >
+              <RotateCcw size={14} aria-hidden="true" />
+              <span>{t('editor.resetSample')}</span>
+            </button>
+            <a
+              className="dropdown-item"
+              href={REPO_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => setOpenPanel(null)}
+            >
+              <GithubMark size={14} />
+              <span>{t('header.githubTitle')}</span>
+            </a>
+            <div className="more-privacy-note">
+              <ShieldCheck size={13} aria-hidden="true" />
+              <span>{t('app.badge')}</span>
+            </div>
           </div>
         </div>
       </div>

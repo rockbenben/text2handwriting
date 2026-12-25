@@ -60,11 +60,78 @@ def editor(context, url):
     return page
 
 
+def open_paper_inspector(page):
+    if not page.locator("#inspector-drawer").is_visible():
+        page.get_by_role("button", name="Customize", exact=True).click()
+    page.get_by_role("tab", name="Paper", exact=True).click()
+
+
 def set_standard_quality(page):
     page.get_by_role("button", name="Export", exact=True).click()
     quality = page.get_by_role("combobox", name="Quality")
     quality.select_option("1")
     quality.press("Escape")
+
+
+def studio_first_screen_and_flows(context, origin):
+    context.set_default_navigation_timeout(15_000)
+    page = context.new_page()
+    page.set_viewport_size({"width": 1280, "height": 720})
+    page.goto(origin)
+    expect(page.locator("textarea")).to_be_visible()
+    page.evaluate("async () => { await document.fonts.ready; }")
+
+    metrics = page.evaluate("""() => {
+      const visible = (el) => {
+        const s = getComputedStyle(el);
+        if (s.display === 'none' || s.visibility === 'hidden' || s.opacity === '0') return false;
+        const r = el.getBoundingClientRect();
+        return r.width > 0 && r.height > 0;
+      };
+      const controls = [...document.querySelectorAll('button, select, a, textarea, input, summary')].filter(visible);
+      const disabled = controls.filter(el => el.disabled);
+      const wrapper = document.querySelector('.paper-canvas-wrapper');
+      const zoomPct = wrapper ? Math.round((wrapper.getBoundingClientRect().width / 1200) * 100) : 0;
+      return {
+        controlCount: controls.length,
+        disabledCount: disabled.length,
+        zoomPct,
+        labels: controls.map(el => (el.getAttribute('aria-label') || el.textContent || el.tagName).trim()),
+      };
+    }""")
+    print(f"  1280x720 first-screen: {metrics['controlCount']} controls, "
+          f"{metrics['disabledCount']} disabled, paper zoom {metrics['zoomPct']}%", flush=True)
+    assert metrics["controlCount"] <= 15, f"Too many first-screen controls: {metrics}"
+    assert metrics["disabledCount"] == 0, f"Disabled resting buttons present: {metrics}"
+    assert metrics["zoomPct"] >= 37, f"Paper zoom too small: {metrics['zoomPct']}%"
+
+    # 1-click Clear with Undo toast (no native blocking confirm)
+    textarea = page.locator("textarea")
+    textarea.fill("Hello handwritten world")
+    marked = draw_mark(page)
+    page.get_by_role("button", name="Clear", exact=True).click()
+    expect(textarea).to_have_value("")
+    expect(page.get_by_role("button", name="Undo", exact=True)).to_be_visible()
+    page.get_by_role("button", name="Undo", exact=True).click()
+    expect(textarea).to_have_value("Hello handwritten world")
+    assert page.locator(".doodle-canvas").evaluate("el => el.toDataURL()") == marked
+
+    # Switching Look pills NEVER overwrites user text
+    for look in ("Grid", "Photo", "Letter", "Notes"):
+        page.get_by_role("button", name=look, exact=True).click()
+        expect(textarea).to_have_value("Hello handwritten world")
+
+    # Contextual selection popover appears only on text selection
+    expect(page.locator(".selection-popover")).to_be_hidden()
+    textarea.evaluate("""el => { el.focus(); el.setSelectionRange(6, 17); el.dispatchEvent(new Event('select', { bubbles: true })); }""")
+    expect(page.locator(".selection-popover")).to_be_visible()
+    page.get_by_role("button", name="Strike", exact=True).click()
+    expect(textarea).to_have_value("Hello ~~handwritten~~ world")
+
+    # 1-click primary PNG export without dropdown
+    with page.expect_download() as output:
+        page.get_by_role("button", name="Download PNG", exact=True).click()
+    assert output.value.suggested_filename.endswith(".png")
 
 
 def mobile_workspace(context, origin):
@@ -74,9 +141,7 @@ def mobile_workspace(context, origin):
     draft = page.get_by_role("textbox", name="Document text")
     draft.fill("A draft on a small screen")
     more = page.get_by_role("button", name="More", exact=True)
-    expect(page.get_by_role("button", name="Presets", exact=True)).to_be_hidden()
     more.click()
-    expect(page.get_by_role("button", name="Presets", exact=True)).to_be_visible()
     expect(page.get_by_role("combobox", name="Interface language")).to_be_visible()
     more.press("Escape")
     expect(more).to_have_attribute("aria-expanded", "false")
@@ -88,20 +153,20 @@ def mobile_workspace(context, origin):
       const viewport = document.querySelector('.preview-canvas-container');
       return viewport.scrollWidth <= viewport.clientWidth && viewport.scrollHeight <= viewport.clientHeight;
     }""")
+    page.locator(".dock-zoom-trigger").click()
     page.get_by_role("button", name="Zoom in", exact=True).click()
     assert viewport.evaluate("el => el.scrollWidth > el.clientWidth")
     page.get_by_role("button", name="Fit page", exact=True).click()
     assert viewport.evaluate("el => el.scrollWidth <= el.clientWidth")
     expect(page.get_by_text("Pen", exact=True)).to_be_visible()
-    tools = page.get_by_role("button", name="Tools", exact=True)
-    tools.click()
-    page.get_by_role("button", name="Margin guides", exact=True).click()
-    expect(tools).to_have_attribute("aria-expanded", "false")
-    tools.click()
-    expect(page.get_by_role("button", name="Margin guides", exact=True)).to_have_attribute("aria-pressed", "true")
-    tools.press("Escape")
+    page.locator(".mobile-customize-btn").click()
+    page.get_by_role("tab", name="Paper", exact=True).click()
+    guides = page.get_by_label("Margin guides")
+    guides.check()
+    expect(guides).to_be_checked()
+    page.get_by_role("button", name="Close", exact=True).click()
     with page.expect_download() as download:
-        page.get_by_role("button", name="Save current page", exact=True).click()
+        page.get_by_role("button", name="Download PNG", exact=True).click()
     assert download.value.suggested_filename.endswith(".png")
     page.get_by_role("button", name="Edit", exact=True).click()
     expect(draft).to_have_value("A draft on a small screen")
@@ -127,12 +192,10 @@ def multi_tab(context, origin):
     wait_for_save(first, "Newer draft")
     old.goto("about:blank")
     assert saved_text(first) == "Newer draft", "Closing a pristine tab overwrote the newer draft"
-    paper_only.get_by_role("button", name="Paper", exact=True).click()
-    paper_only.locator("select").filter(has=paper_only.locator("option[value=grid]")).select_option("grid")
+    paper_only.get_by_role("button", name="Grid", exact=True).click()
     paper_only.wait_for_function("""() =>
       JSON.parse(localStorage.getItem('text2handwriting_paper_v1')).type === 'grid'""")
     assert saved_text(first) == "Newer draft", "Changing paper overwrote the newer draft"
-    paper_only.locator(".tab-btn").first.click()
     paper_only.locator("textarea").fill("My conflicting edits")
     expect(paper_only.get_by_role("status")).to_contain_text("Another tab")
     expect(paper_only.locator("textarea")).to_have_value("My conflicting edits")
@@ -186,7 +249,8 @@ def quota_failure(context, origin):
 
 def draw_mark(page):
     pen = page.get_by_role("button", name="Pen (draw arrows/diagrams on the paper)")
-    if not page.get_by_role("button", name="Clear drawings on this page").is_enabled():
+    clear_btn = page.get_by_role("button", name="Clear drawings on this page")
+    if clear_btn.count() == 0:
         layer = page.locator(".doodle-canvas")
         if layer.evaluate("el => getComputedStyle(el).pointerEvents") == "none":
             pen.click()
@@ -210,10 +274,9 @@ def replacement(context, origin, action):
             page.locator('input[accept*=".docx"]').set_input_files({
                 "name": "new.txt", "mimeType": "text/plain", "buffer": b"Imported document",
             })
-        elif action == "preset":
-            if not page.get_by_role("dialog").count():
-                page.get_by_role("button", name="Presets", exact=True).click()
-            page.get_by_role("button", name="Apply preset: Classic Class Notes").click()
+        elif action == "Sample":
+            page.get_by_role("button", name="More", exact=True).click()
+            page.get_by_role("button", name="Sample", exact=True).click()
         else:
             page.get_by_role("button", name=action, exact=True).click()
 
@@ -228,16 +291,16 @@ def replacement(context, origin, action):
     page.once("dialog", lambda dialog: dialog.accept())
     replace()
     expect(textarea).not_to_have_value("Original document, edited")
-    expect(page.get_by_role("button", name="Clear drawings on this page")).to_be_disabled()
+    expect(page.get_by_role("button", name="Clear drawings on this page")).to_have_count(0)
     assert layer.evaluate("el => el.toDataURL()") == empty_layer
 
     with page.expect_download() as output:
-        page.get_by_role("button", name="Save current page", exact=True).click()
+        page.get_by_role("button", name="Download PNG", exact=True).click()
     first = output.value.path().read_bytes()
     draw_mark(page)
     page.get_by_role("button", name="Clear drawings on this page").click()
     with page.expect_download() as output:
-        page.get_by_role("button", name="Save current page", exact=True).click()
+        page.get_by_role("button", name="Download PNG", exact=True).click()
     assert first == output.value.path().read_bytes(), "Replacement export still contained the old mark"
 
 
@@ -270,7 +333,7 @@ def background_snapshot(context, origin):
     page = editor(context, origin)
     set_standard_quality(page)
     page.locator("textarea").fill("Document at the moment of export")
-    page.get_by_role("button", name="Photo", exact=True).click()
+    open_paper_inspector(page)
     upload_background(page, "#ff0000")
     page.wait_for_function("""() => {
       const ctx = document.querySelector('.preview-canvas').getContext('2d');
@@ -303,10 +366,8 @@ def background_snapshot(context, origin):
       return !(pixels[0] === 255 && pixels[1] === 0 && pixels[2] === 0);
     }"""), "Live preview still showed the previous background during the new load"
     with page.expect_download() as output:
-        page.get_by_role("button", name="Save current page", exact=True).click()
-        page.get_by_role("button", name="Text", exact=True).click()
+        page.get_by_role("button", name="Download PNG", exact=True).click()
         page.locator("textarea").fill("Later edit")
-        page.get_by_role("button", name="Photo", exact=True).click()
         first_count = page.evaluate("window.queuedBackgrounds.length")
         upload_background(page, "#00ff00")
         page.wait_for_function("count => window.queuedBackgrounds.length > count", arg=first_count)
@@ -315,15 +376,12 @@ def background_snapshot(context, origin):
     assert image_pixels(page, exported) == [0, 0, 255], "Export didn't use the blue background selected at click"
     page.wait_for_function("""() => document.querySelector('.preview-canvas')
       .getContext('2d').getImageData(10, 10, 1, 1).data[1] === 255""")
-    page.get_by_role("button", name="Text", exact=True).click()
     page.locator("textarea").fill("Document at the moment of export")
-    page.get_by_role("button", name="Photo", exact=True).click()
-    # The upload decoder runs normally. Release only the shared display/export load.
     upload_background(page, "#0000ff")
     page.wait_for_function("window.queuedBackgrounds.length > 0")
     page.evaluate("window.queuedBackgrounds.splice(0).forEach(load => load())")
     with page.expect_download() as output:
-        page.get_by_role("button", name="Save current page", exact=True).click()
+        page.get_by_role("button", name="Download PNG", exact=True).click()
     assert output.value.path().read_bytes() == exported, "Later edits changed the in-flight document snapshot"
 
 
@@ -331,7 +389,7 @@ def document_outputs(context, origin):
     page = editor(context, origin)
     set_standard_quality(page)
     page.locator("textarea").fill("\n".join(f"Printed line {i}" for i in range(20)))
-    page.get_by_role("button", name="Photo", exact=True).click()
+    open_paper_inspector(page)
     upload_background(page, "#ff0000")
     expect(page.get_by_text("Page 1 / 2", exact=True)).to_be_visible()
     page.wait_for_function("""() => {
@@ -350,7 +408,7 @@ def document_outputs(context, origin):
     draw_mark(page)
     marked = download("Export current page (PNG)")
     assert marked != unmarked and image_pixels(page, marked) == [255, 0, 0]
-    page.get_by_role("button", name="Margin guides", exact=True).click()
+    page.get_by_label("Margin guides").check()
     assert download("Export current page (PNG)") == marked, "Export included the preview guides"
 
     def assert_red_image(data):
@@ -369,8 +427,6 @@ def document_outputs(context, origin):
     for image in embedded_images:
         assert_red_image(image)
 
-    # Capture the real iframe document at print(), then run Chromium's print
-    # renderer on that document to exercise its page size and content.
     page.evaluate("""() => {
       const appendChild = Node.prototype.appendChild;
       Node.prototype.appendChild = function (node) {
@@ -466,7 +522,7 @@ def arabic_mixed_outputs(context, origin):
     expected_png = canvas.evaluate("el => el.toDataURL('image/png').split(',')[1]")
     expected_jpeg = canvas.evaluate("el => el.toDataURL('image/jpeg', 0.92).split(',')[1]")
     with page.expect_download() as output:
-        page.get_by_role("button", name="Save current page", exact=True).click()
+        page.get_by_role("button", name="Download PNG", exact=True).click()
     assert output.value.path().read_bytes() == base64.b64decode(expected_png), "PNG differs from the Arabic preview"
     page.get_by_role("button", name="Export", exact=True).click()
     with page.expect_download() as output:
@@ -475,7 +531,8 @@ def arabic_mixed_outputs(context, origin):
     assert len(re.findall(rb"/Type /Page\b", pdf)) == 1
     assert base64.b64decode(expected_jpeg) in pdf, "PDF used a different Arabic layout than the preview"
 
-    page.locator("header select").first.select_option("ar")
+    page.get_by_role("button", name="More", exact=True).click()
+    page.get_by_role("combobox", name="Interface language").select_option("ar")
     expect(page.locator("html")).to_have_attribute("dir", "rtl")
     page.evaluate(await_fonts)
     assert canvas.evaluate("el => el.toDataURL().split(',')[1]") == expected_png
@@ -502,47 +559,50 @@ def paper_effects(context, origin, effect):
     page = editor(context, origin)
     page.locator("textarea").fill("")
     set_standard_quality(page)
-    page.get_by_role("button", name="Photo", exact=True).click()
-    texture = page.locator("select").filter(has=page.locator('option[value="creased"]'))
-    vignette = page.locator(".tab-content input[type=checkbox]").last
+    open_paper_inspector(page)
+    vignette = page.get_by_label("Edge vignette")
     canvas = page.locator(".preview-canvas")
+
+    def select_texture(mode):
+        page.locator(f'button[data-texture="{mode}"]').click()
 
     def png():
         page.evaluate("() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)))")
         return canvas.evaluate("el => el.toDataURL().split(',')[1]")
 
-    texture.select_option("clean")
+    select_texture("clean")
     vignette.uncheck()
     clean = png()
     if effect == "textures":
         textures = {clean}
         for mode in ["creased", "vintage", "photo"]:
-            texture.select_option(mode)
+            select_texture(mode)
             vignette.uncheck()
             textures.add(png())
         assert len(textures) == 4, "Expected four distinct textures with vignette disabled"
         expected = png()
         with page.expect_download() as downloaded:
-            page.get_by_role("button", name="Save current page", exact=True).click()
+            page.get_by_role("button", name="Download PNG", exact=True).click()
         assert downloaded.value.path().read_bytes() == base64.b64decode(expected)
     else:
-        texture.select_option("photo")
+        select_texture("photo")
         vignette.uncheck()
         photo = png()
         assert photo != clean, "Turning off vignette removed photo lighting"
         vignette.check()
         assert png() != photo, "Vignette control did not change the photo pixels"
-        texture.select_option("creased")
+        select_texture("creased")
         expect(vignette).to_be_checked()
         vignette.uncheck()
-        texture.select_option("photo")
+        select_texture("photo")
         expect(vignette).not_to_be_checked()
         assert png() == photo
 
 
 def latest_language_selection(context, origin, choice):
     page = editor(context, origin)
-    selector = page.locator("header select").first
+    page.get_by_role("button", name="More", exact=True).click()
+    selector = page.locator("#header-more-menu select")
     delayed = []
     arabic_chunk = re.compile(r"/assets/ar-[^/]+\.js$")
     page.route(arabic_chunk, lambda route: delayed.append(route))
@@ -551,7 +611,7 @@ def latest_language_selection(context, origin, choice):
     expect(selector).to_have_value("ar")
     selector.select_option(choice)
     expect(page.locator("html")).to_have_attribute("lang", choice)
-    expect(page.get_by_role("button", name="预设模板" if choice == "zh-CN" else "Presets", exact=True)).to_be_visible()
+    expect(page.get_by_role("button", name="微调" if choice == "zh-CN" else "Customize", exact=True)).to_be_visible()
     newer_title = page.title()
     with page.expect_event("requestfinished", predicate=lambda request: arabic_chunk.search(request.url)):
         delayed.pop().continue_()
@@ -564,11 +624,11 @@ def latest_language_selection(context, origin, choice):
 
 def named_paper_sliders(context, origin):
     page = editor(context, origin)
-    page.get_by_role("button", name="Paper", exact=True).click()
+    open_paper_inspector(page)
     names = ["Left writing margin", "Right wrap margin", "Top first-line margin", "Bottom last-line margin"]
     for name in ["Line spacing (ruling gap)", *names]:
         expect(page.get_by_role("slider", name=name, exact=True)).to_be_visible()
-    page.locator("select").filter(has=page.locator("option[value=grid]")).select_option("grid")
+    page.get_by_role("button", name="Grid paper", exact=True).click()
     for name in ["Essay grid columns", *names]:
         expect(page.get_by_role("slider", name=name, exact=True)).to_be_visible()
     slider = page.get_by_role("slider", name="Essay grid columns", exact=True)
@@ -585,7 +645,7 @@ def long_document_updates(context, origin, control):
     page.locator("textarea").fill(note)
     wait_for_save(page, note)
     if control == "brightness":
-        page.get_by_role("button", name="Photo", exact=True).click()
+        open_paper_inspector(page)
         upload_background(page, "#808080")
         page.wait_for_function("""() => document.querySelector('.preview-canvas')
           .getContext('2d').getImageData(10, 10, 1, 1).data[0] === 128""")
@@ -597,7 +657,6 @@ def long_document_updates(context, origin, control):
 
       let sample;
       const split = String.prototype.split;
-      // typesetText and the text tab's line counter split paragraphs this way.
       String.prototype.split = function (separator, ...rest) {
         if (sample && this.length >= 50_000 && separator?.source === '\\r?\\n') sample.layouts++;
         return split.call(this, separator, ...rest);
@@ -610,12 +669,12 @@ def long_document_updates(context, origin, control):
 
       const slider = control === 'brightness';
       const field = document.querySelector(slider
-        ? '.tab-content input[min="0.6"][max="1.4"]'
+        ? '#inspector-drawer input[min="0.6"][max="1.4"]'
         : 'textarea');
       const setValue = Object.getOwnPropertyDescriptor(
         slider ? HTMLInputElement.prototype : HTMLTextAreaElement.prototype, 'value',
       ).set;
-      const stats = document.querySelector('.brand-stats');
+      const stats = document.querySelector('.writing-stats');
       const before = stats.textContent;
       const samples = [];
       try {
@@ -643,10 +702,8 @@ def long_document_updates(context, origin, control):
         assert all(x["layouts"] == 0 for x in samples), "Visual adjustment re-typeset the document"
         pixel = page.locator(".preview-canvas").evaluate("el => el.getContext('2d').getImageData(10, 10, 1, 1).data[0]")
         assert pixel > 128, "Brightness did not change the canvas pixels"
-        page.get_by_role("button", name="Paper", exact=True).click()
-        size = page.locator("select").filter(has=page.locator('option[value="a5"]'))
-        size.select_option("a5")
-        expect(page.locator(".brand-stats")).not_to_have_text(result["after"])
+        page.get_by_role("button", name="A5", exact=True).click()
+        expect(page.locator(".writing-stats")).not_to_have_text(result["after"])
     else:
         assert result["before"] != result["after"], "Text edits didn't update the layout stats"
     assert all(x["draws"] == 1 for x in samples), "A settled font caused duplicate preview drawing"
@@ -667,9 +724,8 @@ def pdf_intermediate_progress(context, origin):
       };
       requestAnimationFrame(record);
     }""")
-    page.get_by_role("button", name="Export", exact=True).click()
     with page.expect_download(timeout=30_000) as output:
-        page.get_by_role("button", name="Export all as PDF", exact=True).click()
+        page.get_by_role("button", name="Export PDF", exact=True).click()
     assert len(re.findall(rb"/Type /Page\b", output.value.path().read_bytes())) == 4
     visible_pages = sorted(set(page.evaluate("window.pdfFrames")))
     print(f"  PDF progress frames: {visible_pages}", flush=True)
@@ -722,7 +778,6 @@ def offline(context, url):
 
 
 def cache_isolation(context, origin):
-    # The setup page shares the origin but lies outside either worker's app shell.
     page = context.new_page()
     page.goto(origin + "manifest.webmanifest")
     page.evaluate("""async () => {
@@ -809,15 +864,14 @@ def main():
     Thread(target=server.serve_forever, daemon=True).start()
     origin = f"http://127.0.0.1:{server.server_port}/"
     cases = {
+        "studio minimal first-screen, look isolation and undo clear": studio_first_screen_and_flows,
         "mobile workspace and PNG download": mobile_workspace,
         "multi-tab draft and legacy migration": multi_tab,
         "concurrent edits": concurrent_text,
         "blocked storage": blocked_storage,
         "quota failure": quota_failure,
         "document replacement by import": lambda ctx, base: replacement(ctx, base, "import"),
-        "document replacement by preset": lambda ctx, base: replacement(ctx, base, "preset"),
         "document replacement by sample": lambda ctx, base: replacement(ctx, base, "Sample"),
-        "document replacement by clear": lambda ctx, base: replacement(ctx, base, "Clear"),
         "background and text snapshot": background_snapshot,
         "document output formats and print preview": document_outputs,
         "Arabic built-in sample": arabic_sample,

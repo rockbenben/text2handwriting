@@ -482,7 +482,7 @@
     }
   },
   "samples": {
-    "notes": "Laporan Praktikum Fisika Dasar: Efek Fotolistrik dan Penentuan Konstanta Planck\n\n1. Tujuan Percobaan\n1. Mengamati hukum dasar efek fotolistrik dan memverifikasi persamaan Einstein.\n2. Mengukur tegangan henti untuk berbagai frekuensi cahaya dan menghitung konstanta Planck h.\n\n2. Dasar Teori\nEfek fotolistrik adalah fenomena terlepasnya elektron dari permukaan logam ketika disinari oleh foton. Einstein mengemukakan hipotesis kuantum cahaya bahwa setiap foton membawa energi sebesar E = hν. Ketika menumbuk fotokatoda dengan fungsi kerja W0, energi kinetik maksimum fotoelektron memenuhi:\nEk = hν − W0 = eUc\n\n3. Pengambilan Data dan Analisis\nPengukuran potensial henti dilakukan pada lima panjang gelombang monokromatik (365 nm, 405 nm, 436 nm, 546 nm, dan 577 nm). Berdasarkan regresi linier diperoleh kemiringan kurva k = h/e, sehingga diperoleh konstanta Planck sebesar 6,58 × 10^-34 J·s dengan galat relatif sekitar 0,75%. Hasil pengamatan sesuai dengan prediksi teoretis.\n\nPraktikan: Budi Santoso\n11 September 2026",
+    "notes": "Catatan Lab Fisika\n\nKami mengukur tegangan henti pada lima panjang gelombang dan menghitung konstanta Planck secara linear. Hasilnya sesuai dengan persamaan Einstein.\n\nLi Hua\n11 September 2026",
     "reflection": "Yth. Ibu Guru,\n\nSaya menulis surat ini dengan tulus dan penuh penyesalan atas sikap dan kelalaian saya akhir-akhir ini.\n\nSaya telah merenungkan ketidakteraturan saya dalam mengumpulkan tugas serta kurangnya perhatian saya di kelas. Sebagai seorang pelajar, hadir tepat waktu, menyimak materi dengan seksama, dan menyelesaikan seluruh tugas dengan sungguh-sungguh adalah tanggung jawab mendasar saya. Sayangnya, karena manajemen waktu yang buruk dan jadwal yang berantakan, semangat belajar saya sempat menurun.\n\nSaya memohon maaf yang sebesar-besarnya kepada Ibu Guru dan rekan-rekan sekelas. Saya menyadari sepenuhnya kekeliruan ini dan berjanji akan memperbaiki sikap serta belajar dengan penuh disiplin mulai hari ini.\n\nHormat saya,\nDimas Prasetyo\n11 September 2026",
     "composition": "Semilir Angin Musim Panas Itu\n\nPada suatu sore di musim kemarau, hangatnya sinar matahari menembus rimbunnya dedaunan pohon perindang, menebarkan bercak-bercak keemasan di atas jalanan setapak berbatu. Di antara dahan-dahan pepohonan, tonggeret bernyanyi tiada henti diiringi aroma segar rumput dan semerbak melati yang terbawa angin.\n\nMusim panas dalam kenangan masa kecil itu selalu terasa damai dan tanpa akhir. Nenek duduk santai di kursi goyang bambu di beranda, perlahan mengayunkan kipas anyaman sembari menuturkan dongeng masa lalu. Lonceng angin di bawah atap berdentang lembut setiap kali diterpa semilir angin, seolah gema waktu yang tak lekang oleh masa. Bertahun-tahun telah berlalu; namun kini, ketika menyusuri ramainya jalanan kota, hembusan angin hangat selalu berhasil membawa angan saya kembali ke beranda tenang berselimut senja itu.",
     "english_notebook": "The Old Man and the Sea\n\nHe was an old man who fished alone in a skiff in the Gulf Stream and he had gone eighty-four days now without taking a fish. In the first forty days a boy had been with him. But after forty days without a fish the boy's parents had told him that the old man was now definitely and finally salao, which is the worst form of unlucky.\n\nEverything about him was old except his eyes and they were the same color as the sea and were cheerful and undefeated. \"Santiago,\" the boy said to him as they climbed the bank from where the skiff was hauled up. \"I could go with you again. We've made some money.\"",
@@ -495,5 +495,36 @@
     "keywords": "teks ke tulisan tangan,generator tulisan tangan,tugas tulis tangan,surat tulis tangan,konversi teks ke tulisan tangan",
     "siteName": "Teks ke Tulisan Tangan",
     "ogLocale": "id_ID"
+  },
+  "studio": {
+    "brandShort": "Tulisan Tangan",
+    "look_notes": "Catatan",
+    "look_composition": "Kotak",
+    "look_photo_realism": "Foto",
+    "look_vintage_letter": "Surat",
+    "customize": "Sesuaikan",
+    "downloadPng": "Unduh PNG",
+    "downloadPdf": "Ekspor PDF",
+    "sampleCue": "Teks contoh · Tempel atau ketik untuk mengganti",
+    "importShort": "Impor",
+    "clearedNotice": "Teks dihapus",
+    "undo": "Urungkan",
+    "shuffleShort": "Acak",
+    "tabHandwritingShort": "Tulisan",
+    "tabPaperShort": "Kertas",
+    "resetStyle": "Reset gaya",
+    "personaShort": "Gaya menulis",
+    "persona_disciplined": "Rapi",
+    "persona_casual_notes": "Santai",
+    "persona_hurried_rush": "Cepat",
+    "persona_standard_homework": "Standar",
+    "manageFonts": "Kelola",
+    "masterRealism": "Kealamian",
+    "finePhysics": "Setelan halus fisika & variasi",
+    "texShort_clean": "Bersih",
+    "texShort_photo": "Foto",
+    "texShort_creased": "Lipatan",
+    "texShort_vintage": "Vintage",
+    "marginsShort": "Margin"
   }
 }

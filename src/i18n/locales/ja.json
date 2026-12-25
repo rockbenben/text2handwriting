@@ -482,7 +482,7 @@
     }
   },
   "samples": {
-    "notes": "大学物理実験報告書：光電効果とプランク定数の測定\n\n一、実験目的\n1. 光電効果の基本法則を観察し、アインシュタインの光電方程式を検証する。\n2. 異なる周波数の光を照射したときの阻止電圧を測定し、プランク定数 h を算出する。\n\n二、実験原理\n光電効果とは、光が金属表面に照射された際、金属内部の電子が光子のエネルギーを吸収して表面から飛び出す物理現象である。アインシュタインは光量子仮説を提唱し、光子のエネルギーを E = hν とした。入射光が仕事関数 W0 の光電管陰極に照射されたとき、光電子の最大初速度動エネルギーは次の式に従う：\nEk = hν - W0 = eUc\n\n三、データ記録と分析\n実験では5種類の単色光波長（365nm、405nm、436nm、546nm、577nm）における阻止電圧を測定した。線形回帰により傾き k = h/e を求め、プランク定数 6.58 × 10^-34 J·s を得た。相対誤差は約 0.75% であり、良好な測定結果となった。\n\n報告者：李華\n2026年9月11日",
+    "notes": "物理実験メモ\n\n入射光の周波数を変えて阻止電圧を測定し、線形近似でプランク定数を算出した。結果は光電効果の方程式とよく一致した。\n\n李華\n2026年9月11日",
     "reflection": "先生へ：\n\nこんにちは。本日、深い反省と悔悟の念を込めて、この反省文を提出いたします。\n最近の授業態度および課題提出における気の緩みについて、深く自らを振り返りました。学生として、時間を守り、集中して講義を聞き、自ら考え真摯に課題に取り組むことは当然の務めであります。しかしながら、近頃の自己管理不足と不規則な生活リズムにより、学習意欲が低下し、クラスの学習環境にも悪影響を与えてしまいました。\n\n先生ならびにクラスの皆様に心よりお詫び申し上げます。自らの至らなさを深く認識いたしました。今後は学習態度を正し、規律を遵守し、計画的な学習を行って日々の授業に全力で臨むことを誓います。\n\n今後の行動を見守っていただけますようお願い申し上げます。\n\n反省人：張宇\n2026年9月11日",
     "composition": "あの夏の午後の風\n\n夏の午後、陽光が青桐の葉の隙間からこぼれ落ち、石畳の小道に金色の木漏れ日を散りばめていた。蝉の声は梢で途切れることなく響き、草の匂いとクチナシの花の香りが風に乗って漂ってくる。\n\n記憶の中のあの夏は、いつも静かでどこまでも長かった。祖母は団扇を手に庭の竹椅子に腰掛け、昔の話を静かに聞かせてくれた。軒下の風鈴がちりんと鳴るたび、遠い時間の底をノックされたような心地がした。歳月はあっという間に流れ去り、賑やかな都会を歩く今でも、ふと生温かい風に吹かれると、あの穏やかな庭と夕焼けの光を思い出さずにはいられない。",
     "english_notebook": "The Old Man and the Sea\n\nHe was an old man who fished alone in a skiff in the Gulf Stream and he had gone eighty-four days now without taking a fish. In the first forty days a boy had been with him. But after forty days without a fish the boy's parents had told him that the old man was now definitely and finally salao, which is the worst form of unlucky.\n\nEverything about him was old except his eyes and they were the same color as the sea and were cheerful and undefeated. \"Santiago,\" the boy said to him as they climbed the bank from where the skiff was hauled up. \"I could go with you again. We've made some money.\"",
@@ -495,5 +495,36 @@
     "keywords": "手書き風,テキスト手書き変換,手書き原稿,手書き文字生成,フォント手書き,手書きノート,反省文手書き,作文用紙,レポート手書き",
     "siteName": "手書き原稿ジェネレーター",
     "ogLocale": "ja_JP"
+  },
+  "studio": {
+    "brandShort": "手書き原稿",
+    "look_notes": "ノート",
+    "look_composition": "原稿用紙",
+    "look_photo_realism": "写真風",
+    "look_vintage_letter": "便箋",
+    "customize": "調整",
+    "downloadPng": "PNG保存",
+    "downloadPdf": "PDF出力",
+    "sampleCue": "サンプル文 · そのまま貼り付けや入力で置き換え",
+    "importShort": "読込",
+    "clearedNotice": "本文を消去しました",
+    "undo": "元に戻す",
+    "shuffleShort": "筆跡変更",
+    "tabHandwritingShort": "筆跡",
+    "tabPaperShort": "用紙",
+    "resetStyle": "スタイルの既定に戻す",
+    "personaShort": "書き方",
+    "persona_disciplined": "丁寧",
+    "persona_casual_notes": "普段",
+    "persona_hurried_rush": "急ぎ",
+    "persona_standard_homework": "標準",
+    "manageFonts": "フォント管理",
+    "masterRealism": "自然さ",
+    "finePhysics": "物理・揺らぎの細部調整",
+    "texShort_clean": "クリア",
+    "texShort_photo": "実写",
+    "texShort_creased": "折り目",
+    "texShort_vintage": "レトロ",
+    "marginsShort": "余白調整"
   }
 }
