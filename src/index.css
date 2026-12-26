@@ -55,6 +55,15 @@
   --radius-pill: 999px;
   --shadow-float: 0 8px 28px rgba(27, 39, 46, 0.12), 0 1px 3px rgba(27, 39, 46, 0.08);
   --shadow-paper: 0 1px 2px rgba(27, 39, 46, 0.08), 0 14px 36px rgba(27, 39, 46, 0.14);
+  --scrollbar-thumb: #7e7c74;
+  --scrollbar-track: transparent;
+}
+
+@media (prefers-contrast: more) {
+  :root {
+    --scrollbar-thumb: #1b272e;
+    --scrollbar-track: #ffffff;
+  }
 }
 
 * {
@@ -72,7 +81,29 @@ html {
   font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei UI", system-ui, sans-serif;
   overflow: hidden;
   -webkit-font-smoothing: antialiased;
-  scrollbar-color: #c2bfb6 transparent;
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+}
+
+@supports not (scrollbar-color: auto) {
+  .writing-textarea::-webkit-scrollbar,
+  .preview-canvas-container::-webkit-scrollbar,
+  .inspector-body::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  .writing-textarea::-webkit-scrollbar-thumb,
+  .preview-canvas-container::-webkit-scrollbar-thumb,
+  .inspector-body::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb);
+    border-radius: var(--radius-pill);
+  }
+
+  .writing-textarea::-webkit-scrollbar-track,
+  .preview-canvas-container::-webkit-scrollbar-track,
+  .inspector-body::-webkit-scrollbar-track {
+    background: var(--scrollbar-track);
+  }
 }
 
 button,
@@ -552,6 +583,15 @@ summary {
   background: #f3f6f8;
 }
 
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
 .markup-guide {
   margin: auto;
   width: min(460px, 94vw);
@@ -563,6 +603,11 @@ summary {
   background: var(--bg-surface);
   font-size: 14px;
   box-shadow: var(--shadow-float);
+}
+
+.markup-guide-title {
+  font-size: 14px;
+  font-weight: 700;
 }
 
 .markup-guide::backdrop { background: rgb(20 32 42 / 35%); }
@@ -1353,6 +1398,7 @@ input[type="range"] {
 
 select,
 input[type="text"],
+input[type="search"],
 input[type="number"] {
   width: 100%;
   min-width: 0;
@@ -1452,7 +1498,15 @@ input[type="number"] {
   background: transparent;
 }
 
+.search-field input[type="search"]::-webkit-search-cancel-button {
+  appearance: none;
+}
+
 .search-clear {
+  min-width: 24px;
+  min-height: 24px;
+  display: grid;
+  place-items: center;
   border: 0;
   background: transparent;
   color: var(--text-muted);
@@ -1493,14 +1547,20 @@ input[type="number"] {
   list-style: none;
 }
 
+.inspector-disclosure > summary::-webkit-details-marker {
+  display: none;
+}
+
 .inspector-disclosure > summary::after {
   content: "+";
+  content: "+" / "";
   margin-inline-start: auto;
   font-weight: 600;
 }
 
 .inspector-disclosure[open] > summary::after {
   content: "−";
+  content: "−" / "";
 }
 
 .inspector-disclosure > summary:hover {
@@ -1626,6 +1686,8 @@ input[type="number"] {
 }
 
 .undo-toast-close {
+  min-width: 24px;
+  min-height: 24px;
   border: 0;
   background: transparent;
   color: rgba(255, 255, 255, 0.72);
@@ -1660,7 +1722,7 @@ input[type="number"] {
   gap: 14px;
 }
 
-.progress-modal h4 {
+.progress-modal h2 {
   font-size: 15px;
   margin-bottom: 5px;
 }
@@ -1670,18 +1732,30 @@ input[type="number"] {
   color: var(--text-muted);
 }
 
-.progress-track {
+progress.progress-bar {
+  appearance: none;
+  border: 0 solid;
+  overflow: clip;
   width: 100%;
   height: 6px;
-  background: var(--border-color);
   border-radius: 3px;
-  overflow: hidden;
+  background: var(--border-color);
+  accent-color: var(--primary);
 }
 
-.progress-fill {
-  height: 100%;
+progress.progress-bar::-webkit-progress-bar {
+  background: transparent;
+}
+
+progress.progress-bar::-webkit-progress-value {
   background: var(--primary);
-  transition: width 0.2s ease;
+  border-radius: 3px;
+  transition: inline-size 0.2s ease;
+}
+
+progress.progress-bar::-moz-progress-bar {
+  background: var(--primary);
+  border-radius: 3px;
 }
 
 @keyframes spin {

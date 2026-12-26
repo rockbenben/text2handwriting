@@ -1,4 +1,4 @@
-import { useRef, useEffect, useLayoutEffect, useState, useCallback } from 'react';
+import { useRef, useEffect, useLayoutEffect, useState, useCallback, useId } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import {
@@ -71,12 +71,14 @@ export const PreviewPanel: React.FC<PreviewPanelProps> = ({
   isInspectorOpen,
 }) => {
   const { t } = useTranslation();
+  const idPrefix = useId();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const [zoom, setZoom] = useState(0.5);
   const [showZoomMenu, setShowZoomMenu] = useState(false);
   const [showPageStrip, setShowPageStrip] = useState(false);
   const zoomWrapRef = useRef<HTMLDivElement>(null);
+  const zoomTriggerRef = useRef<HTMLButtonElement>(null);
   const thumbnailStripRef = useRef<HTMLDivElement>(null);
 
   const previewDpr = useRef(Math.min(2, Math.max(1, window.devicePixelRatio || 1))).current;
@@ -447,7 +449,7 @@ export const PreviewPanel: React.FC<PreviewPanelProps> = ({
 
       {/* Expandable page jump strip (only when multi-page & toggled) */}
       {totalPages > 1 && showPageStrip && (
-        <div className="floating-page-strip" ref={thumbnailStripRef}>
+        <div id={`${idPrefix}-page-strip`} className="floating-page-strip" ref={thumbnailStripRef}>
           {Array.from({ length: totalPages }).map((_, index) => (
             <button
               key={index}
@@ -483,6 +485,7 @@ export const PreviewPanel: React.FC<PreviewPanelProps> = ({
               aria-live="polite"
               aria-label={t('preview.pageIndicator', { current: currentPageIndex + 1, total: totalPages })}
               aria-expanded={showPageStrip}
+              aria-controls={`${idPrefix}-page-strip`}
               onClick={() => setShowPageStrip((open) => !open)}
               title={t('preview.pageIndicator', { current: currentPageIndex + 1, total: totalPages })}
             >
@@ -560,12 +563,15 @@ export const PreviewPanel: React.FC<PreviewPanelProps> = ({
             if (e.key !== 'Escape' || !showZoomMenu) return;
             e.preventDefault();
             setShowZoomMenu(false);
+            zoomTriggerRef.current?.focus();
           }}
         >
           <button
+            ref={zoomTriggerRef}
             type="button"
             className="dock-btn dock-zoom-trigger"
             aria-expanded={showZoomMenu}
+            aria-controls={`${idPrefix}-zoom-popover`}
             aria-label={t('preview.resetZoom')}
             onClick={() => setShowZoomMenu((open) => !open)}
             title={t('preview.resetZoom')}
@@ -574,7 +580,7 @@ export const PreviewPanel: React.FC<PreviewPanelProps> = ({
           </button>
 
           {showZoomMenu && (
-            <div className="zoom-popover" role="group" aria-label={t('preview.resetZoom')}>
+            <div id={`${idPrefix}-zoom-popover`} className="zoom-popover" role="group" aria-label={t('preview.resetZoom')}>
               <button
                 type="button"
                 className="dock-btn"
@@ -615,18 +621,25 @@ export const PreviewPanel: React.FC<PreviewPanelProps> = ({
       {/* Exporting Progress Overlay */}
       {isExporting && exportProgress && createPortal(
         <div className="modal-backdrop">
-          <div className="modal-card progress-modal">
-            <Loader2 size={34} className="animate-spin" color="var(--primary)" />
+          <div
+            className="modal-card progress-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby={`${idPrefix}-export-title`}
+          >
+            <Loader2 size={34} className="animate-spin" color="var(--primary)" aria-hidden="true" />
             <div>
-              <h4>{t('preview.generatingTitle')}</h4>
-              <p>{t('preview.progress', { current: exportProgress.current, total: exportProgress.total })}</p>
+              <h2 id={`${idPrefix}-export-title`}>{t('preview.generatingTitle')}</h2>
+              <p role="status" aria-live="polite">
+                {t('preview.progress', { current: exportProgress.current, total: exportProgress.total })}
+              </p>
             </div>
-            <div className="progress-track">
-              <div
-                className="progress-fill"
-                style={{ width: `${(exportProgress.current / exportProgress.total) * 100}%` }}
-              />
-            </div>
+            <progress
+              className="progress-bar"
+              value={exportProgress.current}
+              max={Math.max(1, exportProgress.total)}
+              aria-labelledby={`${idPrefix}-export-title`}
+            />
           </div>
         </div>,
         document.body

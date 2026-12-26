@@ -99,7 +99,7 @@ export const ScratchSection: React.FC<SectionProps> = ({ handwriting, onHandwrit
   return (
     <div className="control-group">
       <ControlGroupHeader
-        icon={<Edit3 size={14} />}
+        icon={<Edit3 size={14} aria-hidden="true" />}
         title={t('editor.scratchTitle')}
         color="var(--danger)"
         resetTitle={t('editor.scratchResetTitle')}
@@ -231,7 +231,7 @@ export const AnnotationSection: React.FC<SectionProps> = ({ handwriting, onHandw
   return (
     <div className="control-group">
       <ControlGroupHeader
-        icon={<Sparkles size={14} />}
+        icon={<Sparkles size={14} aria-hidden="true" />}
         title={t('editor.annotationTitle')}
         color="var(--primary)"
         resetTitle={t('editor.annotationResetTitle')}
@@ -309,7 +309,7 @@ export const FinePhysicsSections: React.FC<SectionProps> = ({ handwriting, onHan
     <>
       <div className="control-group">
         <ControlGroupHeader
-          icon={<Sparkles size={14} />}
+          icon={<Sparkles size={14} aria-hidden="true" />}
           title={t('editor.perturbationTitle')}
           color="var(--primary)"
           resetTitle={t('editor.perturbationResetTitle')}
@@ -320,7 +320,7 @@ export const FinePhysicsSections: React.FC<SectionProps> = ({ handwriting, onHan
 
       <div className="control-group">
         <ControlGroupHeader
-          icon={<Sparkles size={14} />}
+          icon={<Sparkles size={14} aria-hidden="true" />}
           title={t('editor.physicsTitle')}
           color="var(--accent-purple)"
           resetTitle={t('editor.physicsResetTitle')}
@@ -343,7 +343,7 @@ export const FinePhysicsSections: React.FC<SectionProps> = ({ handwriting, onHan
 
       <div className="control-group">
         <ControlGroupHeader
-          icon={<Sliders size={14} />}
+          icon={<Sliders size={14} aria-hidden="true" />}
           title={t('editor.roughnessTitle')}
           color="var(--warning)"
           resetTitle={t('editor.roughnessResetTitle')}

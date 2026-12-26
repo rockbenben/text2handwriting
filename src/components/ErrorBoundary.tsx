@@ -50,9 +50,9 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
     };
 
     return (
-      <div
+      <main
         style={{
-          minHeight: '100vh',
+          minHeight: '100dvh',
           display: 'flex',
           flexDirection: 'column',
           alignItems: 'center',
@@ -60,11 +60,11 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
           gap: '16px',
           padding: '32px 24px',
           textAlign: 'center',
-          background: 'var(--bg-main, #0f172a)',
-          color: 'var(--text-main, #f8fafc)',
+          background: 'var(--bg-surface, #fbfaf7)',
+          color: 'var(--text-main, #1b272e)',
         }}
       >
-        <h1 style={{ fontSize: '18px', fontWeight: 500, margin: 0 }}>
+        <h1 style={{ fontSize: '18px', fontWeight: 600, margin: 0 }}>
           {t('errors.crashTitle', 'Something went wrong')}
         </h1>
 
@@ -72,7 +72,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
           style={{
             fontSize: '13px',
             lineHeight: 1.6,
-            color: 'var(--text-muted, #94a3b8)',
+            color: 'var(--text-muted, #51626c)',
             maxWidth: '480px',
             margin: 0,
           }}
@@ -85,12 +85,13 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
 
         {/* 把原始错误摊开给用户看：报 issue 时这一行比「白屏了」有用得多 */}
         <pre
+          tabIndex={0}
           style={{
             fontSize: '12px',
             fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace',
-            color: 'var(--text-subtle, #64748b)',
-            background: 'rgba(0, 0, 0, 0.25)',
-            border: '1px solid var(--border-color, #334155)',
+            color: 'var(--text-main, #1b272e)',
+            background: 'var(--bg-input, #f2f1ec)',
+            border: '1px solid var(--border-color, #dfddd6)',
             borderRadius: '8px',
             padding: '12px 14px',
             maxWidth: '560px',
@@ -102,13 +103,13 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
             margin: 0,
           }}
         >
-          {error.message || String(error)}
+          <code>{error.message || String(error)}</code>
         </pre>
 
-        <button className="btn btn-primary" onClick={() => window.location.reload()}>
+        <button type="button" className="btn btn-primary" onClick={() => window.location.reload()}>
           {t('errors.crashReload', 'Reload')}
         </button>
-      </div>
+      </main>
     );
   }
 }

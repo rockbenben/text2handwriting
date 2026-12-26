@@ -185,39 +185,44 @@ interface ColorChipRowProps {
   onSelect: (color: string) => void;
 }
 
-export const ColorChipRow: React.FC<ColorChipRowProps> = ({ label, activeColor, options, onSelect }) => (
-  <div className="control-item">
-    <div className="control-label-row">
-      <span>{label}</span>
+export const ColorChipRow: React.FC<ColorChipRowProps> = ({ label, activeColor, options, onSelect }) => {
+  const labelId = useId();
+
+  return (
+    <div className="control-item">
+      <div className="control-label-row">
+        <span id={labelId}>{label}</span>
+      </div>
+      <div role="group" aria-labelledby={labelId} style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', alignItems: 'center' }}>
+        {options.map((c) => {
+          const isActive = activeColor === c.color;
+          return (
+            <button
+              key={c.key}
+              type="button"
+              aria-pressed={isActive}
+              onClick={() => onSelect(c.color)}
+              style={{
+                padding: '4px 8px',
+                borderRadius: '6px',
+                fontSize: '11px',
+                border: `1px solid ${isActive ? 'var(--primary)' : 'var(--border-color)'}`,
+                boxShadow: isActive ? 'inset 0 0 0 1px var(--primary)' : 'none',
+                background: isActive ? 'var(--selection)' : 'var(--bg-input)',
+                color: 'var(--text-main)',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '4px',
+                whiteSpace: 'nowrap',
+                cursor: 'pointer',
+              }}
+            >
+              <span aria-hidden="true" style={{ width: '10px', height: '10px', borderRadius: '50%', backgroundColor: c.color }} />
+              {c.label}
+            </button>
+          );
+        })}
+      </div>
     </div>
-    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', alignItems: 'center' }}>
-      {options.map((c) => {
-        const isActive = activeColor === c.color;
-        return (
-          <button
-            key={c.key}
-            type="button"
-            onClick={() => onSelect(c.color)}
-            style={{
-              padding: '4px 8px',
-              borderRadius: '6px',
-              fontSize: '11px',
-              border: `1px solid ${isActive ? 'var(--primary)' : 'var(--border-color)'}`,
-              boxShadow: isActive ? 'inset 0 0 0 1px var(--primary)' : 'none',
-              background: isActive ? 'var(--selection)' : 'var(--bg-input)',
-              color: 'var(--text-main)',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '4px',
-              whiteSpace: 'nowrap',
-              cursor: 'pointer',
-            }}
-          >
-            <span style={{ width: '10px', height: '10px', borderRadius: '50%', backgroundColor: c.color }} />
-            {c.label}
-          </button>
-        );
-      })}
-    </div>
-  </div>
-);
+  );
+};

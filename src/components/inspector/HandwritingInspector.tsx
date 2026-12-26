@@ -298,49 +298,66 @@ export const HandwritingInspector: React.FC<HandwritingInspectorProps> = ({
             </div>
 
             {scanNotice && (
-              <div className="scan-notice">
+              <div className="scan-notice" role="status" aria-live="polite">
                 <CheckCircle2 size={13} aria-hidden="true" />
                 <span>{scanNotice}</span>
               </div>
             )}
 
-            <div className="search-field">
+            <search className="search-field">
               <Search size={13} aria-hidden="true" />
               <input
-                type="text"
+                type="search"
+                aria-label={t('editor.fontSearchPlaceholder')}
                 placeholder={t('editor.fontSearchPlaceholder')}
+                autoCorrect="off"
+                autoCapitalize="none"
+                spellCheck={false}
                 value={fontSearch}
                 onChange={(e) => setFontSearch(e.target.value)}
               />
               {fontSearch && (
-                <button type="button" className="search-clear" onClick={() => setFontSearch('')}>
-                  ×
+                <button
+                  type="button"
+                  className="search-clear"
+                  aria-label={t('common.clear')}
+                  onClick={() => setFontSearch('')}
+                >
+                  <span aria-hidden="true">×</span>
                 </button>
               )}
-            </div>
+            </search>
 
-            <div className="custom-font-row">
+            <form
+              className="custom-font-row"
+              onSubmit={(e) => {
+                e.preventDefault();
+                handleAddCustomFontName();
+              }}
+            >
               <input
                 type="text"
+                aria-label={t('editor.customFontPlaceholder')}
+                aria-describedby={`${idPrefix}-custom-font-hint`}
                 placeholder={t('editor.customFontPlaceholder')}
+                autoCorrect="off"
+                autoCapitalize="none"
+                spellCheck={false}
+                enterKeyHint="done"
                 value={customFontName}
                 onChange={(e) => setCustomFontName(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter') handleAddCustomFontName();
-                }}
               />
               <button
-                type="button"
+                type="submit"
                 className="btn btn-secondary btn-sm"
                 title={t('editor.applyFontTitle')}
-                onClick={handleAddCustomFontName}
                 disabled={!customFontName.trim()}
               >
                 {t('common.apply')}
               </button>
-            </div>
+            </form>
 
-            <p className="font-guide">{t('editor.customFontHint')}</p>
+            <p id={`${idPrefix}-custom-font-hint`} className="font-guide">{t('editor.customFontHint')}</p>
             <details className="mini-disclosure">
               <summary>{t('editor.fontGuideTitle')}</summary>
               <p className="font-guide">
@@ -483,7 +500,7 @@ export const HandwritingInspector: React.FC<HandwritingInspectorProps> = ({
           value={handwriting.paragraphIndent}
           onChange={(paragraphIndent) => onHandwritingChange({ ...handwriting, paragraphIndent })}
         />
-        <div className="segmented-grid cols-3">
+        <div className="segmented-grid cols-3" role="group" aria-label={t('editor.indentSpacesLabel')}>
           {([[0, 'freeInput'], [2, 'indent2'], [4, 'indent4']] as const).map(([indent, label]) => (
             <button
               key={indent}

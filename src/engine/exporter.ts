@@ -79,6 +79,8 @@ export function downloadBlob(blob: Blob, filename: string): void {
 export function printPageImage(dataUrl: string, widthMm: number, heightMm: number): Promise<void> {
   return new Promise((resolve, reject) => {
     const iframe = document.createElement('iframe');
+    iframe.title = 'print';
+    iframe.tabIndex = -1;
     iframe.setAttribute('aria-hidden', 'true');
     iframe.style.position = 'fixed';
     iframe.style.right = '0';

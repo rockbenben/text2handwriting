@@ -133,6 +133,30 @@ export const WritingPane: React.FC<WritingPaneProps> = ({
     };
   }, [hasSelection]);
 
+  // Light-dismiss fallback for browsers without native <dialog closedby="any"> (e.g. Safari).
+  useEffect(() => {
+    const dialog = markupDialogRef.current;
+    if (!dialog || 'closedBy' in HTMLDialogElement.prototype) return;
+    const isOutside = (e: PointerEvent) => {
+      const r = dialog.getBoundingClientRect();
+      return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+    };
+    let pressedOutside = false;
+    const onPointerDown = (e: PointerEvent) => {
+      pressedOutside = isOutside(e);
+    };
+    const onPointerUp = (e: PointerEvent) => {
+      if (pressedOutside && isOutside(e)) dialog.close();
+      pressedOutside = false;
+    };
+    dialog.addEventListener('pointerdown', onPointerDown);
+    dialog.addEventListener('pointerup', onPointerUp);
+    return () => {
+      dialog.removeEventListener('pointerdown', onPointerDown);
+      dialog.removeEventListener('pointerup', onPointerUp);
+    };
+  }, [markupDialogRef]);
+
   const handleInsertTag = (prefix: string, suffix: string, defaultText = '') => {
     const el = textareaRef.current;
     if (!el) {
@@ -189,6 +213,7 @@ export const WritingPane: React.FC<WritingPaneProps> = ({
   return (
     <aside
       className={`writing-pane ${isDraggingFile ? 'is-dragover' : ''}`}
+      aria-label={t('editor.textTitle')}
       onBlur={(e) => {
         if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
           setHasSelection(false);
@@ -325,9 +350,14 @@ export const WritingPane: React.FC<WritingPaneProps> = ({
           }}
         />
       </div>
-      <dialog className="markup-guide" ref={markupDialogRef} aria-labelledby="markup-title">
+      <dialog
+        className="markup-guide"
+        ref={markupDialogRef}
+        aria-labelledby="markup-title"
+        {...({ closedby: 'any' } as Record<string, string>)}
+      >
         <div className="section-row">
-          <strong id="markup-title">{t('editor.tagHintSummary')}</strong>
+          <h2 id="markup-title" className="markup-guide-title">{t('editor.tagHintSummary')}</h2>
           <button type="button" className="btn btn-icon" aria-label={t('preset.close')}
             onClick={() => markupDialogRef.current?.close()}>
             <X size={16} aria-hidden="true" />

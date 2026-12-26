@@ -31,8 +31,13 @@ describe('ErrorBoundary', () => {
     expect(html).not.toContain('normal-content');
     // 原始错误信息要露出来，方便用户提 issue 时复制
     expect(html).toContain('boom-from-test');
-    // 有重试入口
-    expect(html).toContain('<button');
+    // 有重试入口且带显式 type="button"
+    expect(html).toContain('<button type="button"');
+    // 使用真实定义的浅色主题背景令牌，避免回落到未定义 --bg-main 的深色底
+    expect(html).not.toContain('--bg-main');
+    expect(html).toContain('--bg-surface');
+    expect(html).toContain('<main');
+    expect(html).toContain('<code>boom-from-test</code>');
   });
 
   it('i18n 尚未就绪时用 defaultValue 兜底，不显示原始键名', () => {

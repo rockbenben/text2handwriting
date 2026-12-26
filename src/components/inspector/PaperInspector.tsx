@@ -142,7 +142,7 @@ export const PaperInspector: React.FC<PaperInspectorProps> = ({
             });
           }}
         />
-        <div className="hd-paper-grid">
+        <div className="hd-paper-grid" role="group" aria-label={t('editor.hdShowcaseTitle')}>
           {HD_PAPER_PRESETS.map((preset) => {
             const isActive = !!paper.customImageUrl && paper.hdPresetId === preset.id;
             return (
@@ -277,8 +277,8 @@ export const PaperInspector: React.FC<PaperInspectorProps> = ({
       {/* 2. Size & Grid/Line Geometry */}
       <section className="inspector-section">
         <div className="section-row">
-          <span className="section-label">{t('editor.paperSizeLabel')}</span>
-          <div className="segmented-inline">
+          <span id={`${sliderLabelId}-size`} className="section-label">{t('editor.paperSizeLabel')}</span>
+          <div className="segmented-inline" role="group" aria-labelledby={`${sliderLabelId}-size`}>
             {(['a4', 'b5', 'a5'] as const).map((sz) => (
               <button
                 key={sz}
